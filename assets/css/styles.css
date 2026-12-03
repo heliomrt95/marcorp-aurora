@@ -62,6 +62,7 @@ body,
 .ticker,
 .sea,
 .card,
+.shot,
 .panel--now,
 .bubble,
 .site-footer {
@@ -118,6 +119,15 @@ h3,
 /* La lettre jaune des titres, comme sur le post. */
 .accent {
   color: var(--citrus);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -204,6 +214,7 @@ h3,
   letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -236,7 +247,8 @@ h3,
   box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
 }
 
-@media (max-width: 819px) {
+/* Six entrées de menu : en dessous de 960 px, elles passent dans le menu déroulant. */
+@media (max-width: 959px) {
   .js .nav-toggle {
     display: inline-flex;
   }
@@ -578,18 +590,21 @@ h3,
 /* Formes organiques, comme les courbes de la carte. */
 .panel,
 .card,
+.shot,
 .pillars li {
   border-radius: 1.9rem 1.2rem 2.1rem 1.3rem / 1.3rem 2rem 1.2rem 2.1rem;
 }
 
 .panel:nth-child(3n + 2),
 .card:nth-child(3n + 2),
+.shot:nth-child(3n + 2),
 .pillars li:nth-child(even) {
   border-radius: 1.2rem 2.1rem 1.4rem 1.9rem / 2rem 1.2rem 2.1rem 1.3rem;
 }
 
 .panel:nth-child(3n),
-.card:nth-child(3n) {
+.card:nth-child(3n),
+.shot:nth-child(3n) {
   border-radius: 2.2rem 1.5rem 1.2rem 2rem / 1.4rem 1.2rem 2rem 1.7rem;
 }
 
@@ -935,13 +950,24 @@ h3,
 
 .transmission__next {
   margin: 0;
-  padding: 0.9rem 1.4rem;
-  border: 2px dashed var(--coast);
-  border-radius: 1.4rem;
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.transmission__next a {
+  display: block;
+  padding: 0.9rem 1.4rem;
+  border: 2px solid var(--coast);
+  border-radius: 1.4rem;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.transmission__next a:hover {
+  background: var(--citrus);
+  color: var(--land);
 }
 
 @media (min-width: 900px) {
@@ -954,6 +980,381 @@ h3,
   .transmission__next {
     grid-column: 1 / -1;
   }
+}
+
+/* ---------- Galerie : cinq vues de la zone Alpha ---------- */
+
+/* Petit écran : une rangée à faire glisser, qui va jusqu'aux bords.
+   Le remplissage vertical laisse la place aux isobathes des îles. */
+.shots {
+  display: flex;
+  gap: 2.25rem;
+  margin: -1.5rem -1.25rem 0;
+  padding: 1.5rem 1.25rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+}
+
+.shots::-webkit-scrollbar {
+  display: none;
+}
+
+/* Chaque image est une île : rive jaune et deux isobathes. */
+.shot {
+  --ring: 7px;
+  position: relative;
+  flex: none;
+  width: min(84%, 22rem);
+  padding: 0.7rem 0.7rem 1.1rem;
+  background-color: var(--land);
+  border: 4px solid var(--coast);
+  scroll-snap-align: start;
+}
+
+.shot::before,
+.shot::after {
+  content: "";
+  position: absolute;
+  border: 3px solid var(--isobath);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.shot::before {
+  inset: calc(-4px - var(--ring));
+  opacity: 0.75;
+}
+
+.shot::after {
+  inset: calc(-4px - 2 * var(--ring));
+  opacity: 0.4;
+}
+
+.shot figure {
+  margin: 0;
+}
+
+.shot__link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 2px solid rgb(255 251 115 / 0.5);
+  border-radius: 1.3rem 0.8rem 1.4rem 0.9rem / 0.9rem 1.3rem 0.8rem 1.4rem;
+  background: var(--deep);
+}
+
+.shot__link img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shot__link:hover img {
+  scale: 1.05;
+}
+
+.shot__link:focus-visible {
+  outline-offset: 2px;
+}
+
+.shot__num {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--land);
+  color: var(--citrus);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Pastille « + » : l'image s'agrandit. */
+.shot__zoom {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--land), var(--land)) center / 0.9rem 3px no-repeat,
+    linear-gradient(var(--land), var(--land)) center / 3px 0.9rem no-repeat,
+    var(--citrus);
+  transition: scale 0.2s ease;
+}
+
+.shot__link:hover .shot__zoom {
+  scale: 1.12;
+}
+
+.shot figcaption {
+  padding: 0.9rem 0.4rem 0;
+}
+
+.shot__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.7rem;
+  line-height: 1.05;
+}
+
+.shot__meta {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.shot__meta > div {
+  display: grid;
+  grid-template-columns: 6.2rem 1fr;
+  gap: 0.5rem;
+}
+
+.shot__meta dt {
+  color: var(--citrus);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.8;
+  text-transform: uppercase;
+}
+
+.shot__meta dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+.shots__hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.shots__hint span {
+  color: var(--citrus);
+}
+
+@media (min-width: 640px) {
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .shots__hint {
+    display: none;
+  }
+
+  .shot {
+    --ring: 10px;
+    width: auto;
+  }
+
+  /* La vue d'ensemble : un bandeau sur toute la largeur. */
+  .shot--wide {
+    grid-column: 1 / -1;
+  }
+
+  .shot--wide img {
+    aspect-ratio: 2 / 1;
+  }
+
+  .shot--wide figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.6rem 2.5rem;
+  }
+
+  .shot--wide .shot__title {
+    margin: 0;
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+  }
+
+  .shot--wide .shot__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 2rem;
+  }
+
+  .shot--wide .shot__meta > div {
+    display: block;
+  }
+}
+
+@media (min-width: 1000px) {
+  .shots {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3.75rem 3.25rem;
+  }
+
+  .shot--wide img {
+    aspect-ratio: 5 / 2;
+  }
+
+  .shot:not(.shot--wide) .shot__title {
+    font-size: 1.5rem;
+  }
+
+  .shot:not(.shot--wide) .shot__meta > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* ---------- Visionneuse ---------- */
+
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(0.9rem, 2.5vw, 1.75rem);
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+/* Valeurs en dur : ::backdrop n'hérite pas partout des variables. */
+.lightbox::backdrop {
+  background-color: rgb(52 0 70 / 0.96);
+  background-image:
+    radial-gradient(circle, rgb(20 0 30 / 0.45) 0 2.6px, transparent 3.1px),
+    radial-gradient(circle, rgb(20 0 30 / 0.45) 0 2.6px, transparent 3.1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lightbox__count {
+  margin: 0;
+  color: var(--citrus);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.lightbox__close,
+.lightbox__nav {
+  border: 2px solid var(--coast);
+  background: var(--land);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lightbox__close:hover,
+.lightbox__nav:hover {
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.lightbox__close {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lightbox__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.lightbox__img {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: 4px solid var(--coast);
+  border-radius: 1.6rem 1.1rem 1.8rem 1.2rem / 1.2rem 1.7rem 1.1rem 1.8rem;
+  background-color: var(--land);
+  background-size: cover; /* la vignette, le temps que la grande image arrive */
+  touch-action: pan-y;
+}
+
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+  translate: 0 -50%;
+}
+
+.lightbox__nav--prev {
+  left: 0.4rem;
+}
+
+.lightbox__nav--next {
+  right: 0.4rem;
+}
+
+.lightbox__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 2.5rem;
+}
+
+.lightbox__caption .shot__title {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+}
+
+.lightbox__caption .shot__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 2rem;
+}
+
+.lightbox__caption .shot__meta > div {
+  display: block;
+}
+
+.lightbox__caption .shot__meta dd {
+  color: var(--paper);
 }
 
 /* ---------- Journal de bord technique ---------- */
@@ -1569,7 +1970,14 @@ h3,
   }
 
   .card,
-  .cue__arrow {
+  .cue__arrow,
+  .shot__link img,
+  .shot__zoom {
     transition: none;
+  }
+
+  .shot__link:hover img,
+  .shot__link:hover .shot__zoom {
+    scale: 1;
   }
 }

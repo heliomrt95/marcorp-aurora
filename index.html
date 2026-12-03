@@ -44,6 +44,7 @@
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
+          <li><a href="#galerie">Galerie</a></li>
           <li><a href="#journal">Journal</a></li>
           <li><a href="#a-propos">À propos</a></li>
         </ul>
@@ -220,7 +221,7 @@
             <li>Source&nbsp;: Odyssey IV · Lt. A. Laurent</li>
             <li>Zone survolée&nbsp;: Alpha · vallée d'Aurelia</li>
             <li>Observation&nbsp;: ce qui ressemble à des formations rocheuses stratifiées</li>
-            <li>Images&nbsp;: en cours de réception</li>
+            <li>Images&nbsp;: reçues · 5 vues en galerie</li>
           </ul>
         </div>
 
@@ -231,7 +232,139 @@
           <figcaption>Lt. A. Laurent, pilote EVA · Jour 1, 09:45</figcaption>
         </figure>
 
-        <p class="transmission__next reveal">Galerie des premières images de Kepler-452c&nbsp;: bientôt en ligne.</p>
+        <p class="transmission__next reveal"><a href="#galerie">Voir les premières images de Kepler-452c <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- ===== Galerie : premières images ===== -->
+    <section class="section sea gallery" id="galerie">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow">04 // Premières images</p>
+          <h2 class="section__title">La z<span class="accent">o</span>ne Alpha<br>en images</h2>
+          <p class="section__intro">
+            Les premières vues de Kepler-452c, relevées pendant le survol basse altitude
+            de la zone Alpha et mises en carte par notre cellule.
+            Ouvrez une image pour l'afficher en grand.
+          </p>
+        </header>
+
+        <!--
+          Ajouter une image : copier un bloc <li class="shot">.
+            - href      : la grande image (1600 px de large), avec data-w / data-h
+            - <img src> : la vignette (800 px de large)
+            - légende   : titre + lieu, date, astronaute
+        -->
+        <ul class="shots reveal">
+          <li class="shot shot--wide">
+            <figure>
+              <a class="shot__link" href="assets/img/galerie/zone-alpha.webp" data-w="1600" data-h="998">
+                <span class="visually-hidden">Agrandir l'image.</span>
+                <img src="assets/img/galerie/zone-alpha-s.webp"
+                     srcset="assets/img/galerie/zone-alpha-s.webp 800w, assets/img/galerie/zone-alpha.webp 1600w"
+                     sizes="(min-width: 1000px) 1150px, (min-width: 640px) 92vw, 260px"
+                     width="800" height="500" loading="lazy" decoding="async"
+                     alt="Carte de la zone Alpha : des terres vallonnées, un lac intérieur et une côte découpée qui descend vers la mer.">
+                <span class="shot__num" aria-hidden="true">01</span>
+                <span class="shot__zoom" aria-hidden="true"></span>
+              </a>
+              <figcaption>
+                <h3 class="shot__title">Zone Alpha, vue d'ensemble</h3>
+                <dl class="shot__meta">
+                  <div><dt>Lieu</dt><dd>Zone Alpha</dd></div>
+                  <div><dt>Date</dt><dd>03/12 · Jour 1</dd></div>
+                  <div><dt>Astronaute</dt><dd>Lt. A. Laurent</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="shot">
+            <figure>
+              <a class="shot__link" href="assets/img/galerie/vallee-aurelia.webp" data-w="1600" data-h="1200">
+                <span class="visually-hidden">Agrandir l'image.</span>
+                <img src="assets/img/galerie/vallee-aurelia-s.webp"
+                     width="800" height="600" loading="lazy" decoding="async"
+                     alt="Vue rapprochée d'un lac aux rives sinueuses, rejoint par deux cours d'eau, au milieu de reliefs dessinés en courbes de niveau.">
+                <span class="shot__num" aria-hidden="true">02</span>
+                <span class="shot__zoom" aria-hidden="true"></span>
+              </a>
+              <figcaption>
+                <h3 class="shot__title">Le lac</h3>
+                <dl class="shot__meta">
+                  <div><dt>Lieu</dt><dd>Vallée d'Aurelia</dd></div>
+                  <div><dt>Date</dt><dd>03/12 · Jour 1</dd></div>
+                  <div><dt>Astronaute</dt><dd>Lt. A. Laurent</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="shot">
+            <figure>
+              <a class="shot__link" href="assets/img/galerie/strates.webp" data-w="1600" data-h="1200">
+                <span class="visually-hidden">Agrandir l'image.</span>
+                <img src="assets/img/galerie/strates-s.webp"
+                     width="800" height="600" loading="lazy" decoding="async"
+                     alt="Vue rapprochée de reliefs aux courbes de niveau serrées, comme des strates, traversés par de fins cours d'eau.">
+                <span class="shot__num" aria-hidden="true">03</span>
+                <span class="shot__zoom" aria-hidden="true"></span>
+              </a>
+              <figcaption>
+                <h3 class="shot__title">Strates rocheuses</h3>
+                <dl class="shot__meta">
+                  <div><dt>Lieu</dt><dd>Vallée d'Aurelia</dd></div>
+                  <div><dt>Date</dt><dd>03/12 · Jour 1</dd></div>
+                  <div><dt>Astronaute</dt><dd>Lt. A. Laurent</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="shot">
+            <figure>
+              <a class="shot__link" href="assets/img/galerie/littoral.webp" data-w="1600" data-h="1200">
+                <span class="visually-hidden">Agrandir l'image.</span>
+                <img src="assets/img/galerie/littoral-s.webp"
+                     width="800" height="600" loading="lazy" decoding="async"
+                     alt="Vue rapprochée du littoral : une côte découpée, une anse presque fermée et, au large, un haut-fond aux cercles concentriques.">
+                <span class="shot__num" aria-hidden="true">04</span>
+                <span class="shot__zoom" aria-hidden="true"></span>
+              </a>
+              <figcaption>
+                <h3 class="shot__title">Littoral et haut-fond</h3>
+                <dl class="shot__meta">
+                  <div><dt>Lieu</dt><dd>Zone Alpha, côte sud</dd></div>
+                  <div><dt>Date</dt><dd>03/12 · Jour 1</dd></div>
+                  <div><dt>Astronaute</dt><dd>Lt. A. Laurent</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="shot">
+            <figure>
+              <a class="shot__link" href="assets/img/galerie/anse-nord.webp" data-w="1600" data-h="1200">
+                <span class="visually-hidden">Agrandir l'image.</span>
+                <img src="assets/img/galerie/anse-nord-s.webp"
+                     width="800" height="600" loading="lazy" decoding="async"
+                     alt="Vue rapprochée d'une anse qui entaille la côte par le nord, avec un îlot posé tout près du rivage.">
+                <span class="shot__num" aria-hidden="true">05</span>
+                <span class="shot__zoom" aria-hidden="true"></span>
+              </a>
+              <figcaption>
+                <h3 class="shot__title">Anse et îlot</h3>
+                <dl class="shot__meta">
+                  <div><dt>Lieu</dt><dd>Zone Alpha, côte nord</dd></div>
+                  <div><dt>Date</dt><dd>03/12 · Jour 1</dd></div>
+                  <div><dt>Astronaute</dt><dd>Lt. A. Laurent</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+
+        <p class="shots__hint" aria-hidden="true">Faire glisser pour voir la suite <span>→</span></p>
       </div>
     </section>
 
@@ -239,7 +372,7 @@
     <section class="section journal" id="journal">
       <div class="wrap">
         <header class="section__head reveal">
-          <p class="eyebrow">04 // Suivi technique</p>
+          <p class="eyebrow">05 // Suivi technique</p>
           <h2 class="section__title">Journal de b<span class="accent">o</span>rd</h2>
           <p class="section__intro">
             Chaque incident technique signalé par l'Odyssey IV est consigné ici&nbsp;:
@@ -341,7 +474,7 @@
     <section class="section about" id="a-propos">
       <div class="wrap about__inner">
         <div class="about__slogan reveal">
-          <p class="eyebrow">05 // À propos</p>
+          <p class="eyebrow">06 // À propos</p>
           <h2 class="section__title about__title">Voir.<br>Vérifier.<br>Rac<span class="accent">o</span>nter.</h2>
         </div>
 
@@ -388,6 +521,7 @@
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
+          <li><a href="#galerie">Galerie</a></li>
           <li><a href="#journal">Journal</a></li>
           <li><a href="#a-propos">À propos</a></li>
         </ul>
@@ -414,6 +548,20 @@
       <a href="#top">Retour en haut ↑</a>
     </div>
   </footer>
+
+  <!-- ===== Visionneuse de la galerie (remplie par main.js) ===== -->
+  <dialog class="lightbox" aria-label="Visionneuse de la galerie">
+    <div class="lightbox__bar">
+      <p class="lightbox__count" aria-live="polite"></p>
+      <button class="lightbox__close" type="button">Fermer <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="lightbox__stage">
+      <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Image précédente"><span aria-hidden="true">←</span></button>
+      <img class="lightbox__img" alt="">
+      <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Image suivante"><span aria-hidden="true">→</span></button>
+    </div>
+    <div class="lightbox__caption"></div>
+  </dialog>
 
   <script src="assets/js/main.js" defer></script>
 </body>

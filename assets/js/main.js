@@ -1,6 +1,6 @@
 // MARCORP · Mission AURORA
-// Menu mobile, journal de bord (compteurs + filtres) et apparition des blocs
-// au défilement. Aucune dépendance.
+// Menu mobile, journal de bord (compteurs + filtres), visionneuse de la galerie
+// et apparition des blocs au défilement. Aucune dépendance.
 
 (function () {
   'use strict';
@@ -67,6 +67,82 @@
       if (empty) empty.hidden = shown > 0;
     });
   });
+
+  // ----- Galerie : visionneuse -----
+  // Sans JavaScript (ou sans <dialog>), chaque vignette reste un lien
+  // vers la grande image. Les grandes images ne sont chargées qu'à l'ouverture.
+  var shots = Array.prototype.slice.call(document.querySelectorAll('.shot__link'));
+  var box = document.querySelector('.lightbox');
+
+  if (shots.length && box && typeof box.showModal === 'function') {
+    var boxImg = box.querySelector('.lightbox__img');
+    var boxCaption = box.querySelector('.lightbox__caption');
+    var boxCount = box.querySelector('.lightbox__count');
+    var current = 0;
+    var opener = null;
+    var touchX = null;
+
+    var showShot = function (index) {
+      current = (index + shots.length) % shots.length;
+      var link = shots[current];
+      var thumb = link.querySelector('img');
+      var caption = link.parentNode.querySelector('figcaption');
+
+      // La vignette (déjà chargée) sert de fond en attendant la grande image.
+      boxImg.style.backgroundImage = 'url("' + (thumb.currentSrc || thumb.src) + '")';
+      boxImg.width = Number(link.getAttribute('data-w'));
+      boxImg.height = Number(link.getAttribute('data-h'));
+      boxImg.alt = thumb.alt;
+      boxImg.src = link.href;
+
+      boxCaption.innerHTML = caption ? caption.innerHTML : '';
+      boxCount.textContent = (current + 1) + ' / ' + shots.length;
+
+      // Précharge la suivante pour que la navigation soit immédiate.
+      new Image().src = shots[(current + 1) % shots.length].href;
+    };
+
+    shots.forEach(function (link, index) {
+      link.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return; // nouvel onglet : on laisse faire
+        event.preventDefault();
+        opener = link;
+        showShot(index);
+        box.showModal();
+      });
+    });
+
+    box.querySelector('.lightbox__nav--prev').addEventListener('click', function () { showShot(current - 1); });
+    box.querySelector('.lightbox__nav--next').addEventListener('click', function () { showShot(current + 1); });
+    box.querySelector('.lightbox__close').addEventListener('click', function () { box.close(); });
+
+    // Un clic à côté de l'image ferme la visionneuse.
+    box.addEventListener('click', function (event) {
+      if (event.target === box || event.target.classList.contains('lightbox__stage')) box.close();
+    });
+
+    box.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') showShot(current - 1);
+      if (event.key === 'ArrowRight') showShot(current + 1);
+    });
+
+    // Balayage horizontal sur écran tactile.
+    box.addEventListener('touchstart', function (event) {
+      touchX = event.changedTouches[0].clientX;
+    }, { passive: true });
+
+    box.addEventListener('touchend', function (event) {
+      if (touchX === null) return;
+      var delta = event.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(delta) > 48) showShot(current + (delta < 0 ? 1 : -1));
+    }, { passive: true });
+
+    box.addEventListener('close', function () {
+      boxImg.removeAttribute('src');
+      if (opener) opener.focus();
+    });
+  }
 
   // ----- Apparition au défilement -----
   var items = document.querySelectorAll('.reveal');
