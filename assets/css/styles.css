@@ -2043,3 +2043,509 @@ html:has(.lightbox[open]) {
     scale: 1;
   }
 }
+
+/* ---------- Impulsion : tout élément cliquable émet une onde ---------- */
+
+/* main.js pose un <span class="impulse"> dans l'élément survolé ou activé :
+   un anneau au survol, deux au clic, qui partent de son contour. */
+.impulse-host {
+  position: relative;
+}
+
+.impulse {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Un lien sans contour (menu, pied de page) : l'onde prend la forme d'une pastille. */
+.impulse--pill {
+  border-radius: 999px;
+}
+
+.brand > .impulse,
+.site-footer .impulse {
+  inset: -0.2rem -0.6rem;
+}
+
+.cue > .impulse {
+  inset: -0.7rem -1rem;
+  border-radius: 1.9rem 1.2rem 2.1rem 1.3rem / 1.3rem 2rem 1.2rem 2.1rem;
+}
+
+.impulse::before,
+.impulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--citrus);
+  border-radius: inherit;
+  opacity: 0;
+  animation: impulse 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.impulse::after {
+  border-color: var(--isobath);
+  animation-delay: 0.14s;
+}
+
+.impulse--soft::before {
+  --reach: 7px;
+  --force: 0.7;
+  animation-duration: 0.5s;
+}
+
+.impulse--soft::after {
+  content: none;
+}
+
+/* Une image de la galerie : c'est toute l'île qui émet. */
+.shot > .impulse {
+  --reach: 2rem;
+}
+
+.shot > .impulse::before,
+.shot > .impulse::after {
+  border-width: 3px;
+}
+
+.shot > .impulse--soft::before {
+  --reach: 0.9rem;
+}
+
+@keyframes impulse {
+  from {
+    inset: 0;
+    opacity: var(--force, 1);
+  }
+
+  to {
+    inset: calc(var(--reach, 16px) * -1);
+    opacity: 0;
+  }
+}
+
+/* Le bouton s'enfonce un peu sous le doigt. */
+.nav-toggle:active,
+.filters__btn:active,
+.lightbox__close:active,
+.lightbox__nav:active,
+.transmission__next a:active {
+  scale: 0.96;
+}
+
+/* ---------- Ondes : toutes les courbes de niveau bougent ---------- */
+
+/* Décalage vertical de chaque isobathe des traits de côte (la houle).
+   Déclarés pour pouvoir être animés, chacun à son rythme. */
+@property --houle-1 {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --houle-2 {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --houle-3 {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hors de l'écran, une onde ne tourne pas : main.js pose « is-live » sur
+     les blocs visibles. Sans JavaScript, tout tourne. */
+  .js .hero:not(.is-live),
+  .js .sea:not(.is-live),
+  .js .card:not(.is-live),
+  .js .shot:not(.is-live),
+  .js .bubble:not(.is-live),
+  .js .panel--now:not(.is-live),
+  .js .incident:not(.is-live) {
+    --onde: paused;
+  }
+
+  /* Héro : la carte ondule sous la trame de points. main.js la redessine dans
+     un canvas (.hero__map) ; sans WebGL, l'image de fond dérive lentement. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-image: none;
+  }
+
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .hero::before {
+    inset: -2%;
+    z-index: -2;
+    background: url("../img/map-portrait.webp") left center / cover no-repeat;
+    animation: derive 40s ease-in-out infinite alternate;
+    animation-play-state: var(--onde, running);
+  }
+
+  .hero::after {
+    inset: 0;
+    z-index: -1;
+    background-image: var(--dot), var(--dot);
+    background-size: var(--dot-step) var(--dot-step);
+    background-position: 0 0, var(--dot-half) var(--dot-half);
+  }
+
+  @media (min-width: 760px) {
+    .hero::before {
+      background-image: url("../img/map.webp");
+      background-position: center;
+    }
+  }
+
+  @keyframes derive {
+    from {
+      transform: scale(1);
+    }
+
+    to {
+      transform: scale(1.05) translate(-1%, 0.6%);
+    }
+  }
+
+  /* Les cartes redessinées par main.js : elles apparaissent en fondu dès la
+     première image (classe « has-map » sur le bloc), par-dessus l'image fixe. */
+  .hero__map,
+  .shot__map {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .hero__map {
+    z-index: -2;
+  }
+
+  .has-map > .hero__map,
+  .has-map .shot__map {
+    opacity: 1;
+  }
+
+  .hero.has-map::before {
+    visibility: hidden;
+    animation: none;
+    transition: visibility 0s 0.6s;
+  }
+
+  .shot__map {
+    transition: opacity 0.6s ease, scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .shot__link:hover .shot__map {
+    scale: 1.05;
+  }
+
+  /* Le voyant du héro : deux ondes qui se suivent. */
+  .pulse {
+    animation-name: pulse-double;
+  }
+
+  @keyframes pulse-double {
+    from {
+      box-shadow: 0 0 0 0 rgb(253 246 6 / 0.7), 0 0 0 0 rgb(253 246 6 / 0.45);
+    }
+
+    60% {
+      box-shadow: 0 0 0 0.7rem rgb(253 246 6 / 0), 0 0 0 0.25rem rgb(253 246 6 / 0.4);
+    }
+
+    to {
+      box-shadow: 0 0 0 0.7rem rgb(253 246 6 / 0), 0 0 0 0.9rem rgb(253 246 6 / 0);
+    }
+  }
+
+  /* Traits de côte : la côte ne bouge pas. Chaque isobathe porte une onde qui
+     voyage le long de son tracé (animation dans le fichier SVG) et monte ou
+     descend avec la houle (ci-dessous) : même rythme pour les trois, chacune
+     un peu en retard sur la précédente, pour qu'elles ne se croisent jamais. */
+  .sea::before,
+  .sea::after {
+    animation:
+      houle-1 5.2s ease-in-out infinite alternate,
+      houle-2 5.2s ease-in-out -0.5s infinite alternate,
+      houle-3 5.2s ease-in-out -1s infinite alternate;
+    animation-play-state: var(--onde, running);
+  }
+
+  .sea::before {
+    background-image:
+      url("../img/coast-line-top.svg"),
+      url("../img/isobath-top-1.svg"),
+      url("../img/isobath-top-2.svg"),
+      url("../img/isobath-top-3.svg");
+    background-position: 0 0, 0 var(--houle-1), 0 var(--houle-2), 0 var(--houle-3);
+  }
+
+  /* En bas, la mer est au-dessus de la côte : la houle part dans l'autre sens. */
+  .sea::after {
+    background-image:
+      url("../img/coast-line-bottom.svg"),
+      url("../img/isobath-bottom-1.svg"),
+      url("../img/isobath-bottom-2.svg"),
+      url("../img/isobath-bottom-3.svg");
+    background-position:
+      var(--coast-shift) 0,
+      var(--coast-shift) calc(var(--houle-1) * -1),
+      var(--coast-shift) calc(var(--houle-2) * -1),
+      var(--coast-shift) calc(var(--houle-3) * -1);
+  }
+
+  @keyframes houle-1 {
+    from {
+      --houle-1: -2px;
+    }
+
+    to {
+      --houle-1: 3px;
+    }
+  }
+
+  @keyframes houle-2 {
+    from {
+      --houle-2: -3px;
+    }
+
+    to {
+      --houle-2: 5px;
+    }
+  }
+
+  @keyframes houle-3 {
+    from {
+      --houle-3: -4px;
+    }
+
+    to {
+      --houle-3: 7.5px;
+    }
+  }
+
+  /* Îles (équipage, galerie) : les isobathes naissent sur la côte, s'éloignent
+     et s'effacent. Deux anneaux par île, décalés d'un demi-cycle. */
+  .card::before,
+  .card::after,
+  .shot::before,
+  .shot::after {
+    animation: onde-ile 6.5s linear var(--onde-delay, 0s) infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  .card::after,
+  .shot::after {
+    animation-delay: calc(var(--onde-delay, 0s) - 3.25s);
+  }
+
+  /* Les îles ne battent pas toutes en même temps. */
+  .card:nth-child(2n),
+  .shot:nth-child(2n) {
+    --onde-delay: -1.3s;
+  }
+
+  .card:nth-child(3n),
+  .shot:nth-child(3n) {
+    --onde-delay: -2.4s;
+  }
+
+  @keyframes onde-ile {
+    from {
+      inset: -4px;
+      opacity: 0;
+    }
+
+    43% {
+      inset: calc(-4px - var(--ring));
+      opacity: 0.75;
+    }
+
+    87% {
+      inset: calc(-4px - 2 * var(--ring));
+      opacity: 0.4;
+    }
+
+    to {
+      inset: calc(-4px - 2.3 * var(--ring));
+      opacity: 0;
+    }
+  }
+
+  /* Le monogramme de chaque astronaute : un petit lac qui se ride. */
+  .card__mono {
+    animation: onde-mono 4.5s ease-in-out var(--onde-delay, 0s) infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  @keyframes onde-mono {
+    from {
+      box-shadow: inset 0 0 0 1px var(--sea), inset 0 0 0 3px rgb(255 253 172 / 0);
+    }
+
+    35% {
+      box-shadow: inset 0 0 0 4px var(--sea), inset 0 0 0 6px rgb(255 253 172 / 0.6);
+    }
+
+    to {
+      box-shadow: inset 0 0 0 11px var(--sea), inset 0 0 0 13px rgb(255 253 172 / 0);
+    }
+  }
+
+  /* Lacs (citation, étape en cours) : les rides vont de la rive vers le centre. */
+  .bubble::before,
+  .bubble::after {
+    animation: onde-lac 7s linear infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  .bubble::after {
+    animation-delay: -3.5s;
+  }
+
+  @keyframes onde-lac {
+    from {
+      inset: 0;
+      opacity: 0;
+    }
+
+    29% {
+      inset: 8px;
+      opacity: 0.65;
+    }
+
+    64% {
+      inset: 18px;
+      opacity: 0.35;
+    }
+
+    to {
+      inset: 28px;
+      opacity: 0;
+    }
+  }
+
+  .panel--now::after {
+    content: "";
+    position: absolute;
+    border: 2px solid rgb(255 253 172 / 0.6);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .panel--now::before,
+  .panel--now::after {
+    animation: onde-rive 5.6s linear infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  .panel--now::after {
+    animation-delay: -2.8s;
+  }
+
+  @keyframes onde-rive {
+    from {
+      inset: 0;
+      opacity: 0;
+    }
+
+    45% {
+      inset: 7px;
+      opacity: 1;
+    }
+
+    to {
+      inset: 16px;
+      opacity: 0;
+    }
+  }
+
+  /* Un incident ouvert émet, tant qu'il n'est pas résolu. */
+  .incident[data-status="en-cours"] {
+    position: relative;
+  }
+
+  .incident[data-status="en-cours"]::before {
+    content: "";
+    position: absolute;
+    border: 2px solid var(--isobath);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: onde-alerte 4.8s linear infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  @keyframes onde-alerte {
+    from {
+      inset: -3px;
+      opacity: 0;
+    }
+
+    40% {
+      inset: -9px;
+      opacity: 0.6;
+    }
+
+    to {
+      inset: -18px;
+      opacity: 0;
+    }
+  }
+
+  /* Voyants : l'étape en cours et l'étiquette « En direct ». */
+  .steps .is-current::after {
+    animation: halo 1.8s ease-out infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  @keyframes halo {
+    from {
+      box-shadow: 0 0 0 0 rgb(253 246 6 / 0.6);
+    }
+
+    to {
+      box-shadow: 0 0 0 0.65rem rgb(253 246 6 / 0);
+    }
+  }
+
+  .tag::before {
+    animation: halo-terre 1.8s ease-out infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  @keyframes halo-terre {
+    from {
+      box-shadow: 0 0 0 0 rgb(108 0 144 / 0.7);
+    }
+
+    to {
+      box-shadow: 0 0 0 0.45rem rgb(108 0 144 / 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impulse,
+  .hero__map,
+  .shot__map {
+    display: none;
+  }
+}
