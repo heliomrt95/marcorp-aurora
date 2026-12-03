@@ -1,0 +1,1186 @@
+/* ==========================================================================
+   MARCORP · Mission AURORA · page « EVA du secteur 7 » (eva.html)
+   Se charge après styles.css, dont elle reprend les couleurs, les titres,
+   les pastilles et les fiches. Ici : le tableau de bord, la carte
+   interactive, le fil de la sortie, les mesures et les images.
+   ========================================================================== */
+
+/* Un élément masqué par eva.js (pas encore arrivé, ou fiche non choisie)
+   le reste, quel que soit son mode d'affichage. */
+.eva [hidden] {
+  display: none !important;
+}
+
+/* Dans le menu, la page où l'on se trouve est soulignée. */
+.site-nav .nav-here {
+  border-bottom-color: var(--citrus);
+  color: var(--citrus);
+}
+
+/* Les pastilles de type : observation, prélèvement, image, mesure… */
+.badge {
+  margin: 0;
+  padding: 0.12rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--coast);
+  color: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------- Tableau de bord ---------- */
+
+.board {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.board__title {
+  font-size: clamp(3.4rem, 10vw, 6.75rem);
+  line-height: 0.96;
+}
+
+.board__panel {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2rem, 5vw, 3rem);
+  padding: clamp(1.3rem, 3.5vw, 2.1rem);
+  background-color: var(--deep);
+  border: 3px solid var(--coast);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+}
+
+.board__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.25rem;
+}
+
+.board__status {
+  margin: 0;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.95rem;
+}
+
+/* Sortie terminée : la pastille passe en contour, son voyant s'arrête. */
+.eva[data-state="terminee"] .board__status,
+.eva[data-state="attente"] .board__status {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--coast);
+  color: var(--paper);
+}
+
+.eva[data-state="terminee"] .board__status .status__dot,
+.eva[data-state="attente"] .board__status .status__dot {
+  background: var(--paper);
+  animation: none;
+}
+
+.board__note {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.board__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem 1.5rem;
+  margin: 0;
+}
+
+.board__figures dt,
+.tile dt {
+  overflow-wrap: anywhere;
+  color: var(--citrus);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.board__figures dd,
+.tile dd {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.4vw, 3rem);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 900;
+  line-height: 1.02;
+}
+
+.board__figures small {
+  margin-left: 0.2rem;
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* La position est une phrase, pas un chiffre : un cran plus petit. */
+.board__figures .is-text {
+  font-size: clamp(1.45rem, 3.4vw, 1.95rem);
+  line-height: 1.1;
+}
+
+@media (min-width: 56rem) {
+  .board__figures {
+    grid-template-columns: 0.9fr 0.9fr 1fr 1.3fr;
+  }
+}
+
+/* ----- Rediffusion : lecture, curseur de temps, retour à la fin ----- */
+
+.transport {
+  display: grid;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding-top: 1.4rem;
+  border-top: 2px solid var(--contour);
+}
+
+.transport button {
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--coast);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.transport .transport__play {
+  min-width: 11.5rem;
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.transport .transport__end:hover {
+  background: var(--citrus);
+  border-color: var(--citrus);
+  color: var(--land);
+}
+
+.transport label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.transport input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--citrus);
+  cursor: pointer;
+}
+
+.transport__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.1rem 0 0;
+  color: var(--soft);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+@media (min-width: 50rem) {
+  .transport {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.board__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__jump a {
+  display: block;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease;
+}
+
+.board__jump a:hover {
+  border-color: var(--citrus);
+}
+
+/* ---------- Carte et fil ---------- */
+
+.track {
+  background-color: var(--abyss);
+  border-block: 2px solid var(--line);
+}
+
+.track__grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.track__main {
+  min-width: 0;
+}
+
+.track h3,
+.data h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+  line-height: 1.05;
+}
+
+/* ----- La carte ----- */
+
+.map {
+  margin: 0;
+}
+
+/* Hors de l'écran, l'onde de l'équipe ne tourne pas (eva.js pose « is-live »). */
+.js .map:not(.is-live) {
+  --onde: paused;
+}
+
+.map__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  min-height: 2.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.map__title {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.map__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.map__viewport {
+  position: relative;
+  aspect-ratio: 1000 / 720;
+  overflow: hidden;
+  background: var(--land);
+  border: 3px solid var(--coast);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+}
+
+/* Zoom : la carte double de taille dans son cadre, et s'y fait défiler. */
+.map.is-zoomed .map__viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--coast) transparent;
+}
+
+.map__layer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 720;
+}
+
+.map.is-zoomed .map__layer {
+  width: 200%;
+}
+
+.map__base,
+.map__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.map__sector {
+  fill: rgb(52 0 70 / 0.3);
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-dasharray: 9 7;
+}
+
+/* Le chemin parcouru : un trait jaune sur un liseré sombre, pour ne pas se
+   confondre avec les courbes de niveau. */
+.map__trace {
+  fill: none;
+  stroke: var(--citrus);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map__trace--edge {
+  stroke: var(--abyss);
+  stroke-width: 9;
+}
+
+.map__label,
+.map__north,
+.map__scale {
+  position: absolute;
+  margin: 0;
+  color: var(--paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map__label {
+  left: var(--x);
+  top: var(--y);
+  translate: 0 -50%;
+  padding: 0.1rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgb(52 0 70 / 0.88);
+}
+
+.map__label--water {
+  background: none;
+  color: var(--isobath);
+  font-style: italic;
+  text-shadow: 0 0 0.3rem var(--abyss), 0 0 0.15rem var(--abyss);
+}
+
+/* Le nord : une pastille surmontée d'une flèche. */
+.map__north {
+  left: 3.5%;
+  top: 6.5%;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(52 0 70 / 0.88);
+  box-shadow: inset 0 0 0 2px var(--coast);
+  letter-spacing: 0;
+}
+
+.map__north::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  translate: -50% 0;
+  border: solid transparent;
+  border-width: 0 0.4rem 0.6rem;
+  border-bottom-color: var(--coast);
+}
+
+/* L'échelle : sa largeur est celle de 250 m sur la carte. */
+.map__scale {
+  left: 4%;
+  bottom: 5.5%;
+  width: var(--w);
+  height: 0.5rem;
+  border: solid var(--paper);
+  border-width: 0 2px 2px;
+}
+
+.map__scale span {
+  position: absolute;
+  left: 50%;
+  bottom: 0.5rem;
+  translate: -50% 0;
+  padding: 0 0.4rem;
+  border-radius: 0.4rem;
+  background: rgb(52 0 70 / 0.88);
+  letter-spacing: 0.06em;
+}
+
+/* Les étapes : une pastille numérotée centrée sur le point, et son nom. */
+.map__stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map__stops li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 2;
+  width: 0;
+  height: 0;
+}
+
+.stop {
+  --half: 1.05rem;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transform: translate(calc(-1 * var(--half)), -50%);
+}
+
+.stop--left {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + var(--half)), -50%);
+}
+
+.stop--up {
+  flex-direction: column-reverse;
+  transform: translate(-50%, calc(-100% + var(--half)));
+}
+
+.stop--down {
+  flex-direction: column;
+  transform: translate(-50%, calc(-1 * var(--half)));
+}
+
+/* Zone de toucher élargie autour de la pastille. */
+.stop::after {
+  content: "";
+  position: absolute;
+  inset: -0.45rem;
+  border-radius: inherit;
+}
+
+.stop__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--half));
+  aspect-ratio: 1;
+  border: 3px solid var(--abyss);
+  border-radius: 50%;
+  background: var(--citrus);
+  color: var(--land);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stop__name {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--abyss);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stop:hover .stop__num {
+  background: var(--paper);
+}
+
+/* L'étape sélectionnée : pastille blanche cerclée de jaune, nom en jaune. */
+.stop[aria-pressed="true"] .stop__num {
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--citrus);
+}
+
+.stop[aria-pressed="true"] .stop__name {
+  background: var(--citrus);
+  box-shadow: none;
+  color: var(--land);
+}
+
+/* Sur téléphone, la carte est petite : les noms sont dans la liste du dessous
+   (ils restent lus par les lecteurs d'écran), sauf carte zoomée. */
+@media (max-width: 39.99rem) {
+  .stop {
+    --half: 0.95rem;
+  }
+
+  .map:not(.is-zoomed) .stop__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .map:not(.is-zoomed) .map__label--water {
+    display: none;
+  }
+
+  /* Le nom du secteur se pose sur son bord haut, comme une légende. */
+  .map:not(.is-zoomed) .map__label--sector {
+    left: 86.05%;
+    top: 8.9%;
+    translate: -50% -50%;
+    padding: 0 0.4rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* L'échelle passe à droite : à gauche, elle serait sous le point de pose. */
+  .map:not(.is-zoomed) .map__scale {
+    left: auto;
+    right: 5%;
+  }
+}
+
+/* L'équipe : un cercle blanc, un point au centre tant qu'elle marche. */
+.map__team {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.map__team::before,
+.map__team::after {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: -1.5rem;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.map__team::before {
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 2px var(--abyss), inset 0 0 0 2px var(--abyss);
+}
+
+.map__team i {
+  position: absolute;
+  left: -0.35rem;
+  top: -0.35rem;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--abyss);
+}
+
+/* À une étape, le point s'efface : le numéro du repère reste lisible. */
+.map__team.is-at-stop i {
+  opacity: 0;
+}
+
+.map__team-name {
+  position: absolute;
+  left: 0;
+  bottom: 1.85rem;
+  translate: -50% 0;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--land);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Près d'un bord de la carte, l'étiquette se décale pour rester entière. */
+.map__team.is-near-right .map__team-name {
+  translate: -84% 0;
+}
+
+.map__team.is-near-left .map__team-name {
+  translate: -20% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* La position de l'équipe émet une onde, toutes les 2,8 secondes. */
+  .map__team::after {
+    border: 3px solid var(--paper);
+    animation: team-ping 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  @keyframes team-ping {
+    from {
+      transform: scale(1);
+      opacity: 0.95;
+    }
+
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
+
+.map figcaption {
+  margin-top: 0.8rem;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+/* ----- Les étapes : la liste, puis la fiche de l'étape choisie ----- */
+
+.stoptabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stopcards {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.stopcard {
+  padding: clamp(1.3rem, 3.2vw, 1.9rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+  scroll-margin-top: calc(var(--header-h) + var(--alert-h) + 1rem);
+}
+
+.stopcard:focus {
+  outline: none;
+}
+
+.stopcard:focus-visible {
+  outline: 3px solid var(--citrus);
+  outline-offset: 3px;
+}
+
+.stopcard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.stopcard__num {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--citrus);
+  color: var(--land);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stopcard__head .badge {
+  margin-left: auto;
+}
+
+.stopcard__facts {
+  display: grid;
+  gap: 0.6rem 1.5rem;
+  margin: 0 0 1rem;
+  padding-block: 0.9rem;
+  border-block: 2px solid var(--contour);
+}
+
+.stopcard__facts dt {
+  color: var(--citrus);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stopcard__facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+@media (min-width: 34rem) {
+  .stopcard__facts {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+}
+
+.stopcard__log {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.stopcard__log li {
+  padding-left: 1.1rem;
+  border-left: 4px solid var(--coast);
+}
+
+.stopcard__log b {
+  margin-right: 0.4rem;
+  color: var(--citrus);
+  letter-spacing: 0.06em;
+}
+
+.stopcard__more,
+.data__back {
+  margin: 1.1rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stopcard__more a,
+.data__back a,
+.entry__more a {
+  color: var(--citrus);
+  text-underline-offset: 0.25em;
+}
+
+/* ----- Le fil ----- */
+
+.feed {
+  min-width: 0;
+}
+
+.feed__inner {
+  padding: clamp(1.3rem, 3vw, 1.8rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+}
+
+.feed__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1.3rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--contour);
+}
+
+.feed__last {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.feed__list {
+  display: grid;
+  gap: 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  padding: 0.1rem 0 0.1rem 1.1rem;
+  border-left: 4px solid var(--coast);
+}
+
+/* La mise à jour la plus récente se repère à son trait jaune vif. */
+.entry.is-latest {
+  border-left-color: var(--citrus);
+}
+
+.entry p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.entry .entry__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  margin-bottom: 0.4rem;
+  color: var(--citrus);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.entry__title {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.entry__quote {
+  margin: 0.7rem 0 0;
+  padding: 0.8rem 1rem;
+  background: var(--abyss);
+  border-radius: 1.2rem 0.9rem 1.3rem 1rem;
+}
+
+.entry__quote p {
+  font-size: 0.92rem;
+}
+
+.entry__quote footer {
+  margin-top: 0.4rem;
+  color: var(--soft);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.entry .entry__more {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Une mise à jour qui arrive pendant le direct s'installe en glissant. */
+  .entry.is-new {
+    animation: entry-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes entry-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.8rem;
+    }
+  }
+}
+
+/* Ordinateur : la carte à gauche, le fil à droite, de la même hauteur, et
+   qui défile dans sa fiche. */
+@media (min-width: 64rem) {
+  .track__grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .feed {
+    position: relative;
+    min-height: 34rem;
+  }
+
+  .feed__inner {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--coast) transparent;
+  }
+
+  .feed__inner:focus-visible {
+    outline-offset: -5px;
+  }
+}
+
+/* ---------- Images et mesures ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.tile {
+  padding: 1.1rem 1.2rem 1.25rem;
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 1.5rem 1.1rem 1.6rem 1.2rem / 1.2rem 1.6rem 1.1rem 1.5rem;
+}
+
+.tile dd {
+  font-size: clamp(1.7rem, 4.6vw, 2.6rem);
+}
+
+.tile small {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Une mesure qui n'est pas encore arrivée. */
+.tile__wait {
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 2.6;
+  text-transform: uppercase;
+}
+
+@media (min-width: 56rem) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ----- Profil d'altitude ----- */
+
+.profile {
+  margin: 0 0 1.5rem;
+  padding: clamp(1.3rem, 3.2vw, 1.9rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+}
+
+.profile__head p {
+  margin: 0.5rem 0 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.profile__chart {
+  position: relative;
+  height: clamp(8.5rem, 22vw, 12.5rem);
+  margin-top: 1.2rem;
+  border-bottom: 2px solid var(--line);
+}
+
+.profile__chart svg {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.profile__area {
+  fill: rgb(191 3 254 / 0.38);
+}
+
+.profile__line {
+  fill: none;
+  stroke: var(--citrus);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+/* La partie du parcours qui reste à faire, estompée. */
+.profile__todo {
+  position: absolute;
+  inset: 0 0 0 var(--x);
+  background: rgb(75 0 100 / 0.8);
+}
+
+.profile__dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 1rem;
+  aspect-ratio: 1;
+  margin: -0.5rem 0 0 -0.5rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--abyss);
+}
+
+.profile__mark {
+  position: absolute;
+  padding: 0 0.4rem;
+  border-radius: 0.4rem;
+  background: var(--abyss);
+  color: var(--soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Le maximum en haut à gauche, le zéro en bas à droite : là où le point
+   de l'équipe ne passe pas. */
+.profile__mark--high {
+  left: 0;
+  top: 0;
+}
+
+.profile__mark--low {
+  right: 0;
+  bottom: 0.3rem;
+}
+
+.profile__ticks {
+  position: relative;
+  height: 1.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile__ticks li {
+  position: absolute;
+  left: var(--x);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--citrus);
+  color: var(--land);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (max-width: 29.99rem) {
+  .profile__ticks li {
+    width: 1.35rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* ----- Les images ----- */
+
+.relays {
+  display: grid;
+  gap: 1.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relay figure {
+  margin: 0;
+}
+
+.relay__view,
+.relay__wait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.9rem 1.2rem 2.1rem 1.3rem / 1.3rem 2rem 1.2rem 2.1rem;
+}
+
+.relay__view {
+  height: auto;
+  object-fit: cover;
+  background-color: var(--land);
+  border: 3px solid var(--coast);
+}
+
+/* Un gros plan de la carte : le même fond, agrandi et recadré. */
+.relay__view--map {
+  background-image: url("../img/eva/secteur-7.svg");
+  background-size: 380% auto;
+  background-position: var(--bx) var(--by);
+}
+
+.relay__wait {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  border: 2px dashed var(--contour);
+  color: var(--soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.relay figcaption {
+  margin-top: 0.9rem;
+}
+
+.relay figcaption p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.88rem;
+}
+
+.relay figcaption .relay__time {
+  color: var(--citrus);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.relay h3 {
+  margin: 0.3rem 0 0.45rem;
+  font-size: clamp(1.5rem, 3vw, 1.8rem);
+}
+
+@media (min-width: 48rem) {
+  .relays {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.data__back {
+  margin-top: 2.5rem;
+}
+
+/* ---------- Mode dégradé : la frange des titres gagne les chiffres ---------- */
+
+.is-degraded :is(.board__figures dd, .tile dd) {
+  text-shadow: var(--fringe);
+}
+
+.is-degraded :is(.board__figures small, .tile small, .tile__wait) {
+  text-shadow: none;
+}

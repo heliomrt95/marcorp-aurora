@@ -1,0 +1,641 @@
+<!doctype html>
+<!--
+  Suivi de l'EVA du secteur 7 : statut, fil horodaté, carte interactive,
+  images et mesures. Tout le contenu est dans cette page ; assets/js/eva.js
+  le fait vivre (voir le minutage « eva-plan » plus bas).
+  Mode dégradé (tempête solaire) : même fonctionnement que sur index.html.
+-->
+<html lang="fr" class="is-degraded">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EVA du secteur 7 en direct · MARCORP · Mission AURORA</title>
+  <meta name="description" content="Suivez la sortie de Laurent et Wong dans la vallée d'Aurelia&nbsp;: statut de l'EVA, fil des transmissions, carte interactive du secteur 7, images et mesures.">
+  <meta name="theme-color" content="#6C0090">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MARCORP · L'EVA du secteur 7 en direct">
+  <meta property="og:description" content="Laurent et Wong explorent le secteur 7 de la vallée d'Aurelia. Le fil, la carte et les relevés, au fur et à mesure.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » tant que la tempête dure (STORM), sauf choix du visiteur.
+    (function (root) {
+      var STORM = true;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" type="image/svg+xml" href="assets/img/eva/secteur-7.svg">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=13">
+  <link rel="stylesheet" href="assets/css/eva.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Seconde tempête solaire · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD actif</span></p>
+        <p class="alert__text only-normal">Affichage normal rétabli<span class="alert__more"> · La tempête solaire est toujours en cours</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert" href="index.html#alerte"><span class="pulse" aria-hidden="true"></span>Alerte</a></li>
+          <li><a class="nav-here" href="eva.html" aria-current="page">EVA</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!--
+    data-state : "en-cours" ou "terminee". La page est écrite dans son état
+    final (EVA terminée, fil complet) : c'est ce qui s'affiche sans JavaScript.
+    Avec JavaScript, eva.js règle l'état sur l'heure qu'il est.
+  -->
+  <main id="contenu" class="eva" data-state="terminee">
+
+    <!--
+      LE MINUTAGE DE L'EVA, lu par eva.js.
+        - debut    : date et heure du départ (heure du CCA, fuseau compris)
+        - jours    : la date du départ, puis celle du lendemain (après minuit)
+        - longueur : longueur de l'aller, en mètres
+        - vedette  : l'étape affichée d'office une fois l'EVA terminée
+        - etapes   : où est l'équipe, et quand. « s » est la part de l'aller
+                     déjà parcourue (0 = point de pose, 1 = la formation) ;
+                     « lieu » décrit sa position à partir de cette heure-là.
+                     La dernière ligne marque la fin de la sortie.
+      Dans le reste de la page, data-from="HH:MM" affiche un élément à partir
+      de cette heure et data-until="HH:MM" le retire à cette heure.
+      Aperçus : eva.html?eva=direct rejoue la sortie depuis le départ ;
+      eva.html?eva=22:05 montre la page telle qu'elle était à 22:05.
+    -->
+    <script type="application/json" id="eva-plan">
+    {
+      "debut": "2026-12-03T21:20:00+01:00",
+      "jours": ["03/12", "04/12"],
+      "longueur": 1600,
+      "vedette": "E",
+      "etapes": [
+        { "heure": "21:20", "s": 0,     "lieu": "En route vers le col" },
+        { "heure": "21:36", "s": 0.4,   "lieu": "En descente vers le gué" },
+        { "heure": "21:46", "s": 0.65,  "lieu": "Au gué" },
+        { "heure": "21:52", "s": 0.65,  "lieu": "En route vers le secteur 7" },
+        { "heure": "22:01", "s": 0.875, "lieu": "Secteur 7, en approche" },
+        { "heure": "22:06", "s": 1,     "lieu": "Site de la formation" },
+        { "heure": "00:08", "s": 1,     "lieu": "Sur le chemin du retour" },
+        { "heure": "00:40", "s": 0,     "lieu": "Point de pose" }
+      ]
+    }
+    </script>
+
+    <!-- ===== Tableau de bord : statut, heure, chiffres, rediffusion ===== -->
+    <section class="section board" id="top" aria-labelledby="eva-titre">
+      <div class="wrap">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span><span>Sortie extravéhiculaire · suivi en direct</span></p>
+        <h1 class="section__title board__title" id="eva-titre">Expl<span class="accent">o</span>ration<br>du secteur 7</h1>
+        <p class="section__intro">
+          La sortie à pied du Lt. A. Laurent et de la Spc. T. Wong dans la vallée d'Aurelia, à la surface de Kepler-452c.
+          Le fil de la sortie, la carte du parcours, les images et les mesures&nbsp;: tout ce qui est vérifié s'affiche ici, au fur et à mesure.
+        </p>
+
+        <div class="board__panel">
+          <div class="board__state">
+            <p class="status board__status"><span class="status__dot" aria-hidden="true"></span><span data-eva="status">EVA terminée</span></p>
+            <p class="board__note" data-eva="note">Sortie close le 04/12 à 00:40. Le fil, la carte et les relevés restent consultables.</p>
+          </div>
+
+          <dl class="board__figures">
+            <div>
+              <dt>Heure du CCA</dt>
+              <dd><span data-eva="clock">00:40</span> <small data-eva="day">04/12</small></dd>
+            </div>
+            <div>
+              <dt>Temps de sortie</dt>
+              <dd data-eva="elapsed">3 h 20</dd>
+            </div>
+            <div>
+              <dt>Distance parcourue</dt>
+              <dd data-eva="distance">3,2 km</dd>
+            </div>
+            <div>
+              <dt>Position de l'équipe</dt>
+              <dd class="is-text" data-eva="place">Point de pose</dd>
+            </div>
+          </dl>
+
+          <!-- Rediffusion : affichée par eva.js. -->
+          <div class="transport" data-eva="transport" hidden>
+            <button class="transport__play" type="button" data-eva="play">Revoir l'EVA</button>
+            <div class="transport__time">
+              <label for="eva-time">Moment de la sortie</label>
+              <input id="eva-time" type="range" min="0" max="200" step="1" value="200" data-eva="time">
+              <p class="transport__ends" aria-hidden="true"><span>21:20 · départ</span><span>00:40 · retour</span></p>
+            </div>
+            <button class="transport__end" type="button" data-eva="end">Aller à la fin</button>
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-eva="announce"></p>
+        </div>
+
+        <ul class="board__jump" aria-label="Dans cette page">
+          <li><a href="#carte">La carte</a></li>
+          <li><a href="#fil">Le fil</a></li>
+          <li><a href="#donnees">Images et mesures</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Carte interactive et fil de la sortie ===== -->
+    <section class="section track" id="carte" aria-labelledby="carte-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">01</span>Carte et fil de la sortie</p>
+          <h2 class="section__title" id="carte-titre">Le parc<span class="accent">o</span>urs,<br>étape par étape</h2>
+          <p class="section__intro">
+            Le cercle blanc qui pulse, c'est l'équipe. Chaque repère numéroté est une étape de la sortie&nbsp;:
+            sélectionnez-le pour lire ce qui s'y est passé.
+          </p>
+        </header>
+
+        <div class="track__grid">
+          <div class="track__main">
+            <figure class="map" data-eva="map">
+              <div class="map__bar">
+                <p class="map__title">Vallée d'Aurelia · secteur 7 et ses abords</p>
+                <div class="map__tools" data-eva="tools" hidden>
+                  <button class="filters__btn" type="button" data-eva="zoom" aria-pressed="false">Zoom</button>
+                  <button class="filters__btn" type="button" data-eva="center" hidden>Recentrer sur l'équipe</button>
+                </div>
+              </div>
+
+              <!--
+                La carte : le fond (secteur-7.svg), puis par-dessus le secteur,
+                le tracé du parcours, les étapes et la position de l'équipe.
+                Les positions sont en pourcentage de la carte (--x, --y).
+              -->
+              <div class="map__viewport" data-eva="viewport">
+                <div class="map__layer" data-eva="layer">
+                  <img class="map__base" src="assets/img/eva/secteur-7.svg" width="1000" height="720" decoding="async"
+                       alt="Carte topographique du secteur 7 et de ses abords : le parcours part du point de pose, au sud-ouest, franchit un col, descend vers un cours d'eau qui rejoint un lac, puis remonte au nord-est jusqu'à la formation, au creux d'un cirque.">
+                  <svg class="map__lines" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <polygon class="map__sector" points="735,262 735,64 986,64 986,400 862,400" vector-effect="non-scaling-stroke"/>
+                    <polyline class="map__trace map__trace--edge" data-eva="trace" vector-effect="non-scaling-stroke" points="104,590 108.8,586 113.6,582 118.5,578.1 123.3,574.1 128,570 132.7,565.9 137.2,561.6 141.6,557.2 145.9,552.6 150,547.9 154,543.1 157.8,538.1 161.5,533.1 165.1,528 168.7,522.9 172.2,517.7 175.7,512.6 179.2,507.4 182.6,502.2 186.1,497 189.6,491.8 193.1,486.7 196.7,481.5 200.3,476.4 204,471.4 207.7,466.4 211.4,461.3 215.1,456.3 218.7,451.2 222.4,446.2 226.1,441.1 229.8,436.1 233.6,431.1 237.4,426.1 241.2,421.2 245.2,416.4 249.2,411.6 253.4,407 257.6,402.4 262,398 266.5,393.6 271.1,389.3 275.7,385.1 280.3,381 285.1,376.9 289.9,372.9 294.8,369.1 299.8,365.3 304.9,361.7 310.1,358.3 315.5,355.1 321,352.2 326.6,349.5 332.4,347 338.3,344.9 344.2,343 350.2,341.3 356.3,339.9 362.4,338.7 368.6,337.8 374.8,337.1 381,336.6 387.3,336.5 393.5,336.6 399.8,337 406,337.7 412.1,338.8 418.2,340.3 424.1,342.1 430,344.3 435.7,346.8 441.4,349.5 446.9,352.4 452.3,355.5 457.7,358.7 463,362 468.2,365.4 473.4,368.9 478.6,372.4 483.6,376.1 488.3,380.2 492.9,384.4 497.3,388.8 501.7,393.3 505.9,397.9 510.2,402.4 514.5,407 518.9,411.4 523.5,415.7 528.2,419.8 533.1,423.6 538.3,427 543.8,430 549.4,432.8 555.1,435.4 560.9,437.8 566.7,439.9 572.7,441.8 578.7,443.5 584.8,444.8 591,445.8 597.2,446.4 603.4,446.6 609.7,446.3 615.8,445.3 621.9,443.8 627.8,441.7 633.5,439.1 639,436.2 644.4,433 649.6,429.7 654.8,426.1 659.8,422.4 664.8,418.7 669.7,414.9 674.7,411 679.5,407.1 684.2,402.9 688.6,398.5 692.8,393.9 696.9,389.2 701,384.5 705,379.7 709.1,375 713.2,370.3 717.5,365.7 721.9,361.3 726.6,357.2 731.5,353.3 736.6,349.6 741.8,346.2 747.1,342.9 752.5,339.8 757.9,336.7 763.4,333.7 768.9,330.7 774.3,327.6 779.7,324.5 785,321.2 790.3,317.8 795.4,314.3 800.6,310.7 805.7,307.1 810.8,303.5 815.8,299.8 820.8,296.1 825.8,292.4 830.8,288.5 835.6,284.7 840.5,280.7 845.2,276.7 849.9,272.5 854.4,268.2 858.8,263.7 863.1,259.2 867.4,254.6 871.5,250 875.7,245.3 879.8,240.6 884,236"/>
+                    <polyline class="map__trace" data-eva="trace" vector-effect="non-scaling-stroke" points="104,590 108.8,586 113.6,582 118.5,578.1 123.3,574.1 128,570 132.7,565.9 137.2,561.6 141.6,557.2 145.9,552.6 150,547.9 154,543.1 157.8,538.1 161.5,533.1 165.1,528 168.7,522.9 172.2,517.7 175.7,512.6 179.2,507.4 182.6,502.2 186.1,497 189.6,491.8 193.1,486.7 196.7,481.5 200.3,476.4 204,471.4 207.7,466.4 211.4,461.3 215.1,456.3 218.7,451.2 222.4,446.2 226.1,441.1 229.8,436.1 233.6,431.1 237.4,426.1 241.2,421.2 245.2,416.4 249.2,411.6 253.4,407 257.6,402.4 262,398 266.5,393.6 271.1,389.3 275.7,385.1 280.3,381 285.1,376.9 289.9,372.9 294.8,369.1 299.8,365.3 304.9,361.7 310.1,358.3 315.5,355.1 321,352.2 326.6,349.5 332.4,347 338.3,344.9 344.2,343 350.2,341.3 356.3,339.9 362.4,338.7 368.6,337.8 374.8,337.1 381,336.6 387.3,336.5 393.5,336.6 399.8,337 406,337.7 412.1,338.8 418.2,340.3 424.1,342.1 430,344.3 435.7,346.8 441.4,349.5 446.9,352.4 452.3,355.5 457.7,358.7 463,362 468.2,365.4 473.4,368.9 478.6,372.4 483.6,376.1 488.3,380.2 492.9,384.4 497.3,388.8 501.7,393.3 505.9,397.9 510.2,402.4 514.5,407 518.9,411.4 523.5,415.7 528.2,419.8 533.1,423.6 538.3,427 543.8,430 549.4,432.8 555.1,435.4 560.9,437.8 566.7,439.9 572.7,441.8 578.7,443.5 584.8,444.8 591,445.8 597.2,446.4 603.4,446.6 609.7,446.3 615.8,445.3 621.9,443.8 627.8,441.7 633.5,439.1 639,436.2 644.4,433 649.6,429.7 654.8,426.1 659.8,422.4 664.8,418.7 669.7,414.9 674.7,411 679.5,407.1 684.2,402.9 688.6,398.5 692.8,393.9 696.9,389.2 701,384.5 705,379.7 709.1,375 713.2,370.3 717.5,365.7 721.9,361.3 726.6,357.2 731.5,353.3 736.6,349.6 741.8,346.2 747.1,342.9 752.5,339.8 757.9,336.7 763.4,333.7 768.9,330.7 774.3,327.6 779.7,324.5 785,321.2 790.3,317.8 795.4,314.3 800.6,310.7 805.7,307.1 810.8,303.5 815.8,299.8 820.8,296.1 825.8,292.4 830.8,288.5 835.6,284.7 840.5,280.7 845.2,276.7 849.9,272.5 854.4,268.2 858.8,263.7 863.1,259.2 867.4,254.6 871.5,250 875.7,245.3 879.8,240.6 884,236"/>
+                  </svg>
+
+                  <p class="map__label map__label--sector" style="--x:74.6%;--y:12%" aria-hidden="true">Secteur 7</p>
+                  <p class="map__label map__label--water" style="--x:74.5%;--y:87%" aria-hidden="true">Le lac</p>
+                  <p class="map__north" aria-hidden="true">N</p>
+                  <p class="map__scale" style="--w:15.62%" aria-hidden="true"><span>250 m</span></p>
+
+                  <ol class="map__stops" aria-label="Étapes de la sortie">
+                    <li style="--x:10.4%;--y:81.9%"><button class="stop" type="button" data-stop="A" data-from="21:20" aria-pressed="false"><span class="stop__num" aria-hidden="true">1</span><span class="visually-hidden">Étape 1, </span><span class="stop__name">Point de pose</span></button></li>
+                    <li style="--x:39.4%;--y:46.7%"><button class="stop stop--up" type="button" data-stop="B" data-from="21:36" aria-pressed="false"><span class="stop__num" aria-hidden="true">2</span><span class="visually-hidden">Étape 2, </span><span class="stop__name">Le col</span></button></li>
+                    <li style="--x:61%;--y:62%"><button class="stop stop--down" type="button" data-stop="C" data-from="21:46" aria-pressed="false"><span class="stop__num" aria-hidden="true">3</span><span class="visually-hidden">Étape 3, </span><span class="stop__name">Le gué</span></button></li>
+                    <li style="--x:79%;--y:44.1%"><button class="stop stop--left" type="button" data-stop="D" data-from="22:01" aria-pressed="false"><span class="stop__num" aria-hidden="true">4</span><span class="visually-hidden">Étape 4, </span><span class="stop__name">Entrée du secteur 7</span></button></li>
+                    <li style="--x:88.4%;--y:32.8%"><button class="stop stop--left" type="button" data-stop="E" data-from="22:06" aria-pressed="false"><span class="stop__num" aria-hidden="true">5</span><span class="visually-hidden">Étape 5, </span><span class="stop__name">La formation</span></button></li>
+                  </ol>
+
+                  <div class="map__team" data-eva="team" style="--x:10.4%;--y:81.9%" aria-hidden="true">
+                    <i></i>
+                    <span class="map__team-name">Laurent · Wong</span>
+                  </div>
+                </div>
+              </div>
+
+              <figcaption>
+                Carte schématique dressée par notre cellule. Courbes de niveau tous les 5&nbsp;m, quadrillage de 250&nbsp;m.
+                Tracé jaune&nbsp;: le chemin parcouru. Pointillés blancs&nbsp;: les limites du secteur&nbsp;7.
+              </figcaption>
+            </figure>
+
+            <!-- Choisir une étape sans passer par la carte : affiché par eva.js. -->
+            <ol class="stoptabs" data-eva="tabs" aria-label="Choisir une étape" hidden>
+              <li><button class="filters__btn" type="button" data-tab="A" data-from="21:20" aria-pressed="false">1 · Point de pose</button></li>
+              <li><button class="filters__btn" type="button" data-tab="B" data-from="21:36" aria-pressed="false">2 · Le col</button></li>
+              <li><button class="filters__btn" type="button" data-tab="C" data-from="21:46" aria-pressed="false">3 · Le gué</button></li>
+              <li><button class="filters__btn" type="button" data-tab="D" data-from="22:01" aria-pressed="false">4 · Entrée du secteur 7</button></li>
+              <li><button class="filters__btn" type="button" data-tab="E" data-from="22:06" aria-pressed="false">5 · La formation</button></li>
+            </ol>
+
+            <!--
+              Les fiches d'étape. Avec JavaScript, une seule est affichée :
+              celle du repère sélectionné sur la carte.
+            -->
+            <div class="stopcards" data-eva="cards">
+              <article class="stopcard" id="etape-A" data-card="A" tabindex="-1" aria-labelledby="etape-A-titre">
+                <header class="stopcard__head">
+                  <p class="stopcard__num" aria-hidden="true">1</p>
+                  <h3 id="etape-A-titre"><span class="visually-hidden">Étape 1&nbsp;: </span>Point de pose</h3>
+                  <p class="badge">Départ et retour</p>
+                </header>
+                <dl class="stopcard__facts">
+                  <div><dt>Passage</dt><dd>21:20<span data-from="00:40">, puis 00:40</span></dd></div>
+                  <div><dt>Altitude</dt><dd>0&nbsp;m, la référence</dd></div>
+                  <div><dt>Depuis le départ</dt><dd>0&nbsp;m</dd></div>
+                </dl>
+                <ul class="stopcard__log">
+                  <li><b>21:20</b> Laurent et Wong quittent la navette, cap à l'est.</li>
+                  <li data-from="00:40"><b>00:40</b> Retour à la navette. Fin de la sortie.</li>
+                </ul>
+              </article>
+
+              <article class="stopcard" id="etape-B" data-card="B" tabindex="-1" aria-labelledby="etape-B-titre">
+                <header class="stopcard__head">
+                  <p class="stopcard__num" aria-hidden="true">2</p>
+                  <h3 id="etape-B-titre"><span class="visually-hidden">Étape 2&nbsp;: </span>Le col</h3>
+                  <p class="badge">Observation</p>
+                </header>
+                <dl class="stopcard__facts">
+                  <div><dt>Passage</dt><dd>21:36</dd></div>
+                  <div><dt>Altitude</dt><dd>+74&nbsp;m</dd></div>
+                  <div><dt>Depuis le départ</dt><dd>640&nbsp;m</dd></div>
+                </dl>
+                <ul class="stopcard__log">
+                  <li><b>21:36</b> Passage du col, entre deux hauteurs. C'est le point haut du parcours&nbsp;: la vallée d'Aurelia se découvre d'un seul regard.</li>
+                </ul>
+              </article>
+
+              <article class="stopcard" id="etape-C" data-card="C" tabindex="-1" aria-labelledby="etape-C-titre">
+                <header class="stopcard__head">
+                  <p class="stopcard__num" aria-hidden="true">3</p>
+                  <h3 id="etape-C-titre"><span class="visually-hidden">Étape 3&nbsp;: </span>Le gué</h3>
+                  <p class="badge">Prélèvement</p>
+                </header>
+                <dl class="stopcard__facts">
+                  <div><dt>Passage</dt><dd>21:46, arrêt de 6&nbsp;min</dd></div>
+                  <div><dt>Altitude</dt><dd>+40&nbsp;m</dd></div>
+                  <div><dt>Depuis le départ</dt><dd>1&nbsp;040&nbsp;m</dd></div>
+                </dl>
+                <ul class="stopcard__log">
+                  <li><b>21:46</b> Arrêt au bord du cours d'eau qui descend vers le lac. L'équipe prélève un échantillon de roche stratifiée pour le Dr S. Patel.</li>
+                  <li data-from="21:52"><b>21:52</b> Le cours d'eau est franchi, la marche reprend.</li>
+                </ul>
+              </article>
+
+              <article class="stopcard" id="etape-D" data-card="D" tabindex="-1" aria-labelledby="etape-D-titre">
+                <header class="stopcard__head">
+                  <p class="stopcard__num" aria-hidden="true">4</p>
+                  <h3 id="etape-D-titre"><span class="visually-hidden">Étape 4&nbsp;: </span>Entrée du secteur 7</h3>
+                  <p class="badge">Observation</p>
+                </header>
+                <dl class="stopcard__facts">
+                  <div><dt>Passage</dt><dd>22:01</dd></div>
+                  <div><dt>Altitude</dt><dd>+44&nbsp;m</dd></div>
+                  <div><dt>Depuis le départ</dt><dd>1&nbsp;400&nbsp;m</dd></div>
+                </dl>
+                <ul class="stopcard__log">
+                  <li><b>22:01</b> Visibilité correcte, sol stable. À 200&nbsp;mètres, quelque chose reflète la lumière. «&nbsp;Ce n'est pas rocheux&nbsp;», transmet l'équipe, qui continue.</li>
+                </ul>
+              </article>
+
+              <article class="stopcard" id="etape-E" data-card="E" tabindex="-1" aria-labelledby="etape-E-titre">
+                <header class="stopcard__head">
+                  <p class="stopcard__num" aria-hidden="true">5</p>
+                  <h3 id="etape-E-titre"><span class="visually-hidden">Étape 5&nbsp;: </span>La formation</h3>
+                  <p class="badge">Images et mesures</p>
+                </header>
+                <dl class="stopcard__facts">
+                  <div><dt>Sur place</dt><dd>22:06<span data-from="00:08">, jusqu'à 00:08</span></dd></div>
+                  <div><dt>Altitude</dt><dd>+67&nbsp;m</dd></div>
+                  <div><dt>Depuis le départ</dt><dd>1&nbsp;600&nbsp;m</dd></div>
+                </dl>
+                <ul class="stopcard__log">
+                  <li><b>22:06</b> Contact visuel&nbsp;: une formation cristalline translucide, haute d'environ 3&nbsp;mètres. Elle émet une lumière faible et régulière.</li>
+                  <li data-from="22:24"><b>22:24</b> Premières images transmises au CCA.</li>
+                  <li data-from="23:12"><b>23:12</b> Relevés terminés&nbsp;: 3,2&nbsp;mètres de haut, un cycle lumineux de 47&nbsp;secondes.</li>
+                  <li data-from="00:01"><b>00:01</b> Le bord confirme un champ électromagnétique faible, mais mesurable.</li>
+                  <li data-from="00:08"><b>00:08</b> Fin des relevés, départ du site.</li>
+                </ul>
+                <p class="stopcard__more"><a href="#donnees">Voir les images et les mesures <span aria-hidden="true">→</span></a></p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Le fil : les mises à jour les plus récentes en haut. -->
+          <aside class="feed" id="fil" aria-labelledby="fil-titre">
+            <div class="feed__inner" data-eva="feed-box" tabindex="-1">
+              <header class="feed__head">
+                <h3 id="fil-titre">Fil de la sortie</h3>
+                <p class="feed__last">Dernière&nbsp;: <span data-eva="last">04/12 · 00:40</span></p>
+              </header>
+
+              <!--
+                Ajouter une mise à jour : copier un bloc <li class="entry"> en
+                tête de liste, avec son heure (data-from) et son étape (data-stop).
+              -->
+              <ol class="feed__list" data-eva="feed">
+                <li class="entry" data-from="00:40" data-stop="A">
+                  <p class="entry__time"><time datetime="2026-12-04T00:40+01:00">04/12 · 00:40</time><span class="badge">Retour</span></p>
+                  <h4 class="entry__title">Retour à la navette</h4>
+                  <p>Laurent et Wong sont rentrés. Fin de la sortie&nbsp;: 3&nbsp;h&nbsp;20 à l'extérieur, 3,2&nbsp;km parcourus.</p>
+                  <p class="entry__more"><a href="#etape-A" data-locate="A">Étape 1 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="00:08" data-stop="E">
+                  <p class="entry__time"><time datetime="2026-12-04T00:08+01:00">04/12 · 00:08</time><span class="badge">Retour</span></p>
+                  <h4 class="entry__title">Départ du site</h4>
+                  <p>Fin des relevés. L'équipe reprend le chemin de la navette par le même itinéraire.</p>
+                  <p class="entry__more"><a href="#etape-E" data-locate="E">Étape 5 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="00:01" data-stop="E">
+                  <p class="entry__time"><time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time><span class="badge">Mesure</span></p>
+                  <h4 class="entry__title">Un champ électromagnétique mesuré</h4>
+                  <p>Le bord confirme les mesures&nbsp;: la structure produit un champ électromagnétique faible, mais mesurable. Son origine est inconnue. Les analyses se poursuivent.</p>
+                  <p class="entry__more"><a href="#etape-E" data-locate="E">Étape 5 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="23:12" data-stop="E">
+                  <p class="entry__time"><time datetime="2026-12-03T23:12+01:00">03/12 · 23:12</time><span class="badge">Mesure</span></p>
+                  <h4 class="entry__title">Les relevés sont terminés</h4>
+                  <p>La structure mesure 3,2&nbsp;mètres de haut. Sa lumière suit un cycle régulier de 47&nbsp;secondes.</p>
+                  <p class="entry__more"><a href="#etape-E" data-locate="E">Étape 5 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="22:24" data-stop="E">
+                  <p class="entry__time"><time datetime="2026-12-03T22:24+01:00">03/12 · 22:24</time><span class="badge">Image</span></p>
+                  <h4 class="entry__title">Premières images reçues</h4>
+                  <p>Les premières images de la formation sont arrivées au CCA. L'équipe en fait le tour en gardant ses distances.</p>
+                  <p class="entry__more"><a href="#etape-E" data-locate="E">Étape 5 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="22:06" data-stop="E">
+                  <p class="entry__time"><time datetime="2026-12-03T22:06+01:00">03/12 · 22:06</time><span class="badge">Observation</span></p>
+                  <h4 class="entry__title">Une formation cristalline</h4>
+                  <p>Contact visuel avec une formation cristalline translucide, haute d'environ 3&nbsp;mètres. Elle émet une lumière faible et régulière.</p>
+                  <blockquote class="entry__quote">
+                    <p>«&nbsp;C'est… c'est une formation cristalline. Jamais vu ça. Elle est translucide, haute d'environ 3&nbsp;mètres, et elle… elle pulse. Faiblement, mais de manière régulière. Patel va perdre la tête quand il verra les images.&nbsp;»</p>
+                    <footer>Transmission de l'équipe</footer>
+                  </blockquote>
+                  <p class="entry__more"><a href="#etape-E" data-locate="E">Étape 5 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="22:01" data-stop="D">
+                  <p class="entry__time"><time datetime="2026-12-03T22:01+01:00">03/12 · 22:01</time><span class="badge">Observation</span></p>
+                  <h4 class="entry__title">Entrée dans le secteur 7</h4>
+                  <p>L'équipe entre dans le secteur 7. Un reflet est repéré à 200&nbsp;mètres.</p>
+                  <blockquote class="entry__quote">
+                    <p>«&nbsp;CCA, Laurent et Wong en approche du secteur 7. Visibilité correcte. Sol stable. On aperçoit… attendez… il y a quelque chose qui reflète la lumière à 200&nbsp;mètres. Ce n'est pas rocheux. On continue.&nbsp;»</p>
+                    <footer>Transmission de l'équipe</footer>
+                  </blockquote>
+                  <p class="entry__more"><a href="#etape-D" data-locate="D">Étape 4 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="21:46" data-stop="C">
+                  <p class="entry__time"><time datetime="2026-12-03T21:46+01:00">03/12 · 21:46</time><span class="badge">Prélèvement</span></p>
+                  <h4 class="entry__title">Arrêt au gué</h4>
+                  <p>Au bord d'un cours d'eau, l'équipe prélève un échantillon de roche stratifiée pour le Dr S. Patel. Six minutes d'arrêt.</p>
+                  <p class="entry__more"><a href="#etape-C" data-locate="C">Étape 3 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="21:36" data-stop="B">
+                  <p class="entry__time"><time datetime="2026-12-03T21:36+01:00">03/12 · 21:36</time><span class="badge">Observation</span></p>
+                  <h4 class="entry__title">Passage du col</h4>
+                  <p>Point haut du parcours. La vallée d'Aurelia se découvre d'un seul regard.</p>
+                  <p class="entry__more"><a href="#etape-B" data-locate="B">Étape 2 sur la carte</a></p>
+                </li>
+
+                <li class="entry" data-from="21:20" data-stop="A">
+                  <p class="entry__time"><time datetime="2026-12-03T21:20+01:00">03/12 · 21:20</time><span class="badge">Départ</span></p>
+                  <h4 class="entry__title">Début de la sortie</h4>
+                  <p>Laurent et Wong quittent la navette et prennent la direction du secteur 7, à 1,6&nbsp;km à l'est.</p>
+                  <p class="entry__more"><a href="#etape-A" data-locate="A">Étape 1 sur la carte</a></p>
+                </li>
+              </ol>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Images et mesures : elles arrivent au fil de la sortie ===== -->
+    <section class="section data" id="donnees" aria-labelledby="donnees-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">02</span>Images et mesures</p>
+          <h2 class="section__title" id="donnees-titre">Ce que la s<span class="accent">o</span>rtie<br>rapporte</h2>
+          <p class="section__intro">
+            Les mesures et les images s'ajoutent ici dès leur réception au CCA.
+            Tant qu'une donnée n'est pas arrivée, son emplacement l'attend.
+          </p>
+        </header>
+
+        <dl class="tiles reveal">
+          <div class="tile">
+            <dt>Temps de sortie</dt>
+            <dd data-eva="elapsed">3 h 20</dd>
+          </div>
+          <div class="tile">
+            <dt>Distance parcourue</dt>
+            <dd data-eva="distance">3,2 km</dd>
+          </div>
+          <div class="tile">
+            <dt>Altitude de l'équipe</dt>
+            <dd><span data-eva="altitude">0 m</span><small>par rapport au point de pose</small></dd>
+          </div>
+          <div class="tile">
+            <dt>Hauteur de la structure</dt>
+            <dd>
+              <span class="tile__wait" data-until="22:06" hidden>En attente</span>
+              <span data-from="22:06" data-until="23:12" hidden>Environ 3 m<small>estimation à vue</small></span>
+              <span data-from="23:12">3,2 m<small>mesurée à 23:12</small></span>
+            </dd>
+          </div>
+          <div class="tile">
+            <dt>Lumière émise</dt>
+            <dd>
+              <span class="tile__wait" data-until="22:06" hidden>En attente</span>
+              <span data-from="22:06" data-until="23:12" hidden>Faible<small>et régulière, à vue</small></span>
+              <span data-from="23:12">47 s<small>d'un maximum au suivant</small></span>
+            </dd>
+          </div>
+          <div class="tile">
+            <dt>Champ électro&shy;magnétique</dt>
+            <dd>
+              <span class="tile__wait" data-until="00:01" hidden>En attente</span>
+              <span data-from="00:01">Faible<small>mais mesurable, confirmé à 00:01</small></span>
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Le profil : l'altitude le long de l'aller, tirée de la même carte. -->
+        <figure class="profile reveal">
+          <figcaption class="profile__head">
+            <h3>Profil du parcours</h3>
+            <p>L'altitude le long de l'aller, du point de pose (1) à la formation (5).</p>
+          </figcaption>
+          <div class="profile__chart" data-eva="profile" data-low="-2" data-high="79" data-altitudes="0 -1 -2 -2 -2 -1 0 2 4 6 8 10 13 15 18 21 24 28 32 36 39 42 45 46 47 47 48 48 49 51 52 54 55 56 57 58 59 59 60 61 61 61 61 60 59 58 57 56 56 56 57 58 59 60 62 64 65 67 68 70 71 72 73 74 74 75 75 76 77 78 79 79 78 77 77 76 76 77 77 78 79 79 79 79 79 79 79 79 78 76 73 69 65 61 57 53 49 45 43 41 41 41 41 40 40 38 37 37 37 38 41 43 46 48 50 51 53 54 56 58 60 62 64 65 66 68 68 69 69 68 67 65 63 60 57 53 50 48 46 45 44 44 45 46 47 48 49 49 49 49 49 49 48 49 50 51 53 56 60 63 67"
+               role="img" aria-label="Profil d'altitude de l'aller : départ à 0 mètre, col à plus 74 mètres, gué à plus 40 mètres, entrée du secteur 7 à plus 44 mètres, formation à plus 67 mètres.">
+            <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path class="profile__area" d="M0,200 L0,168.5 L6.3,170.3 L12.5,172 L18.8,172 L25,172 L31.3,170.3 L37.5,168.5 L43.8,165.1 L50,161.6 L56.3,158.2 L62.5,154.7 L68.8,151.3 L75,146.1 L81.3,142.6 L87.5,137.4 L93.8,132.2 L100,127.1 L106.3,120.1 L112.5,113.2 L118.8,106.3 L125,101.1 L131.3,96 L137.5,90.8 L143.8,89 L150,87.3 L156.3,87.3 L162.5,85.6 L168.8,85.6 L175,83.9 L181.3,80.4 L187.5,78.7 L193.8,75.2 L200,73.5 L206.3,71.8 L212.5,70 L218.8,68.3 L225,66.6 L231.3,66.6 L237.5,64.8 L243.8,63.1 L250,63.1 L256.3,63.1 L262.5,63.1 L268.8,64.8 L275,66.6 L281.3,68.3 L287.5,70 L293.8,71.8 L300,71.8 L306.3,71.8 L312.5,70 L318.8,68.3 L325,66.6 L331.3,64.8 L337.5,61.4 L343.8,57.9 L350,56.2 L356.3,52.7 L362.5,51 L368.8,47.6 L375,45.8 L381.3,44.1 L387.5,42.4 L393.8,40.6 L400,40.6 L406.3,38.9 L412.5,38.9 L418.8,37.2 L425,35.5 L431.3,33.7 L437.5,32 L443.8,32 L450,33.7 L456.3,35.5 L462.5,35.5 L468.8,37.2 L475,37.2 L481.3,35.5 L487.5,35.5 L493.8,33.7 L500,32 L506.3,32 L512.5,32 L518.8,32 L525,32 L531.3,32 L537.5,32 L543.8,32 L550,33.7 L556.3,37.2 L562.5,42.4 L568.8,49.3 L575,56.2 L581.3,63.1 L587.5,70 L593.8,76.9 L600,83.9 L606.3,90.8 L612.5,94.2 L618.8,97.7 L625,97.7 L631.3,97.7 L637.5,97.7 L643.8,99.4 L650,99.4 L656.3,102.9 L662.5,104.6 L668.8,104.6 L675,104.6 L681.3,102.9 L687.5,97.7 L693.8,94.2 L700,89 L706.3,85.6 L712.5,82.1 L718.8,80.4 L725,76.9 L731.3,75.2 L737.5,71.8 L743.8,68.3 L750,64.8 L756.3,61.4 L762.5,57.9 L768.8,56.2 L775,54.5 L781.3,51 L787.5,51 L793.8,49.3 L800,49.3 L806.3,51 L812.5,52.7 L818.8,56.2 L825,59.7 L831.3,64.8 L837.5,70 L843.8,76.9 L850,82.1 L856.3,85.6 L862.5,89 L868.8,90.8 L875,92.5 L881.3,92.5 L887.5,90.8 L893.8,89 L900,87.3 L906.3,85.6 L912.5,83.9 L918.8,83.9 L925,83.9 L931.3,83.9 L937.5,83.9 L943.8,83.9 L950,85.6 L956.3,83.9 L962.5,82.1 L968.8,80.4 L975,76.9 L981.3,71.8 L987.5,64.8 L993.8,59.7 L1000,52.7 L1000,200Z"/>
+              <path class="profile__line" vector-effect="non-scaling-stroke" d="M0,168.5 L6.3,170.3 L12.5,172 L18.8,172 L25,172 L31.3,170.3 L37.5,168.5 L43.8,165.1 L50,161.6 L56.3,158.2 L62.5,154.7 L68.8,151.3 L75,146.1 L81.3,142.6 L87.5,137.4 L93.8,132.2 L100,127.1 L106.3,120.1 L112.5,113.2 L118.8,106.3 L125,101.1 L131.3,96 L137.5,90.8 L143.8,89 L150,87.3 L156.3,87.3 L162.5,85.6 L168.8,85.6 L175,83.9 L181.3,80.4 L187.5,78.7 L193.8,75.2 L200,73.5 L206.3,71.8 L212.5,70 L218.8,68.3 L225,66.6 L231.3,66.6 L237.5,64.8 L243.8,63.1 L250,63.1 L256.3,63.1 L262.5,63.1 L268.8,64.8 L275,66.6 L281.3,68.3 L287.5,70 L293.8,71.8 L300,71.8 L306.3,71.8 L312.5,70 L318.8,68.3 L325,66.6 L331.3,64.8 L337.5,61.4 L343.8,57.9 L350,56.2 L356.3,52.7 L362.5,51 L368.8,47.6 L375,45.8 L381.3,44.1 L387.5,42.4 L393.8,40.6 L400,40.6 L406.3,38.9 L412.5,38.9 L418.8,37.2 L425,35.5 L431.3,33.7 L437.5,32 L443.8,32 L450,33.7 L456.3,35.5 L462.5,35.5 L468.8,37.2 L475,37.2 L481.3,35.5 L487.5,35.5 L493.8,33.7 L500,32 L506.3,32 L512.5,32 L518.8,32 L525,32 L531.3,32 L537.5,32 L543.8,32 L550,33.7 L556.3,37.2 L562.5,42.4 L568.8,49.3 L575,56.2 L581.3,63.1 L587.5,70 L593.8,76.9 L600,83.9 L606.3,90.8 L612.5,94.2 L618.8,97.7 L625,97.7 L631.3,97.7 L637.5,97.7 L643.8,99.4 L650,99.4 L656.3,102.9 L662.5,104.6 L668.8,104.6 L675,104.6 L681.3,102.9 L687.5,97.7 L693.8,94.2 L700,89 L706.3,85.6 L712.5,82.1 L718.8,80.4 L725,76.9 L731.3,75.2 L737.5,71.8 L743.8,68.3 L750,64.8 L756.3,61.4 L762.5,57.9 L768.8,56.2 L775,54.5 L781.3,51 L787.5,51 L793.8,49.3 L800,49.3 L806.3,51 L812.5,52.7 L818.8,56.2 L825,59.7 L831.3,64.8 L837.5,70 L843.8,76.9 L850,82.1 L856.3,85.6 L862.5,89 L868.8,90.8 L875,92.5 L881.3,92.5 L887.5,90.8 L893.8,89 L900,87.3 L906.3,85.6 L912.5,83.9 L918.8,83.9 L925,83.9 L931.3,83.9 L937.5,83.9 L943.8,83.9 L950,85.6 L956.3,83.9 L962.5,82.1 L968.8,80.4 L975,76.9 L981.3,71.8 L987.5,64.8 L993.8,59.7 L1000,52.7"/>
+            </svg>
+            <span class="profile__todo" data-eva="profile-todo" style="--x:100%" aria-hidden="true"></span>
+            <span class="profile__dot" data-eva="profile-dot" style="--x:0%;--y:84.3%" aria-hidden="true"></span>
+            <span class="profile__mark profile__mark--high" aria-hidden="true">+79 m</span>
+            <span class="profile__mark profile__mark--low" aria-hidden="true">0 m</span>
+          </div>
+          <ol class="profile__ticks" aria-hidden="true">
+            <li style="--x:0%">1</li>
+            <li style="--x:40%">2</li>
+            <li style="--x:65%">3</li>
+            <li style="--x:87.5%">4</li>
+            <li style="--x:100%">5</li>
+          </ol>
+        </figure>
+
+        <!--
+          Les images. Chaque case attend sa transmission (bloc « relay__wait »),
+          puis affiche l'image à l'heure de sa réception (data-from).
+        -->
+        <ul class="relays">
+          <li class="relay reveal">
+            <p class="relay__wait" data-until="21:46" hidden>En attente de transmission</p>
+            <figure data-from="21:46">
+              <div class="relay__view relay__view--map" role="img" style="--bx:64.9%;--by:66.5%"
+                   aria-label="Gros plan de la carte autour du gué : des courbes de niveau serrées au nord, un cours d'eau qui file vers le lac au sud."></div>
+              <figcaption>
+                <p class="relay__time">03/12 · 21:46 · étape 3</p>
+                <h3>Le gué et ses roches stratifiées</h3>
+                <p>Relevé de terrain, mis en carte par notre cellule.</p>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="relay reveal">
+            <p class="relay__wait" data-until="22:24" hidden>En attente de transmission</p>
+            <figure data-from="22:24">
+              <img class="relay__view" src="assets/img/eva/formation.svg" width="800" height="600" loading="lazy" decoding="async"
+                   alt="Dessin de la formation : un faisceau de cristaux translucides dressés sur le sol, presque deux fois plus hauts que la silhouette humaine placée à côté. Une lueur les entoure.">
+              <figcaption>
+                <p class="relay__time">03/12 · 22:24 · étape 5</p>
+                <h3>La formation cristalline</h3>
+                <p>Illustration de notre cellule, d'après les premières images transmises. La silhouette donne l'échelle&nbsp;; la lueur est accélérée dix fois.</p>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="relay reveal">
+            <p class="relay__wait" data-until="23:12" hidden>En attente de transmission</p>
+            <figure data-from="23:12">
+              <img class="relay__view" src="assets/img/eva/cycle.svg?v=2" width="800" height="600" loading="lazy" decoding="async"
+                   alt="Courbe de la lumière émise au fil du temps : elle monte et redescend régulièrement, avec 47 secondes entre deux maximums.">
+              <figcaption>
+                <p class="relay__time">03/12 · 23:12 · étape 5</p>
+                <h3>Un cycle de 47 secondes</h3>
+                <p>Courbe schématique, d'après les relevés de l'équipe&nbsp;: elle ne reproduit pas les mesures.</p>
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+
+        <p class="data__back"><a href="index.html#alerte">Retour à l'accueil et à la dernière alerte <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Pied de page ===== -->
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="eva.html" aria-current="page">EVA du secteur 7</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Carte, relevés et illustrations de l'EVA&nbsp;: créations de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=13" defer></script>
+  <script src="assets/js/eva.js?v=2" defer></script>
+</body>
+</html>

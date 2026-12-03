@@ -38,7 +38,7 @@
   <link rel="preload" as="image" type="image/webp" href="assets/img/map.webp" media="(min-width: 760px)">
   <link rel="preload" as="image" type="image/webp" href="assets/img/map-portrait.webp" media="(max-width: 759.98px)">
   <!-- « ?v= » : à incrémenter (ici et sur main.js) à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=12">
+  <link rel="stylesheet" href="assets/css/styles.css?v=13">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -98,6 +98,7 @@
       <nav class="site-nav" id="nav" aria-label="Navigation principale">
         <ul>
           <li><a class="nav-alert" href="#alerte"><span class="pulse" aria-hidden="true"></span>Alerte</a></li>
+          <li><a href="eva.html">EVA</a></li>
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
@@ -144,6 +145,15 @@
         <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
       </div>
     </div>
+
+    <!-- ===== Appel vers le suivi de l'EVA (eva.html) ===== -->
+    <aside class="direct" aria-label="Sortie extravéhiculaire">
+      <div class="wrap direct__inner">
+        <p class="direct__tag"><span class="pulse" aria-hidden="true"></span>EVA · secteur 7</p>
+        <p class="direct__text">Laurent et Wong sont sortis explorer la vallée d'Aurelia. Le fil de la sortie, la carte du parcours, les images et les mesures sont réunis sur une page.</p>
+        <a class="direct__link" href="eva.html">Suivre l'EVA <span aria-hidden="true">→</span></a>
+      </div>
+    </aside>
 
     <!-- ===== Dernière alerte : veille du signal =====
       Niveau de diffusion : l'attribut « data-clearance » de la section.
@@ -687,6 +697,7 @@
         <h2 class="site-footer__heading">Navigation</h2>
         <ul>
           <li><a href="#alerte">Dernière alerte</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
@@ -732,6 +743,6 @@
     <div class="lightbox__caption"></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=12" defer></script>
+  <script src="assets/js/main.js?v=13" defer></script>
 </body>
 </html>
