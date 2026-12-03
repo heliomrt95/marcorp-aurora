@@ -1,5 +1,6 @@
 // MARCORP · Mission AURORA
-// Menu mobile + apparition des blocs au défilement. Aucune dépendance.
+// Menu mobile, journal de bord (compteurs + filtres) et apparition des blocs
+// au défilement. Aucune dépendance.
 
 (function () {
   'use strict';
@@ -30,6 +31,42 @@
       }
     });
   }
+
+  // ----- Journal de bord : compteurs et filtres -----
+  // Les compteurs sont recalculés à partir des fiches (data-status),
+  // pour rester justes quand on ajoute ou qu'on clôt un incident.
+  var incidents = Array.prototype.slice.call(document.querySelectorAll('.incident'));
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filters__btn'));
+  var empty = document.querySelector('.journal__empty');
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (el) {
+    var status = el.getAttribute('data-count');
+    el.textContent = incidents.filter(function (incident) {
+      return incident.getAttribute('data-status') === status;
+    }).length;
+  });
+
+  filters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var wanted = button.getAttribute('data-filter');
+      var shown = 0;
+
+      filters.forEach(function (other) {
+        other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      });
+
+      incidents.forEach(function (incident) {
+        var match = wanted === 'tous' || incident.getAttribute('data-status') === wanted;
+        incident.hidden = !match;
+        if (match) {
+          shown += 1;
+          incident.classList.add('is-visible'); // une fiche filtrée n'attend pas le défilement
+        }
+      });
+
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
 
   // ----- Apparition au défilement -----
   var items = document.querySelectorAll('.reveal');

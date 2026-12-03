@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MARCORP · Cellule de communication du CCA · Mission AURORA</title>
   <meta name="description" content="MARCORP, cellule de communication du Centre de Contrôle Aurora, raconte en direct la mission AURORA&nbsp;: l'arrivée de l'Odyssey IV en orbite autour de Kepler-452c.">
-  <meta name="theme-color" content="#FDF606">
+  <meta name="theme-color" content="#6C0090">
   <meta property="og:type" content="website">
   <meta property="og:title" content="MARCORP · Mission AURORA en direct">
   <meta property="og:description" content="Six astronautes en orbite autour de Kepler-452c. Huit milliards de témoins. Une cellule pour raconter la mission.">
@@ -16,6 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" type="image/webp" href="assets/img/map.webp" media="(min-width: 760px)">
+  <link rel="preload" as="image" type="image/webp" href="assets/img/map-portrait.webp" media="(max-width: 759.98px)">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -42,6 +44,7 @@
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
+          <li><a href="#journal">Journal</a></li>
           <li><a href="#a-propos">À propos</a></li>
         </ul>
       </nav>
@@ -52,36 +55,21 @@
 
     <!-- ===== Héro ===== -->
     <section class="hero" id="top">
-      <div class="hero__rays" aria-hidden="true"></div>
       <div class="wrap hero__inner">
-        <div class="hero__text">
-          <p class="ribbon">Le monde regarde</p>
-          <h1 class="hero__title">
-            <span class="hero__title-small">Mission</span>
-            <span class="hero__title-big">AUR<span class="accent">O</span>RA</span>
-          </h1>
-          <p class="hero__lead">
-            2079. Après 18 mois de voyage, le vaisseau <strong>Odyssey IV</strong> entre en orbite
-            autour de <strong>Kepler-452c</strong>, à 1&nbsp;400 années-lumière de la Terre.
-            Six astronautes là-haut, huit milliards de témoins ici.
-            Nous racontons la mission, en direct.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--ink" href="#mission">Découvrir la mission</a>
-            <a class="btn btn--paper" href="#equipage">Rencontrer l'équipage</a>
-          </div>
-          <p class="hero__meta">Centre de Contrôle Aurora // Cellule MARCORP // Signal stable</p>
-        </div>
-
-        <div class="hero__art" aria-hidden="true">
-          <div class="planet">
-            <div class="halftone planet__shade"></div>
-          </div>
-          <img class="hero__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
-          <div class="burst burst--hero"><span>En<br>orbite</span></div>
-          <span class="spark spark--1">✦</span>
-          <span class="spark spark--2">✦</span>
-          <span class="spark spark--3">✦</span>
+        <p class="hero__kicker"><span class="pulse" aria-hidden="true"></span>Centre de Contrôle Aurora · Signal stable</p>
+        <h1 class="hero__title">Mission Aur<span class="accent">o</span>ra</h1>
+        <p class="hero__lead">
+          2079. Après 18 mois de voyage, le vaisseau <strong>Odyssey IV</strong> entre en orbite
+          autour de <strong>Kepler-452c</strong>, à 1&nbsp;400 années-lumière de la Terre.
+          Six astronautes là-haut, huit milliards de témoins ici.
+          Nous racontons la mission, en direct.
+        </p>
+        <div class="hero__destination">
+          <p class="hero__planet">KEPLER-452<span class="accent">c</span></p>
+          <a class="cue" href="#mission">
+            <svg class="cue__arrow" viewBox="0 0 418.5 76.5" width="419" height="77" aria-hidden="true" focusable="false"><path d="M418.5 76.5H0L316.5 50.5L268 0L418.5 76.5Z"/></svg>
+            <span class="cue__label">Explorer</span>
+          </a>
         </div>
       </div>
     </section>
@@ -89,8 +77,8 @@
     <!-- ===== Bandeau défilant ===== -->
     <div class="ticker" aria-hidden="true">
       <div class="ticker__track">
-        <span>Odyssey IV en orbite ✦ Kepler-452c ✦ 1 400 années-lumière ✦ 6 astronautes ✦ 8 milliards de témoins ✦ Premier contact visuel ✦&nbsp;</span>
-        <span>Odyssey IV en orbite ✦ Kepler-452c ✦ 1 400 années-lumière ✦ 6 astronautes ✦ 8 milliards de témoins ✦ Premier contact visuel ✦&nbsp;</span>
+        <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
+        <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
       </div>
     </div>
 
@@ -118,21 +106,20 @@
 
     <!-- ===== Mission ===== -->
     <section class="section mission" id="mission">
-      <div class="halftone mission__halftone" aria-hidden="true"></div>
       <div class="wrap">
         <header class="section__head reveal">
           <p class="eyebrow">01 // La mission</p>
-          <h2 class="section__title">32 ans pour atteindre<br>un <span class="accent">autre monde</span></h2>
+          <h2 class="section__title">32 ans pour atteindre<br>un autre m<span class="accent">o</span>nde</h2>
           <p class="section__intro">
-            Du premier signal détecté par les télescopes à l'arrivée en orbite&nbsp;:
-            le Programme AURORA, c'est une génération entière tournée vers une seule planète.
+            De la première détection par les télescopes à l'arrivée en orbite&nbsp;:
+            une génération entière tournée vers une seule planète.
           </p>
         </header>
 
         <ol class="timeline">
           <li class="panel reveal">
             <p class="panel__year">2047</p>
-            <h3 class="panel__title">Le signal</h3>
+            <h3 class="panel__title">La détection</h3>
             <p>Les télescopes spatiaux de nouvelle génération détectent des signatures atmosphériques inhabituelles sur Kepler-452c, une exoplanète rocheuse située dans la zone habitable de son étoile.</p>
           </li>
           <li class="panel reveal">
@@ -148,7 +135,7 @@
           <li class="panel reveal">
             <p class="panel__year">2072</p>
             <h3 class="panel__title">L'équipage</h3>
-            <p>Six astronautes sont retenus parmi 12&nbsp;000 candidats. Ils enchaînent ensuite cinq ans d'entraînement intensif avant le départ.</p>
+            <p>Six astronautes sont retenus parmi 12&nbsp;000 candidats, après cinq ans d'entraînement intensif.</p>
           </li>
           <li class="panel reveal">
             <p class="panel__year">2077</p>
@@ -156,7 +143,7 @@
             <p>L'Odyssey IV quitte l'orbite terrestre. Le monde entier regarde&nbsp;: huit milliards de témoins pour un seul lancement.</p>
           </li>
           <li class="panel panel--now reveal">
-            <div class="burst burst--now" aria-hidden="true"><span>En<br>direct</span></div>
+            <p class="tag">En direct</p>
             <p class="panel__year">2079</p>
             <h3 class="panel__title">L'arrivée</h3>
             <p>L'Odyssey IV est en orbite autour de Kepler-452c. Les premières images de la surface arrivent au Centre de Contrôle Aurora.</p>
@@ -166,11 +153,11 @@
     </section>
 
     <!-- ===== Équipage ===== -->
-    <section class="section crew" id="equipage">
+    <section class="section sea crew" id="equipage">
       <div class="wrap">
         <header class="section__head reveal">
-          <p class="eyebrow eyebrow--ink">02 // L'équipage</p>
-          <h2 class="section__title">Six noms pour<br>une première</h2>
+          <p class="eyebrow">02 // L'équipage</p>
+          <h2 class="section__title">Six n<span class="accent">o</span>ms pour<br>une première</h2>
           <p class="section__intro">
             Ils vivent à bord de l'Odyssey IV. Leurs transmissions sont notre matière première.
           </p>
@@ -182,42 +169,42 @@
             <div class="card__mono" aria-hidden="true">R</div>
             <h3 class="card__name">Cdt. E. Ripley</h3>
             <p class="card__role">Commandante de mission</p>
-            <p class="card__bio">Vingt ans d'expérience et trois missions orbitales dirigées. Elle commande l'Odyssey IV.</p>
+            <p class="card__bio">Vingt ans d'expérience. Elle a déjà dirigé trois missions orbitales.</p>
           </li>
           <li class="card reveal">
             <p class="card__num">02</p>
             <div class="card__mono" aria-hidden="true">P</div>
             <h3 class="card__name">Dr. S. Patel</h3>
             <p class="card__role">Chef scientifique</p>
-            <p class="card__bio">Astrophysicien, spécialiste des exoplanètes. Il conduit le programme scientifique de la mission.</p>
+            <p class="card__bio">Astrophysicien, spécialiste des exoplanètes. Devant les premières images, il était «&nbsp;comme un gosse devant un sapin de Noël&nbsp;», raconte Laurent.</p>
           </li>
           <li class="card reveal">
             <p class="card__num">03</p>
             <div class="card__mono" aria-hidden="true">L</div>
             <h3 class="card__name">Lt. A. Laurent</h3>
             <p class="card__role">Pilote EVA</p>
-            <p class="card__bio">Expert des sorties extravéhiculaires et de l'exploration de terrain. Il a annoncé au CCA le premier survol de la zone Alpha.</p>
+            <p class="card__bio">Expert en sorties extravéhiculaires et en exploration de terrain. Il a annoncé au CCA le premier survol de la zone Alpha.</p>
           </li>
           <li class="card reveal">
             <p class="card__num">04</p>
             <div class="card__mono" aria-hidden="true">W</div>
             <h3 class="card__name">Spc. T. Wong</h3>
             <p class="card__role">Ingénieure de bord</p>
-            <p class="card__bio">Responsable des systèmes et des réparations. Rien ne tourne à bord sans son feu vert.</p>
+            <p class="card__bio">Responsable des systèmes et des réparations à bord de l'Odyssey IV.</p>
           </li>
           <li class="card reveal">
             <p class="card__num">05</p>
             <div class="card__mono" aria-hidden="true">S</div>
             <h3 class="card__name">Dr. E. Silva</h3>
             <p class="card__role">Médecin de bord</p>
-            <p class="card__bio">Spécialiste de la médecine spatiale de longue durée. Veille sur la santé de l'équipage depuis le départ.</p>
+            <p class="card__bio">Spécialiste en médecine spatiale de longue durée.</p>
           </li>
           <li class="card reveal">
             <p class="card__num">06</p>
             <div class="card__mono" aria-hidden="true">D</div>
             <h3 class="card__name">Spc. N. Davis</h3>
             <p class="card__role">Officier communications</p>
-            <p class="card__bio">Assure le lien entre l'Odyssey IV et la Terre. Sans ce relais, aucune transmission ne nous parvient.</p>
+            <p class="card__bio">Gère le lien entre l'Odyssey IV et la Terre.</p>
           </li>
         </ul>
       </div>
@@ -227,12 +214,12 @@
     <section class="section transmission" id="transmission">
       <div class="wrap transmission__inner">
         <div class="transmission__head reveal">
-          <p class="eyebrow eyebrow--citrus">03 // Dernière transmission</p>
-          <h2 class="section__title">Premier contact<br><span class="accent-citrus">visuel</span></h2>
+          <p class="eyebrow">03 // Première transmission</p>
+          <h2 class="section__title">Premier c<span class="accent">o</span>ntact<br>visuel</h2>
           <ul class="log" aria-label="Journal de réception">
             <li>Source&nbsp;: Odyssey IV · Lt. A. Laurent</li>
             <li>Zone survolée&nbsp;: Alpha · vallée d'Aurelia</li>
-            <li>Observation&nbsp;: formations rocheuses stratifiées</li>
+            <li>Observation&nbsp;: ce qui ressemble à des formations rocheuses stratifiées</li>
             <li>Images&nbsp;: en cours de réception</li>
           </ul>
         </div>
@@ -248,12 +235,114 @@
       </div>
     </section>
 
+    <!-- ===== Journal de bord technique ===== -->
+    <section class="section journal" id="journal">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow">04 // Suivi technique</p>
+          <h2 class="section__title">Journal de b<span class="accent">o</span>rd</h2>
+          <p class="section__intro">
+            Chaque incident technique signalé par l'Odyssey IV est consigné ici&nbsp;:
+            ce qui s'est passé, sa gravité, où en est la réparation.
+            Les fiches sont mises à jour jusqu'à la résolution.
+          </p>
+        </header>
+
+        <div class="journal__bar reveal">
+          <dl class="journal__summary">
+            <div><dt>En cours</dt><dd data-count="en-cours">1</dd></div>
+            <div><dt>Résolus</dt><dd data-count="resolu">0</dd></div>
+            <div><dt>Dernière mise à jour</dt><dd class="journal__updated">03/12 · 11:01</dd></div>
+          </dl>
+
+          <div class="filters" role="group" aria-label="Filtrer les incidents">
+            <button class="filters__btn" type="button" data-filter="tous" aria-pressed="true">Tous</button>
+            <button class="filters__btn" type="button" data-filter="en-cours" aria-pressed="false">En cours</button>
+            <button class="filters__btn" type="button" data-filter="resolu" aria-pressed="false">Résolus</button>
+          </div>
+        </div>
+
+        <!--
+          Ajouter un incident : copier un bloc <li class="incident"> en tête de liste.
+          Faire évoluer un incident :
+            - data-status="en-cours" ou "resolu" (+ le libellé du badge .status)
+            - data-severity="faible", "moyenne" ou "haute" (+ data-level 1, 2 ou 3 sur .gauge)
+            - dans .steps : "is-done" sur les étapes passées, "is-current" sur l'étape en cours
+            - une ligne de plus dans « Suivi », et la date de « Dernière mise à jour » ci-dessus
+        -->
+        <ol class="incidents" reversed>
+          <li class="incident reveal" id="inc-001" data-status="en-cours" data-severity="faible">
+            <header class="incident__head">
+              <p class="incident__ref">INC-001</p>
+              <p class="incident__date">03/12 · 11:01 <span>Jour 1</span></p>
+              <p class="status"><span class="status__dot" aria-hidden="true"></span><span class="status__label">En cours</span></p>
+            </header>
+
+            <h3 class="incident__title">Défaillance d'un capteur thermique, module 3</h3>
+
+            <ol class="steps" aria-label="Avancement de la prise en charge">
+              <li class="is-done">Signalé</li>
+              <li class="is-current" aria-current="step">Diagnostic</li>
+              <li>Réparation</li>
+              <li>Résolu</li>
+            </ol>
+
+            <div class="incident__body">
+              <dl class="facts">
+                <div>
+                  <dt>Nature</dt>
+                  <dd>Défaillance du capteur thermique du module 3. Il s'agit d'un capteur redondant.</dd>
+                </div>
+                <div>
+                  <dt>Gravité</dt>
+                  <dd>
+                    <span class="gauge" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <strong>Faible</strong>. Impact sur la mission&nbsp;: négligeable.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Statut</dt>
+                  <dd>Diagnostic en cours. L'équipage s'en occupe, dont Spc. N. Davis.</dd>
+                </div>
+                <div>
+                  <dt>Résolution</dt>
+                  <dd>Réparation estimée à 4&nbsp;h. Cette fiche passera à «&nbsp;Résolu&nbsp;» dès la confirmation du bord.</dd>
+                </div>
+              </dl>
+
+              <div class="incident__aside">
+                <blockquote class="incident__quote">
+                  <p>«&nbsp;Rien de grave, c'est un capteur redondant. Davis et moi on s'en occupe.&nbsp;»</p>
+                  <footer>Transmission de l'Odyssey IV · 03/12, 11:01</footer>
+                </blockquote>
+
+                <div class="incident__log">
+                  <h4>Suivi</h4>
+                  <ul>
+                    <li><b>11:01</b> Incident signalé par l'Odyssey IV. Diagnostic lancé.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <p class="journal__empty" hidden>Aucun incident dans cette catégorie.</p>
+
+        <ul class="scale reveal" aria-label="Échelle de gravité">
+          <li><span class="gauge" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><strong>Faible</strong> Sans effet sur la mission ni sur l'équipage.</li>
+          <li><span class="gauge" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><strong>Moyenne</strong> Fonctionnement dégradé, mission maintenue.</li>
+          <li><span class="gauge" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><strong>Haute</strong> Sécurité de l'équipage ou mission menacée.</li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ===== À propos ===== -->
     <section class="section about" id="a-propos">
       <div class="wrap about__inner">
         <div class="about__slogan reveal">
-          <p class="eyebrow eyebrow--ink">04 // À propos</p>
-          <h2 class="section__title about__title">Voir.<br>Vérifier.<br><span class="accent">Raconter.</span></h2>
+          <p class="eyebrow">05 // À propos</p>
+          <h2 class="section__title about__title">Voir.<br>Vérifier.<br>Rac<span class="accent">o</span>nter.</h2>
         </div>
 
         <div class="about__body reveal">
@@ -299,6 +388,7 @@
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
+          <li><a href="#journal">Journal</a></li>
           <li><a href="#a-propos">À propos</a></li>
         </ul>
       </nav>
