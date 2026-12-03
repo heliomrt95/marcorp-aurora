@@ -15,18 +15,22 @@
   --citrus: #FDF606;
   --coast: #FFFB73;
   --isobath: #FFFDAC;
-  --deep: #4B0064; /* teinte dérivée de la terre, pour le pied de page */
+  --deep: #4B0064; /* teinte dérivée de la terre : plaques de texte, zones sombres */
+  --abyss: #340046; /* encore plus sombre : le pied de page */
   --paper: #fff;
 
-  --contour: rgb(255 251 115 / 0.3); /* courbe de niveau */
-  --soft: rgb(255 255 255 / 0.86);
+  --contour: rgb(255 251 115 / 0.3); /* courbe de niveau : filets fins */
+  --line: rgb(255 251 115 / 0.6); /* contour d'une zone de texte */
+  --soft: rgb(255 255 255 / 0.9);
 
   /* « kaneda-gothic » s'active tout seul si un kit Adobe Fonts est ajouté dans le <head>. */
   --font-display: "kaneda-gothic", "Anton", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Trame de points : deux calques décalés d'un demi-pas = grille en quinconce. */
+  /* Trame de points : deux calques décalés d'un demi-pas = grille en quinconce.
+     Franche là où elle sert de décor (héro, bandeau), adoucie sous du texte. */
   --dot: radial-gradient(circle, rgb(38 0 54 / 0.3) 0 2.6px, transparent 3.1px);
+  --dot-soft: radial-gradient(circle, rgb(38 0 54 / 0.14) 0 2.6px, transparent 3.1px);
   --dot-step: 16px;
   --dot-half: 8px;
 
@@ -57,18 +61,21 @@ body {
   background-color: var(--land);
 }
 
-/* Trame de points posée sur un aplat. */
+/* Trame de points posée sur un aplat. Adoucie par défaut, parce que du texte
+   est posé dessus ; les plaques de texte (cartes, fiches) restent unies. */
 body,
 .ticker,
 .sea,
-.card,
-.shot,
 .panel--now,
 .bubble,
 .site-footer {
-  background-image: var(--dot), var(--dot);
+  background-image: var(--trame, var(--dot-soft)), var(--trame, var(--dot-soft));
   background-size: var(--dot-step) var(--dot-step);
   background-position: 0 0, var(--dot-half) var(--dot-half);
+}
+
+.ticker {
+  --trame: var(--dot);
 }
 
 img,
@@ -79,6 +86,18 @@ svg {
 }
 
 a {
+  color: inherit;
+}
+
+/* Dans un texte, l'information à retenir ressort en jaune. */
+strong {
+  color: var(--citrus);
+  font-weight: 700;
+}
+
+/* Sur la mer, le jaune manque de contraste : le gras suffit. */
+.panel--now strong,
+.bubble strong {
   color: inherit;
 }
 
@@ -190,7 +209,7 @@ h3,
 
 .brand__tag {
   color: var(--soft);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1;
@@ -318,13 +337,18 @@ h3,
   padding-block: clamp(3rem, 8vw, 5.5rem) clamp(3.5rem, 8vw, 5.5rem);
 }
 
+/* Posé sur la carte : une étiquette pleine, pour ne pas se mêler aux courbes. */
 .hero__kicker {
   display: flex;
   align-items: center;
+  justify-self: start;
   gap: 0.65rem;
   margin: 0;
+  padding: 0.45rem 1rem;
+  background: var(--deep);
+  border-radius: 1.2rem;
   color: var(--citrus);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.4;
@@ -356,14 +380,15 @@ h3,
   line-height: 0.94;
 }
 
-/* Sur petit écran, le texte passe au-dessus du trait de côte :
-   il est posé sur une plaque couleur terre pour rester lisible. */
+/* Le texte passe au-dessus des courbes de niveau et du trait de côte :
+   à toutes les tailles, il est posé sur une plaque pleine pour rester lisible. */
 .hero__lead {
+  align-self: start;
   max-width: 34rem;
   margin: 0;
-  padding: 1rem 1.15rem 1.1rem;
-  background: rgb(108 0 144 / 0.9);
-  border: 2px solid var(--contour);
+  padding: 1.1rem 1.3rem 1.2rem;
+  background: var(--deep);
+  border: 2px solid var(--line);
   border-radius: 1.6rem 1.1rem 1.8rem 1.2rem / 1.2rem 1.7rem 1.1rem 1.8rem;
   font-size: clamp(1rem, 1.5vw, 1.2rem);
 }
@@ -411,8 +436,8 @@ h3,
   }
 
   .hero__kicker {
-    font-size: 0.64rem;
-    letter-spacing: 0.1em;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
   }
 
   .hero__destination {
@@ -442,14 +467,8 @@ h3,
     font-size: clamp(8rem, 13vw, 11rem);
   }
 
-  /* Grand écran : le texte est sur la terre, la plaque disparaît
-     (un halo couleur terre le détache des courbes de niveau). */
   .hero__lead {
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    text-shadow: 0 0 0.35em var(--land), 0 0 0.8em var(--land), 0 0 1.4em var(--land);
+    padding: 1.4rem 1.6rem 1.5rem;
   }
 
   .hero__destination {
@@ -499,8 +518,10 @@ h3,
 
 /* ---------- Chiffres clés ---------- */
 
+/* Une bande pleine et plus sombre : les chiffres forment une zone à part. */
 .stats {
-  border-bottom: 2px solid var(--contour);
+  background: var(--deep);
+  border-bottom: 2px solid var(--line);
 }
 
 .stats__grid {
@@ -533,8 +554,7 @@ h3,
 
 .stat__label {
   margin: 0.7rem 0 0;
-  color: var(--soft);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   line-height: 1.4;
@@ -566,13 +586,36 @@ h3,
   margin-bottom: clamp(2.25rem, 5vw, 3.75rem);
 }
 
+/* Le repère de zone : un numéro en pastille, le nom de la zone, puis un filet.
+   Chaque partie du site commence par la même ligne. */
 .eyebrow {
-  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 1.2rem;
   color: var(--citrus);
-  font-size: 0.76rem;
+  font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.14em;
+  line-height: 1.4;
   text-transform: uppercase;
+}
+
+.eyebrow__num {
+  flex: none;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--citrus);
+  color: var(--land);
+  letter-spacing: 0.08em;
+}
+
+.eyebrow::after {
+  content: "";
+  flex: 1;
+  min-width: 1.5rem;
+  height: 2px;
+  background: var(--line);
 }
 
 .section__title {
@@ -584,7 +627,8 @@ h3,
 .section__intro {
   max-width: 38rem;
   margin: 1.4rem 0 0;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
 /* Formes organiques, comme les courbes de la carte. */
@@ -618,10 +662,12 @@ h3,
   list-style: none;
 }
 
+/* Chaque étape est une plaque pleine, plus sombre que la terre. */
 .panel {
   position: relative;
   padding: 1.5rem 1.5rem 1.7rem;
-  border: 2px solid var(--contour);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
   transition: border-color 0.2s ease;
 }
 
@@ -638,7 +684,7 @@ h3,
   margin: 0 0 0.7rem;
   color: var(--citrus);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -649,7 +695,7 @@ h3,
 .panel > p:last-child {
   margin: 0;
   color: var(--soft);
-  font-size: 0.93rem;
+  font-size: 0.97rem;
 }
 
 /* L'étape en cours : un lac, avec sa rive et sa première isobathe. */
@@ -689,7 +735,7 @@ h3,
   border-radius: 999px;
   background: var(--citrus);
   color: var(--land);
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.5;
@@ -759,6 +805,10 @@ h3,
 
 .sea .eyebrow {
   color: var(--paper);
+}
+
+.sea .eyebrow::after {
+  background: rgb(255 255 255 / 0.75);
 }
 
 @media (min-width: 800px) {
@@ -844,7 +894,7 @@ h3,
 .card__role {
   margin: 0.5rem 0 0.8rem;
   color: var(--citrus);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -853,7 +903,7 @@ h3,
 .card__bio {
   margin: 0;
   color: var(--soft);
-  font-size: 0.92rem;
+  font-size: 0.97rem;
 }
 
 @media (min-width: 640px) {
@@ -884,13 +934,12 @@ h3,
   margin: 1.75rem 0 0;
   padding: 0;
   border-top: 2px solid var(--contour);
-  color: var(--soft);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   list-style: none;
 }
 
 .log li {
-  padding: 0.55rem 0;
+  padding: 0.6rem 0;
   border-bottom: 2px solid var(--contour);
 }
 
@@ -898,6 +947,16 @@ h3,
   content: "> ";
   color: var(--citrus);
   font-weight: 700;
+}
+
+/* L'intitulé de chaque ligne, distinct de sa valeur. */
+.log b {
+  margin-right: 0.3rem;
+  color: var(--citrus);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* La citation : un lac, avec sa rive et ses courbes de profondeur. */
@@ -942,7 +1001,7 @@ h3,
 
 .bubble figcaption {
   margin-top: 1.1rem;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -950,7 +1009,7 @@ h3,
 
 .transmission__next {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1070,7 +1129,7 @@ h3,
   border-radius: 999px;
   background: var(--land);
   color: var(--citrus);
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -1108,33 +1167,32 @@ h3,
   display: grid;
   gap: 0.15rem;
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   line-height: 1.5;
 }
 
 .shot__meta > div {
   display: grid;
-  grid-template-columns: 6.2rem 1fr;
+  grid-template-columns: 6.6rem 1fr;
   gap: 0.5rem;
 }
 
 .shot__meta dt {
   color: var(--citrus);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  line-height: 1.8;
+  line-height: 1.85;
   text-transform: uppercase;
 }
 
 .shot__meta dd {
   margin: 0;
-  color: var(--soft);
 }
 
 .shots__hint {
   margin: 0.25rem 0 0;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-align: right;
@@ -1363,9 +1421,7 @@ html:has(.lightbox[open]) {
   display: none !important;
 }
 
-.journal {
-  border-top: 2px solid var(--contour);
-}
+/* Le journal suit une mer : son trait de côte suffit à le séparer. */
 
 .journal__bar {
   display: flex;
@@ -1385,7 +1441,7 @@ html:has(.lightbox[open]) {
 
 .journal__summary dt {
   color: var(--citrus);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1422,12 +1478,12 @@ html:has(.lightbox[open]) {
 
 .filters__btn {
   padding: 0.5rem 1rem;
-  border: 2px solid var(--contour);
+  border: 2px solid var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--paper);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1453,10 +1509,11 @@ html:has(.lightbox[open]) {
   list-style: none;
 }
 
+/* Une fiche : une plaque pleine, sans trame, pour que tout se lise net. */
 .incident {
   padding: clamp(1.4rem, 3.5vw, 2.25rem);
-  background: rgb(75 0 100 / 0.4);
-  border: 2px solid var(--contour);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
   border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
 }
 
@@ -1476,14 +1533,14 @@ html:has(.lightbox[open]) {
 .incident__ref {
   margin: 0;
   color: var(--citrus);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
 
 .incident__date {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   font-weight: 500;
 }
 
@@ -1501,7 +1558,7 @@ html:has(.lightbox[open]) {
   border-radius: 999px;
   background: var(--citrus);
   color: var(--land);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.5;
@@ -1550,11 +1607,11 @@ html:has(.lightbox[open]) {
 
 .steps li {
   position: relative;
-  padding-top: 1.5rem;
+  padding: 1.5rem 0.35rem 0 0;
   color: var(--soft);
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
@@ -1623,7 +1680,7 @@ html:has(.lightbox[open]) {
 
 .facts dt {
   color: var(--citrus);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 2;
@@ -1632,7 +1689,7 @@ html:has(.lightbox[open]) {
 
 .facts dd {
   margin: 0;
-  font-size: 0.93rem;
+  font-size: 0.97rem;
 }
 
 /* Gravité : un, deux ou trois points pleins. */
@@ -1671,14 +1728,14 @@ html:has(.lightbox[open]) {
 .incident__quote footer {
   margin-top: 0.5rem;
   color: var(--soft);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   letter-spacing: 0.04em;
 }
 
 .incident__log h4 {
   margin: 0 0 0.4rem;
   color: var(--citrus);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1688,7 +1745,7 @@ html:has(.lightbox[open]) {
   margin: 0;
   padding: 0;
   color: var(--soft);
-  font-size: 0.88rem;
+  font-size: 0.93rem;
   list-style: none;
 }
 
@@ -1716,7 +1773,7 @@ html:has(.lightbox[open]) {
   margin: 2rem 0 0;
   padding: 0;
   color: var(--soft);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   list-style: none;
 }
 
@@ -1733,7 +1790,7 @@ html:has(.lightbox[open]) {
   }
 
   .steps li {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     letter-spacing: 0.08em;
   }
 }
@@ -1752,8 +1809,11 @@ html:has(.lightbox[open]) {
 
 /* ---------- À propos ---------- */
 
+/* Deux zones « terre » se suivent (journal, à propos) : celle-ci passe sur
+   un fond plus sombre pour ne pas se confondre avec la précédente. */
 .about {
-  border-top: 2px solid var(--contour);
+  background: var(--deep);
+  border-top: 2px solid var(--line);
 }
 
 .about__inner {
@@ -1793,10 +1853,12 @@ html:has(.lightbox[open]) {
   flex-direction: column;
   gap: 0.4rem;
   padding: 1.1rem 1.25rem 1.2rem;
-  border: 2px solid var(--contour);
+  background: var(--land);
+  border: 2px solid var(--line);
 }
 
 .pillars strong {
+  color: var(--paper);
   font-family: var(--font-display);
   font-size: 1.7rem;
   font-style: italic;
@@ -1807,7 +1869,7 @@ html:has(.lightbox[open]) {
 
 .pillars span {
   color: var(--soft);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
 }
 
 .sheet {
@@ -1821,7 +1883,7 @@ html:has(.lightbox[open]) {
   gap: 1rem;
   padding: 0.6rem 0;
   border-bottom: 2px solid var(--contour);
-  font-size: 0.85rem;
+  font-size: 0.93rem;
 }
 
 .sheet dt {
@@ -1854,7 +1916,7 @@ html:has(.lightbox[open]) {
 
 .site-footer {
   padding-top: clamp(3rem, 6vw, 4.5rem);
-  background-color: var(--deep);
+  background-color: var(--abyss);
   border-top: 4px solid var(--coast);
 }
 
@@ -1878,14 +1940,14 @@ html:has(.lightbox[open]) {
   max-width: 20rem;
   margin: 0;
   color: var(--soft);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
 }
 
 .site-footer__heading {
   margin: 0 0 1rem;
   color: var(--citrus);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1902,7 +1964,7 @@ html:has(.lightbox[open]) {
 .site-footer__nav a {
   display: inline-block;
   padding: 0.2rem 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   text-decoration: none;
 }
 
@@ -1914,7 +1976,7 @@ html:has(.lightbox[open]) {
 .site-footer__credits p {
   margin: 0 0 0.8rem;
   color: var(--soft);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .site-footer__bottom {
@@ -1925,7 +1987,7 @@ html:has(.lightbox[open]) {
   margin-top: 3rem;
   padding-block: 1.25rem;
   border-top: 2px solid var(--contour);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
 }
 
 .site-footer__bottom p {
