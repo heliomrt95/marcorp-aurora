@@ -1,8 +1,9 @@
 // MARCORP · Mission AURORA
 // Menu mobile, impulsions des éléments cliquables, journal de bord
-// (compteurs + filtres), visionneuse de la galerie, mode dégradé (tempête
-// solaire), cartes qui ondulent, apparition des blocs au défilement et mise
-// en veille des ondes hors écran.
+// (compteurs + filtres), visionneuse de la galerie, dernière alerte (aperçu
+// de la version publique), mode dégradé (tempête solaire), cartes qui
+// ondulent, apparition des blocs au défilement et mise en veille des ondes
+// hors écran.
 // Aucune dépendance.
 
 (function () {
@@ -228,6 +229,19 @@
       boxImg.removeAttribute('src');
       if (opener) opener.focus();
     });
+  }
+
+  // ----- Dernière alerte : aperçu d'un niveau de diffusion -----
+  // Le niveau affiché est celui écrit dans la page (data-clearance de la
+  // section #alerte). ?alerte=public ou ?alerte=confidentiel dans l'adresse
+  // permet de voir l'autre version sans modifier le fichier.
+  var watch = document.getElementById('alerte');
+
+  if (watch) {
+    try {
+      var clearance = new URLSearchParams(window.location.search).get('alerte');
+      if (clearance === 'public' || clearance === 'confidentiel') watch.setAttribute('data-clearance', clearance);
+    } catch (error) {}
   }
 
   // ----- Mode dégradé : tempête solaire, protocole COM-DEGRAD -----
@@ -694,7 +708,7 @@
   // Les anneaux animés grandissent par transformation. Pour qu'ils s'écartent
   // du même nombre de pixels sur les quatre côtés, la feuille de style a
   // besoin de 2 / largeur (--kx) et de 2 / hauteur (--ky) de chaque bloc.
-  var ringHosts = document.querySelectorAll('.card, .shot, .bubble, .panel--now, .incident');
+  var ringHosts = document.querySelectorAll('.card, .shot, .bubble, .panel--now, .incident, .watch__screen');
 
   function sizeRing(el) {
     var width = el.offsetWidth;
@@ -717,7 +731,7 @@
 
   // ----- Apparition au défilement, et ondes en veille hors écran -----
   var items = document.querySelectorAll('.reveal');
-  var waves = document.querySelectorAll('.hero, .sea, .card, .shot, .bubble, .panel--now, .incident');
+  var waves = document.querySelectorAll('.hero, .sea, .card, .shot, .bubble, .panel--now, .incident, .watch__monitor');
 
   if (!('IntersectionObserver' in window)) {
     Array.prototype.forEach.call(items, function (el) { el.classList.add('is-visible'); });

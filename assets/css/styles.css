@@ -249,6 +249,14 @@ h3,
   border-bottom-color: var(--citrus);
 }
 
+/* L'entrée « Alerte » : en jaune, précédée du voyant qui pulse. */
+.site-nav .nav-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--citrus);
+}
+
 .nav-toggle {
   display: none;
   align-items: center;
@@ -273,8 +281,8 @@ h3,
   box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
 }
 
-/* Six entrées de menu : en dessous de 960 px, elles passent dans le menu déroulant. */
-@media (max-width: 959px) {
+/* Sept entrées de menu : en dessous de 1060 px, elles passent dans le menu déroulant. */
+@media (max-width: 1059px) {
   .js .nav-toggle {
     display: inline-flex;
   }
@@ -2165,7 +2173,8 @@ html:has(.lightbox[open]) {
   .js .shot:not(.is-live),
   .js .bubble:not(.is-live),
   .js .panel--now:not(.is-live),
-  .js .incident:not(.is-live) {
+  .js .incident:not(.is-live),
+  .js .watch__monitor:not(.is-live) {
     --onde: paused;
   }
 
@@ -2551,6 +2560,283 @@ html:has(.lightbox[open]) {
   .hero__map,
   .shot__map {
     display: none;
+  }
+}
+
+/* ---------- Dernière alerte : veille du signal ---------- */
+
+/* Le niveau de diffusion tient à un attribut de la section (index.html) :
+   data-clearance="confidentiel" masque les détails, "public" les affiche. */
+.watch[data-clearance="confidentiel"] .watch__public,
+.watch[data-clearance="public"] .watch__private {
+  display: none !important;
+}
+
+.watch {
+  padding-block: clamp(3.25rem, 7vw, 5.5rem);
+  background-color: var(--abyss);
+  border-bottom: 2px solid var(--line);
+}
+
+.watch__grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.watch h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+  line-height: 1.05;
+}
+
+/* ----- L'indicateur : un écran où défile le tracé du signal ----- */
+
+.watch__monitor {
+  margin: 0;
+}
+
+.watch__screen {
+  position: relative;
+  border: 3px solid var(--coast);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+  background-color: #22002E;
+  background-image: var(--dot-soft), var(--dot-soft);
+  background-size: var(--dot-step) var(--dot-step);
+  background-position: 0 0, var(--dot-half) var(--dot-half);
+}
+
+.watch__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1.1rem clamp(1.1rem, 3vw, 1.75rem) 0;
+}
+
+.watch__label {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Le tracé est dessiné deux fois de suite : il glisse d'une moitié, puis
+   reprend sans raccord. Sur téléphone, on n'en voit qu'un quart à la fois. */
+.watch__trace {
+  position: relative;
+  height: clamp(6.5rem, 17vw, 9.5rem);
+  margin-block: 0.4rem 0.9rem;
+  overflow: hidden;
+}
+
+/* La ligne de repos, en pointillés. */
+.watch__trace::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 2px dashed var(--contour);
+}
+
+.watch__trace svg {
+  position: relative;
+  display: block;
+  width: 400%;
+  max-width: none; /* la règle générale des images le ramènerait à la largeur de l'écran */
+  height: 100%;
+  /* Le trait est réglé ici, et non sur le <path> : sa copie (<use>) en hérite. */
+  fill: none;
+  stroke: var(--citrus);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.watch__monitor figcaption {
+  margin-top: 0.8rem;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+/* ----- Statut et mises à jour : deux fiches ----- */
+
+.watch__panel {
+  padding: clamp(1.4rem, 3.5vw, 2.1rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+}
+
+.watch__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 1.2rem;
+}
+
+/* Le niveau de diffusion : un contour tant que c'est réservé, plein une fois public. */
+.watch__level {
+  margin: 0;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--coast);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.watch__level--open {
+  background: var(--citrus);
+  box-shadow: none;
+  color: var(--land);
+}
+
+.watch__last {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Une information masquée : un cache, qui dit pourquoi. */
+.redact {
+  display: inline-block;
+  padding: 0.05rem 0.7rem;
+  border-radius: 0.3rem;
+  background: repeating-linear-gradient(-45deg, #22002E 0 6px, var(--abyss) 6px 12px);
+  box-shadow: inset 0 0 0 1px var(--contour);
+  color: var(--coast);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.watch__note {
+  margin: 1.1rem 0 0;
+  color: var(--soft);
+  font-size: 0.88rem;
+}
+
+.updates {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.update {
+  padding: 0.1rem 0 0.1rem 1.1rem;
+  border-left: 4px solid var(--coast);
+}
+
+.update p {
+  margin: 0;
+  font-size: 0.97rem;
+}
+
+.update .update__time {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+  color: var(--citrus);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* L'emplacement de la prochaine mise à jour : en pointillés, il attend. */
+.update--next {
+  padding: 0.9rem 1.1rem 1rem;
+  border: 2px dashed var(--contour);
+  border-radius: 1.4rem;
+  color: var(--soft);
+}
+
+.update__wait {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.update__wait i {
+  width: 0.35rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (min-width: 45rem) {
+  .watch__trace svg {
+    width: 200%;
+  }
+}
+
+@media (min-width: 56rem) {
+  .watch__grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+
+  .watch__monitor {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Le tracé défile : le signal repasse toutes les trois secondes, pile. */
+  .watch__trace svg {
+    animation: watch-trace 12s linear infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  /* À chaque passage, l'écran émet une onde, comme un incident ouvert du journal. */
+  .watch__screen::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 2px solid var(--isobath);
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    animation: onde-alerte 3s linear infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  .update__wait i {
+    animation: watch-wait 1.5s ease-in-out infinite;
+    animation-play-state: var(--onde, running);
+  }
+
+  .update__wait i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .update__wait i:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes watch-trace {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes watch-wait {
+    0%, 60%, 100% {
+      opacity: 0.25;
+    }
+
+    30% {
+      opacity: 1;
+    }
   }
 }
 
