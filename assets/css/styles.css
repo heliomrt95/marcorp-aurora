@@ -47,7 +47,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 1rem);
+  scroll-padding-top: calc(var(--header-h) + var(--alert-h) + 1rem);
   -webkit-text-size-adjust: 100%;
   background: var(--land);
 }
@@ -207,6 +207,13 @@ h3,
   letter-spacing: 0.02em;
 }
 
+/* Très petits écrans : le nom ne doit pas passer sous le bouton du menu. */
+@media (max-width: 22.49rem) {
+  .brand__name {
+    font-size: 1.5rem;
+  }
+}
+
 .brand__tag {
   color: var(--soft);
   font-size: 0.68rem;
@@ -333,7 +340,7 @@ h3,
   display: grid;
   align-content: center;
   gap: 1.5rem;
-  min-height: min(100svh - var(--header-h), 54rem);
+  min-height: min(100svh - var(--header-h) - var(--alert-h), 54rem);
   padding-block: clamp(3rem, 8vw, 5.5rem) clamp(3.5rem, 8vw, 5.5rem);
 }
 
@@ -2544,5 +2551,423 @@ html:has(.lightbox[open]) {
   .hero__map,
   .shot__map {
     display: none;
+  }
+}
+
+/* ---------- Mode dégradé : tempête solaire, protocole COM-DEGRAD ---------- */
+
+/* Tout ce qui suit dépend de la classe « is-degraded » posée sur <html> :
+   la retirer (à la main, ou avec le bouton du bandeau) rend le site normal.
+   main.js y ajoute « is-bursting » le temps de chaque rafale de parasites.
+   Le texte courant ne bouge jamais : seuls les titres, les cartes et quelques
+   mots isolés sont brouillés, pour que tout reste lisible. */
+
+:root {
+  --alert-h: 3.1rem; /* hauteur du bandeau d'alerte, mesurée ensuite par main.js */
+  --interference: #38F3FF; /* seule couleur hors charte : le signal qui se dédouble */
+  --fringe: 0.03em 0 0 rgb(56 243 255 / 0.6), -0.03em 0 0 rgb(253 246 6 / 0.45);
+  /* Neige : un bruit fractal, en points blancs plus ou moins transparents. */
+  --static: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 44.99rem) {
+  :root {
+    --alert-h: 4.5rem;
+  }
+}
+
+/* Deux variantes d'un même texte : l'une pour le mode dégradé, l'autre non. */
+html:not(.is-degraded) .only-degraded,
+html.is-degraded .only-normal {
+  display: none !important;
+}
+
+/* ----- Bandeau d'alerte : l'état des communications ----- */
+
+.alert {
+  background: var(--abyss);
+  border-bottom: 1px solid var(--contour);
+  color: var(--soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.alert__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  min-height: 2.6rem;
+  padding-block: 0.45rem;
+}
+
+.alert p {
+  margin: 0;
+}
+
+.alert strong {
+  color: inherit;
+}
+
+.alert__title,
+.alert__signal {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.alert__dot {
+  flex: none;
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.alert__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Les précisions n'apparaissent que sur les écrans larges. */
+.alert__more {
+  display: none;
+}
+
+/* Cinq barres de réception : « data-level » en allume de 0 à 5. */
+.alert__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.85rem;
+}
+
+.alert__bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.alert__bars i:nth-child(1) { height: 28%; }
+.alert__bars i:nth-child(2) { height: 46%; }
+.alert__bars i:nth-child(3) { height: 64%; }
+.alert__bars i:nth-child(4) { height: 82%; }
+
+.alert__bars[data-level="1"] i:nth-child(-n + 1),
+.alert__bars[data-level="2"] i:nth-child(-n + 2),
+.alert__bars[data-level="3"] i:nth-child(-n + 3),
+.alert__bars[data-level="4"] i:nth-child(-n + 4),
+.alert__bars[data-level="5"] i {
+  opacity: 1;
+}
+
+.alert__value {
+  min-width: 4ch;
+  text-align: right;
+}
+
+.alert__toggle {
+  margin-left: auto;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.alert__toggle:hover {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--abyss);
+}
+
+/* Sans JavaScript, pas de bouton : le retour à la normale se fait par la classe. */
+html:not(.js) .alert__toggle {
+  display: none;
+}
+
+/* En mode dégradé : ruban d'alerte jaune, liseré de chantier. */
+.is-degraded .alert {
+  border-bottom: 0;
+  background: var(--citrus);
+  color: var(--abyss);
+}
+
+.is-degraded .alert::after {
+  content: "";
+  display: block;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, var(--abyss) 0 7px, var(--citrus) 7px 14px);
+}
+
+.is-degraded .alert strong {
+  padding: 0.12rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--abyss);
+  color: var(--citrus);
+}
+
+.is-degraded .alert__toggle:hover {
+  border-color: var(--abyss);
+  background: var(--abyss);
+  color: var(--citrus);
+}
+
+.is-degraded .alert :focus-visible {
+  outline-color: var(--abyss);
+}
+
+@media (min-width: 75rem) {
+  .alert__more {
+    display: inline;
+  }
+}
+
+/* Téléphone : deux lignes au plus en mode dégradé, une seule sinon. */
+@media (max-width: 44.99rem) {
+  .alert {
+    font-size: 0.68rem;
+  }
+
+  html:not(.is-degraded) .alert__title {
+    display: none;
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .alert {
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+  }
+
+  .alert__inner {
+    column-gap: 0.5rem;
+  }
+}
+
+/* ----- Parasites : un voile posé sur la page, sous l'en-tête ----- */
+
+.storm {
+  display: none;
+}
+
+.is-degraded .storm {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* au-dessus du contenu, sous l'en-tête et son bandeau d'alerte */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.storm i {
+  position: absolute;
+  display: block;
+}
+
+/* Lignes de balayage et coins assombris, comme sur un moniteur fatigué. */
+.storm__lines {
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgb(26 0 36 / 0.16) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, transparent 58%, rgb(26 0 36 / 0.34));
+}
+
+/* La neige. Le calque déborde de l'écran : main.js n'a pas à le déplacer,
+   c'est une animation par à-coups qui le fait sauter d'un endroit à l'autre. */
+.storm__noise {
+  inset: -160px;
+  background-image: var(--static);
+  background-size: 240px 240px;
+  opacity: 0.3;
+}
+
+/* Une bande plus claire qui descend l'écran. */
+.storm__bar {
+  inset: 0 0 auto;
+  height: 24vh;
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.05) 40%, rgb(255 255 255 / 0.1) 50%, transparent);
+  transform: translateY(-100%);
+}
+
+/* La déchirure : un trait qui traverse l'écran pendant une rafale. */
+.storm__tear {
+  inset: var(--tear-y, 40%) 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--interference) 18%, var(--paper) 46%, var(--citrus) 72%, transparent);
+  opacity: 0;
+}
+
+.is-bursting .storm__noise {
+  opacity: 0.7;
+}
+
+.is-bursting .storm__tear {
+  opacity: 0.85;
+}
+
+/* ----- Glitch : les titres se dédoublent ----- */
+
+/* En permanence, une frange de couleur (immobile) de part et d'autre des lettres. */
+.is-degraded :is(.brand__name, .hero__title, .hero__planet, .section__title, .stat__value, .panel__year, .card__mono, .ticker__track > span) {
+  text-shadow: var(--fringe);
+}
+
+/* Un mot dont quelques lettres sont remplacées par main.js pendant une rafale.
+   Roboto Mono : chaque signe a la même largeur, rien ne se décale. */
+.corrupt {
+  white-space: nowrap;
+  text-shadow: 0.09em 0 0 rgb(56 243 255 / 0.8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-degraded .alert__dot {
+    animation: storm-blink 1s steps(1, end) infinite;
+  }
+
+  .is-degraded .hero__kicker .pulse {
+    animation: storm-stutter 2.3s steps(1, end) infinite;
+  }
+
+  .is-degraded .storm__noise {
+    animation: storm-noise 0.5s steps(1, end) infinite;
+  }
+
+  .is-degraded .storm__bar {
+    animation: storm-bar 7s linear infinite;
+  }
+
+  .is-bursting .storm__tear {
+    animation: storm-tear var(--burst, 0.4s) steps(1, end);
+  }
+
+  /* Pendant une rafale : le titre saute, se penche, perd des tranches. */
+  .is-bursting :is(.brand__name, .hero__title, .hero__planet, .section__title, .stat__value, .panel__year, .card__mono) {
+    animation: glitch var(--burst, 0.4s) steps(1, end);
+  }
+
+  /* Sans JavaScript, personne ne déclenche les rafales : une boucle les imite. */
+  html.is-degraded:not(.js) :is(.brand__name, .hero__title, .hero__planet, .section__title, .stat__value, .panel__year, .card__mono) {
+    animation: glitch-loop 5.2s steps(1, end) infinite;
+  }
+
+  @keyframes storm-blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes storm-stutter {
+    0%, 12%, 20%, 56%, 62% {
+      opacity: 1;
+    }
+
+    8%, 16%, 52%, 58% {
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes storm-noise {
+    0% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-97px, 131px, 0); }
+    40% { transform: translate3d(113px, -61px, 0); }
+    60% { transform: translate3d(-41px, -139px, 0); }
+    80% { transform: translate3d(149px, 83px, 0); }
+  }
+
+  @keyframes storm-bar {
+    from {
+      transform: translateY(-100%);
+    }
+
+    to {
+      transform: translateY(100vh);
+    }
+  }
+
+  @keyframes storm-tear {
+    0% { transform: translate(-5%, 0) scaleY(1); }
+    30% { transform: translate(4%, 18px) scaleY(3); }
+    55% { transform: translate(-2%, -34px) scaleY(1); }
+    80% { transform: translate(3%, 6px) scaleY(2); }
+  }
+
+  /* Chaque étape est tenue telle quelle jusqu'à la suivante (steps) : des à-coups. */
+  @keyframes glitch {
+    0% {
+      transform: translate(-0.04em, 0) skewX(-8deg);
+      clip-path: inset(-1em -1em 56% -1em);
+      text-shadow: 0.09em 0 0 var(--interference), -0.09em 0 0 var(--citrus);
+    }
+
+    14% {
+      transform: translate(0.05em, 0.02em) skewX(6deg);
+      clip-path: inset(38% -1em 16% -1em);
+    }
+
+    28% {
+      transform: translate(-0.02em, 0);
+      clip-path: inset(-1em);
+      text-shadow: -0.07em 0 0 var(--interference), 0.07em 0 0 var(--citrus);
+    }
+
+    46% {
+      transform: translate(0.035em, -0.01em) skewX(-4deg);
+      clip-path: inset(62% -1em -1em -1em);
+    }
+
+    60% {
+      transform: none;
+      clip-path: inset(-1em);
+    }
+
+    74% {
+      transform: translate(-0.03em, 0) skewX(3deg);
+      clip-path: inset(8% -1em 44% -1em);
+      text-shadow: 0.12em 0 0 var(--interference), -0.05em 0 0 var(--citrus);
+    }
+
+    88%, 100% {
+      transform: none;
+      clip-path: inset(-1em);
+      text-shadow: var(--fringe);
+    }
+  }
+
+  @keyframes glitch-loop {
+    0%, 100% {
+      transform: none;
+      clip-path: inset(-1em);
+      text-shadow: var(--fringe);
+    }
+
+    92% {
+      transform: translate(-0.04em, 0) skewX(-8deg);
+      clip-path: inset(-1em -1em 56% -1em);
+      text-shadow: 0.09em 0 0 var(--interference), -0.09em 0 0 var(--citrus);
+    }
+
+    94% {
+      transform: translate(0.05em, 0.02em) skewX(6deg);
+      clip-path: inset(38% -1em 16% -1em);
+      text-shadow: -0.07em 0 0 var(--interference), 0.07em 0 0 var(--citrus);
+    }
+
+    96% {
+      transform: translate(-0.03em, 0) skewX(3deg);
+      clip-path: inset(8% -1em 44% -1em);
+      text-shadow: 0.12em 0 0 var(--interference), -0.05em 0 0 var(--citrus);
+    }
   }
 }

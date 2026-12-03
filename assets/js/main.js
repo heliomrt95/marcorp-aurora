@@ -1,7 +1,8 @@
 // MARCORP · Mission AURORA
 // Menu mobile, impulsions des éléments cliquables, journal de bord
-// (compteurs + filtres), visionneuse de la galerie, cartes qui ondulent,
-// apparition des blocs au défilement et mise en veille des ondes hors écran.
+// (compteurs + filtres), visionneuse de la galerie, mode dégradé (tempête
+// solaire), cartes qui ondulent, apparition des blocs au défilement et mise
+// en veille des ondes hors écran.
 // Aucune dépendance.
 
 (function () {
@@ -229,11 +230,206 @@
     });
   }
 
+  // ----- Mode dégradé : tempête solaire, protocole COM-DEGRAD -----
+  // La classe « is-degraded » de <html> fait tout l'habillage (styles.css) ;
+  // le bouton du bandeau la pose ou la retire, et ce choix est retenu le temps
+  // de la visite. Ici, on rythme la tempête : à intervalles irréguliers, une
+  // rafale (« is-bursting ») brouille les titres, les cartes et quelques mots,
+  // et fait chuter le signal affiché dans le bandeau.
+  var root = document.documentElement;
+  var storm = { on: false, start: 0, end: 0 }; // lu aussi par les cartes vivantes
+  // Signes de remplacement : aucun ne change les coupures de ligne autour du mot
+  // (ni parenthèse, ni crochet, ni barre oblique, ni ponctuation).
+  var GLYPHS = '#%&$@*+=<>01\\_^~';
+  var WORD = /[A-Za-zÀ-ÖØ-öø-ÿ]{4,}/g;
+  var alertBar = document.querySelector('.alert');
+  var comToggle = document.querySelector('.alert__toggle');
+  var signalBars = document.querySelector('.alert__bars');
+  var signalValue = document.querySelector('.alert__value');
+  var corruptible = document.querySelectorAll('main p, main li, main figcaption');
+  var monoFont = window.getComputedStyle(document.body).fontFamily;
+  var corrupted = []; // les mots brouillés en ce moment : { span, text }
+  var signal = 38;    // qualité de la liaison, en pour cent
+  var stormTimer = 0;
+  var signalTimer = 0;
+
+  function clock() {
+    return window.performance && performance.now ? performance.now() : Date.now();
+  }
+
+  function showSignal(value) {
+    if (!signalBars || !signalValue) return;
+    signalValue.textContent = Math.round(value) + ' %';
+    signalBars.setAttribute('data-level', Math.ceil(value / 20));
+  }
+
+  // Entre deux rafales, le signal flotte entre 22 et 57 %.
+  function driftSignal() {
+    signal = Math.max(22, Math.min(57, signal + (Math.random() - 0.5) * 16));
+    if (!root.classList.contains('is-bursting')) showSignal(signal);
+  }
+
+  function scramble(word) {
+    var out = '';
+    for (var i = 0; i < word.length; i += 1) {
+      out += Math.random() < 0.45 ? GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length)) : word.charAt(i);
+    }
+    return out === word ? scramble(word) : out;
+  }
+
+  // Un morceau de texte qu'on peut brouiller : affiché, en Roboto Mono (signes
+  // de même largeur), hors des liens, des boutons et de la galerie. Pas non
+  // plus un texte posé à même une rangée flexible ou une grille : le <span>
+  // qui isole le mot y deviendrait une case à part.
+  function corruptibleText(node) {
+    var parent = node.parentNode;
+    var style;
+    WORD.lastIndex = 0;
+    if (!WORD.test(node.nodeValue) ||
+      parent.closest('a, button, .shot, .corrupt, .visually-hidden, [aria-hidden="true"]') ||
+      !parent.getClientRects().length) return false;
+    style = window.getComputedStyle(parent);
+    return style.fontFamily === monoFont && !/flex|grid/.test(style.display);
+  }
+
+  // Remplace quelques lettres de trois à six mots visibles à l'écran.
+  function corruptWords() {
+    var selection = window.getSelection ? window.getSelection() : null;
+    if (selection && !selection.isCollapsed) return; // on ne touche pas à un texte sélectionné
+
+    var height = window.innerHeight;
+    var visible = Array.prototype.filter.call(corruptible, function (el) {
+      var rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.bottom > 0 && rect.top < height;
+    });
+    var wanted = 3 + Math.floor(Math.random() * 4);
+
+    for (var tries = 0; tries < wanted * 3 && corrupted.length < wanted && visible.length; tries += 1) {
+      var el = visible[Math.floor(Math.random() * visible.length)];
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      var words = [];
+      var node;
+      var found;
+
+      while ((node = walker.nextNode())) {
+        if (corruptibleText(node)) nodes.push(node);
+      }
+      if (!nodes.length) continue;
+
+      node = nodes[Math.floor(Math.random() * nodes.length)];
+      WORD.lastIndex = 0;
+      while ((found = WORD.exec(node.nodeValue))) words.push(found);
+      found = words[Math.floor(Math.random() * words.length)];
+
+      // Le mot est isolé dans un <span>, le reste du texte ne change pas.
+      var word = node.splitText(found.index);
+      word.splitText(found[0].length);
+      var span = document.createElement('span');
+      span.className = 'corrupt';
+      span.textContent = scramble(found[0]);
+      word.parentNode.replaceChild(span, word);
+      corrupted.push({ span: span, text: found[0] });
+    }
+  }
+
+  function rescramble() {
+    corrupted.forEach(function (item) { item.span.textContent = scramble(item.text); });
+  }
+
+  function restoreWords() {
+    corrupted.forEach(function (item) {
+      var parent = item.span.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(item.text), item.span);
+      parent.normalize();
+    });
+    corrupted = [];
+  }
+
+  function burst() {
+    var length = 280 + Math.random() * 320; // durée de la rafale, en millisecondes
+    var flicker = setInterval(rescramble, 90);
+
+    storm.start = clock();
+    storm.end = storm.start + length;
+    root.style.setProperty('--burst', Math.round(length) + 'ms');
+    root.style.setProperty('--tear-y', Math.round(8 + Math.random() * 80) + '%');
+    root.classList.add('is-bursting');
+    showSignal(3 + Math.random() * 11);
+    corruptWords();
+
+    setTimeout(function () {
+      clearInterval(flicker);
+      root.classList.remove('is-bursting');
+      restoreWords();
+      showSignal(signal);
+    }, length);
+  }
+
+  function nextBurst(delay) {
+    clearTimeout(stormTimer);
+    stormTimer = setTimeout(function () {
+      if (!storm.on) return;
+      if (!document.hidden) burst();
+      nextBurst(2600 + Math.random() * 4200);
+    }, delay);
+  }
+
+  // on : mode dégradé ou affichage normal ; remember : retenir ce choix.
+  function setStorm(on, remember) {
+    root.classList.toggle('is-degraded', on);
+    root.classList.remove('is-bursting');
+    clearTimeout(stormTimer);
+    clearInterval(signalTimer);
+    restoreWords();
+    showSignal(signal);
+
+    // Si l'on a demandé moins d'animations : l'habillage reste, sans rafales.
+    storm.on = on && !calm.matches;
+    storm.end = 0;
+    if (storm.on) {
+      nextBurst(1200);
+      signalTimer = setInterval(driftSignal, 1200);
+    }
+
+    if (!remember) return;
+    try {
+      sessionStorage.setItem('marcorp-com', on ? 'degrade' : 'normal');
+      // L'adresse ne doit plus imposer l'inverse au prochain chargement.
+      var url = new URL(window.location.href);
+      if (url.searchParams.has('com')) {
+        url.searchParams.delete('com');
+        window.history.replaceState(null, '', url);
+      }
+    } catch (error) {}
+  }
+
+  setStorm(root.classList.contains('is-degraded'), false);
+
+  if (comToggle) {
+    comToggle.addEventListener('click', function () {
+      setStorm(!root.classList.contains('is-degraded'), true);
+    });
+  }
+
+  // La hauteur du bandeau s'ajoute à celle de l'en-tête (ancres, hauteur du héro).
+  if (alertBar) {
+    var sizeAlert = function () {
+      root.style.setProperty('--alert-h', alertBar.offsetHeight + 'px');
+    };
+    sizeAlert();
+    if ('ResizeObserver' in window) new ResizeObserver(sizeAlert).observe(alertBar);
+    else window.addEventListener('resize', sizeAlert);
+  }
+
   // ----- Cartes vivantes : les courbes de niveau ondulent -----
   // Chaque carte (fond du héro, vignettes de la galerie) est redessinée dans un
   // <canvas> WebGL : un nuanceur déplace chaque point de l'image selon trois
-  // houles croisées, ce qui fait onduler tous ses traits. Sans WebGL, ou si
-  // l'on a demandé moins d'animations, l'image fixe reste en place.
+  // houles croisées, ce qui fait onduler tous ses traits. En mode dégradé, il
+  // décroche aussi des bandes de l'image, dédouble ses couleurs et y sème du
+  // grain. Sans WebGL, ou si l'on a demandé moins d'animations, l'image fixe
+  // reste en place.
   var VERTEX = 'attribute vec2 a_pos; varying vec2 v_uv;' +
     'void main() { v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }';
 
@@ -250,7 +446,9 @@
     'uniform vec4 u_phase;',  // avancée de chaque houle, en radians
     'uniform float u_amp;',   // amplitude, en pixels CSS
     'uniform float u_wave;',  // échelle des longueurs d'onde
+    'uniform vec3 u_storm;',  // mode dégradé (0 ou 1), force de la rafale (0 à 1), graine du moment
     'varying vec2 v_uv;',
+    'float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
     'void main() {',
     // Une marge de l'amplitude, pour ne jamais lire hors de l'image.
     '  vec2 m = vec2(u_amp + 1.0) / u_size;',
@@ -266,7 +464,21 @@
     '  float rc = u_size.x / u_size.y;',
     '  float ri = u_image.x / u_image.y;',
     '  vec2 s = rc > ri ? vec2(1.0, ri / rc) : vec2(rc / ri, 1.0);',
-    '  gl_FragColor = texture2D(u_map, q * s + (1.0 - s) * u_anchor);',
+    '  vec2 uv = q * s + (1.0 - s) * u_anchor;',
+    '  if (u_storm.x < 0.5) { gl_FragColor = texture2D(u_map, uv); return; }',
+    // Tempête : l'image est découpée en bandes horizontales, dont quelques-unes
+    // (la moitié pendant une rafale) glissent de côté.
+    '  float gust = u_storm.y;',
+    '  float band = floor(v_uv.y * u_size.y / (10.0 + 50.0 * hash(vec2(u_storm.z, 0.5))));',
+    '  float torn = step(0.97 - 0.5 * gust, hash(vec2(band, u_storm.z)));',
+    '  float slip = torn * (hash(vec2(band + 9.0, u_storm.z)) - 0.5) * (16.0 + 120.0 * gust);',
+    '  vec2 px = vec2(s.x / u_size.x, 0.0);', // un pixel CSS, à l'échelle de l'image
+    '  uv += px * slip;',
+    // Le rouge et le bleu sont lus un peu à côté, puis du grain.
+    '  float split = 1.2 + 10.0 * gust;',
+    '  vec3 color = vec3(texture2D(u_map, uv + px * split).r, texture2D(u_map, uv).g, texture2D(u_map, uv - px * split).b);',
+    '  color += (hash(v_uv * u_size + u_storm.z) - 0.5) * (0.06 + 0.14 * gust);',
+    '  gl_FragColor = vec4(color, 1.0);',
     '}'
   ].join('\n');
 
@@ -317,7 +529,7 @@
     gl.vertexAttribPointer(spot, 2, gl.FLOAT, false, 0, 0);
 
     var uniform = {};
-    ['u_size', 'u_image', 'u_anchor', 'u_phase', 'u_amp', 'u_wave'].forEach(function (name) {
+    ['u_size', 'u_image', 'u_anchor', 'u_phase', 'u_amp', 'u_wave', 'u_storm'].forEach(function (name) {
       uniform[name] = gl.getUniformLocation(program, name);
     });
 
@@ -373,7 +585,11 @@
       },
 
       draw: function (seconds) {
+        var now = seconds * 1000;
+        // La rafale frappe d'un coup, puis s'éteint ; la graine change plus vite pendant.
+        var gust = storm.on && now < storm.end ? Math.min(1, 2.2 * (storm.end - now) / (storm.end - storm.start)) : 0;
         map.seconds = seconds;
+        gl.uniform3f(uniform.u_storm, storm.on ? 1 : 0, gust, Math.floor(now / (gust ? 70 : 240)) % 61);
         gl.uniform2f(uniform.u_size, map.width, map.height);
         gl.uniform2f(uniform.u_anchor, map.anchor[0], 1 - map.anchor[1]);
         gl.uniform4f(uniform.u_phase,

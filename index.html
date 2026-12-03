@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<!--
+  Mode dégradé (tempête solaire, protocole COM-DEGRAD) : c'est la classe
+  « is-degraded » ci-dessous qui l'active. La retirer rétablit le site normal.
+-->
+<html lang="fr" class="is-degraded">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +15,22 @@
   <meta property="og:description" content="Six astronautes en orbite autour de Kepler-452c. Huit milliards de témoins. Une cellule pour raconter la mission.">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 
-  <script>document.documentElement.className = 'js';</script>
+  <script>
+    // « js » : le script tourne. « is-degraded » : mode dégradé, actif tant que
+    // la tempête dure, sauf si le visiteur a rétabli l'affichage normal avec le
+    // bouton du bandeau (choix retenu le temps de la visite) ou si l'adresse
+    // finit par ?com=normal. À l'inverse, ?com=degrade force le mode dégradé.
+    // Fin de la tempête : mettre STORM à false et retirer la classe de <html>.
+    (function (root) {
+      var STORM = true;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,13 +38,49 @@
   <link rel="preload" as="image" type="image/webp" href="assets/img/map.webp" media="(min-width: 760px)">
   <link rel="preload" as="image" type="image/webp" href="assets/img/map-portrait.webp" media="(max-width: 759.98px)">
   <!-- « ?v= » : à incrémenter (ici et sur main.js) à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=10">
+  <link rel="stylesheet" href="assets/css/styles.css?v=11">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
 
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
   <!-- ===== En-tête ===== -->
   <header class="site-header">
+    <!--
+      Bandeau d'alerte : l'état des communications et le bouton qui rétablit
+      l'affichage normal (ou repasse en mode dégradé). Les éléments
+      « only-degraded » ne s'affichent qu'en mode dégradé, « only-normal »
+      qu'en affichage normal.
+    -->
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Seconde tempête solaire · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD actif</span></p>
+        <p class="alert__text only-normal">Affichage normal rétabli<span class="alert__more"> · La tempête solaire est toujours en cours</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Signal</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
     <div class="wrap site-header__inner">
       <a class="brand" href="#top" aria-label="MARCORP, retour en haut de page">
         <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
@@ -58,7 +113,7 @@
     <!-- ===== Héro ===== -->
     <section class="hero" id="top">
       <div class="wrap hero__inner">
-        <p class="hero__kicker"><span class="pulse" aria-hidden="true"></span>Centre de Contrôle Aurora · Signal stable</p>
+        <p class="hero__kicker"><span class="pulse" aria-hidden="true"></span><span>Centre de Contrôle Aurora · <span class="only-normal">Signal stable</span><span class="only-degraded">Signal instable</span></span></p>
         <h1 class="hero__title">Mission Aur<span class="accent">o</span>ra</h1>
         <p class="hero__lead">
           2079. Après 18 mois de voyage, le vaisseau <strong>Odyssey IV</strong> entre en orbite
@@ -78,7 +133,12 @@
 
     <!-- ===== Bandeau défilant ===== -->
     <div class="ticker" aria-hidden="true">
-      <div class="ticker__track">
+      <!-- En mode dégradé, le bandeau relaie l'alerte, avec des lettres perdues en route. -->
+      <div class="ticker__track only-degraded">
+        <span>Alerte CCA<i class="ticker__sep"></i>Tempête solaire<i class="ticker__sep"></i>Communications dégradées<i class="ticker__sep"></i>Protocole COM-DEGRAD actif<i class="ticker__sep"></i>S1gn_l inst/ble<i class="ticker__sep"></i>R#cepti0n parti%lle<i class="ticker__sep"></i></span>
+        <span>Alerte CCA<i class="ticker__sep"></i>Tempête solaire<i class="ticker__sep"></i>Communications dégradées<i class="ticker__sep"></i>Protocole COM-DEGRAD actif<i class="ticker__sep"></i>S1gn_l inst/ble<i class="ticker__sep"></i>R#cepti0n parti%lle<i class="ticker__sep"></i></span>
+      </div>
+      <div class="ticker__track only-normal">
         <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
         <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
       </div>
@@ -223,6 +283,7 @@
             <li><b>Zone survolée&nbsp;:</b> Alpha · vallée d'Aurelia</li>
             <li><b>Observation&nbsp;:</b> ce qui ressemble à des formations rocheuses stratifiées</li>
             <li><b>Images&nbsp;:</b> reçues · 5 vues en galerie</li>
+            <li class="only-degraded"><b>Liaison&nbsp;:</b> instable depuis la tempête solaire · prochaines transmissions retardées</li>
           </ul>
         </div>
 
@@ -564,6 +625,6 @@
     <div class="lightbox__caption"></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=10" defer></script>
+  <script src="assets/js/main.js?v=11" defer></script>
 </body>
 </html>
