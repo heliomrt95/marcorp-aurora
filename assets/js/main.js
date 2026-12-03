@@ -45,6 +45,45 @@
     impulse(el, true);
   });
 
+  // ----- Équipage : survolée, une île presse ses ondes -----
+  // Aucune onde en plus : ce sont les isobathes de la carte (et les rides de
+  // son monogramme) qui accélèrent le temps d'une vague, puis reprennent leur
+  // rythme. Une seule fois par passage de la souris ; au doigt, à chaque appui.
+  var SURGE = 1500; // durée de l'accélération, en millisecondes
+
+  Array.prototype.forEach.call(document.querySelectorAll('.card'), function (card) {
+    var surging = false;
+
+    function surge() {
+      if (surging || calm.matches || !card.getAnimations || !window.requestAnimationFrame) return;
+
+      var waves = card.getAnimations({ subtree: true }).filter(function (animation) {
+        return /^onde-/.test(animation.animationName || '');
+      });
+      var start = 0;
+      if (!waves.length) return;
+      surging = true;
+
+      window.requestAnimationFrame(function step(now) {
+        if (!start) start = now;
+        var progress = Math.min(1, (now - start) / SURGE);
+        // En cloche : la vitesse monte en douceur jusqu'à 2,6 fois, puis revient à 1.
+        var rate = 1 + 1.6 * Math.pow(Math.sin(Math.PI * progress), 2);
+        waves.forEach(function (wave) { wave.playbackRate = rate; });
+        if (progress < 1) window.requestAnimationFrame(step);
+        else surging = false;
+      });
+    }
+
+    card.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'mouse') surge();
+    });
+
+    card.addEventListener('click', function (event) {
+      if (event.pointerType !== 'mouse') surge();
+    });
+  });
+
   // ----- Menu mobile -----
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('nav');
@@ -231,7 +270,7 @@
     '}'
   ].join('\n');
 
-  var SPEEDS = [0.95, -0.7, 1.25, -1.6]; // radians par seconde, une par houle
+  var SPEEDS = [1.6, -1.2, 2.1, -2.7]; // radians par seconde, une par houle
   var maps = [];
   var mapFrame = 0;
 
@@ -433,6 +472,31 @@
       if (image.complete && image.naturalWidth) begin();
       else image.addEventListener('load', begin, { once: true });
     });
+  }
+
+  // ----- Anneaux : la taille de chaque bloc, pour des ondes régulières -----
+  // Les anneaux animés grandissent par transformation. Pour qu'ils s'écartent
+  // du même nombre de pixels sur les quatre côtés, la feuille de style a
+  // besoin de 2 / largeur (--kx) et de 2 / hauteur (--ky) de chaque bloc.
+  var ringHosts = document.querySelectorAll('.card, .shot, .bubble, .panel--now, .incident');
+
+  function sizeRing(el) {
+    var width = el.offsetWidth;
+    var height = el.offsetHeight;
+    if (!width || !height) return; // bloc masqué (fiche filtrée)
+    el.style.setProperty('--kx', (2 / width).toFixed(5));
+    el.style.setProperty('--ky', (2 / height).toFixed(5));
+  }
+
+  if ('ResizeObserver' in window) {
+    var ringObserver = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) { sizeRing(entry.target); });
+    });
+    Array.prototype.forEach.call(ringHosts, function (el) { ringObserver.observe(el); });
+  } else {
+    var sizeRings = function () { Array.prototype.forEach.call(ringHosts, sizeRing); };
+    sizeRings();
+    window.addEventListener('resize', sizeRings);
   }
 
   // ----- Apparition au défilement, et ondes en veille hors écran -----

@@ -830,11 +830,12 @@ h3,
 
 .card {
   --ring: 7px;
+  --ring-n: 7; /* le même écart, sans unité, pour les anneaux animés */
   position: relative;
   padding: 1.6rem 1.5rem 1.7rem;
   background-color: var(--land);
   border: 4px solid var(--coast);
-  transition: transform 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 /* Deux isobathes autour de chaque île. */
@@ -857,8 +858,10 @@ h3,
   opacity: 0.4;
 }
 
+/* Survolée, l'île ne se soulève pas : sa rive s'avive, et main.js fait
+   accélérer ses isobathes le temps d'une vague. */
 .card:hover {
-  transform: translateY(-5px);
+  border-color: var(--citrus);
 }
 
 .card__num {
@@ -914,6 +917,7 @@ h3,
 
   .card {
     --ring: 10px;
+    --ring-n: 10;
   }
 }
 
@@ -1065,6 +1069,7 @@ h3,
 /* Chaque image est une île : rive jaune et deux isobathes. */
 .shot {
   --ring: 7px;
+  --ring-n: 7;
   position: relative;
   flex: none;
   width: min(84%, 22rem);
@@ -1219,6 +1224,7 @@ h3,
 
   .shot {
     --ring: 10px;
+    --ring-n: 10;
     width: auto;
   }
 
@@ -2127,6 +2133,11 @@ html:has(.lightbox[open]) {
   }
 }
 
+/* Une onde qui dépasse du bord de l'écran ne fait pas défiler la page de côté. */
+.sea {
+  overflow-x: clip;
+}
+
 /* Le bouton s'enfonce un peu sous le doigt. */
 .nav-toggle:active,
 .filters__btn:active,
@@ -2137,26 +2148,6 @@ html:has(.lightbox[open]) {
 }
 
 /* ---------- Ondes : toutes les courbes de niveau bougent ---------- */
-
-/* Décalage vertical de chaque isobathe des traits de côte (la houle).
-   Déclarés pour pouvoir être animés, chacun à son rythme. */
-@property --houle-1 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --houle-2 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --houle-3 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Hors de l'écran, une onde ne tourne pas : main.js pose « is-live » sur
@@ -2169,6 +2160,20 @@ html:has(.lightbox[open]) {
   .js .panel--now:not(.is-live),
   .js .incident:not(.is-live) {
     --onde: paused;
+  }
+
+  /* Les anneaux grandissent ou rétrécissent par transformation : c'est fluide,
+     même lentement, là où un changement de taille avancerait pixel par pixel.
+     Pour s'écarter du même nombre de pixels sur les quatre côtés, il faut la
+     taille du bloc : main.js pose --kx (2 / largeur) et --ky (2 / hauteur).
+     Ci-dessous, des valeurs moyennes au cas où le script ne tourne pas. */
+  .card,
+  .shot,
+  .bubble,
+  .panel--now,
+  .incident {
+    --kx: 0.006;
+    --ky: 0.006;
   }
 
   /* Héro : la carte ondule sous la trame de points. main.js la redessine dans
@@ -2276,70 +2281,32 @@ html:has(.lightbox[open]) {
     }
   }
 
-  /* Traits de côte : la côte ne bouge pas. Chaque isobathe porte une onde qui
-     voyage le long de son tracé (animation dans le fichier SVG) et monte ou
-     descend avec la houle (ci-dessous) : même rythme pour les trois, chacune
-     un peu en retard sur la précédente, pour qu'elles ne se croisent jamais. */
-  .sea::before,
-  .sea::after {
-    animation:
-      houle-1 5.2s ease-in-out infinite alternate,
-      houle-2 5.2s ease-in-out -0.5s infinite alternate,
-      houle-3 5.2s ease-in-out -1s infinite alternate;
-    animation-play-state: var(--onde, running);
-  }
-
+  /* Traits de côte : la côte ne bouge pas, ses trois isobathes sont animées
+     dans leur fichier SVG : une onde voyage le long du tracé, et la houle les
+     éloigne puis les rapproche de la côte. Hors de l'écran, on revient au
+     tracé fixe, ce qui arrête l'animation. */
   .sea::before {
     background-image:
       url("../img/coast-line-top.svg"),
       url("../img/isobath-top-1.svg"),
       url("../img/isobath-top-2.svg"),
       url("../img/isobath-top-3.svg");
-    background-position: 0 0, 0 var(--houle-1), 0 var(--houle-2), 0 var(--houle-3);
   }
 
-  /* En bas, la mer est au-dessus de la côte : la houle part dans l'autre sens. */
   .sea::after {
     background-image:
       url("../img/coast-line-bottom.svg"),
       url("../img/isobath-bottom-1.svg"),
       url("../img/isobath-bottom-2.svg"),
       url("../img/isobath-bottom-3.svg");
-    background-position:
-      var(--coast-shift) 0,
-      var(--coast-shift) calc(var(--houle-1) * -1),
-      var(--coast-shift) calc(var(--houle-2) * -1),
-      var(--coast-shift) calc(var(--houle-3) * -1);
   }
 
-  @keyframes houle-1 {
-    from {
-      --houle-1: -2px;
-    }
-
-    to {
-      --houle-1: 3px;
-    }
+  .js .sea:not(.is-live)::before {
+    background-image: url("../img/coast-lines-top.svg");
   }
 
-  @keyframes houle-2 {
-    from {
-      --houle-2: -3px;
-    }
-
-    to {
-      --houle-2: 5px;
-    }
-  }
-
-  @keyframes houle-3 {
-    from {
-      --houle-3: -4px;
-    }
-
-    to {
-      --houle-3: 7.5px;
-    }
+  .js .sea:not(.is-live)::after {
+    background-image: url("../img/coast-lines-bottom.svg");
   }
 
   /* Îles (équipage, galerie) : les isobathes naissent sur la côte, s'éloignent
@@ -2348,97 +2315,123 @@ html:has(.lightbox[open]) {
   .card::after,
   .shot::before,
   .shot::after {
-    animation: onde-ile 6.5s linear var(--onde-delay, 0s) infinite;
+    inset: -4px;
+    opacity: 0;
+    animation: onde-ile 3s linear var(--onde-delay, 0s) infinite;
     animation-play-state: var(--onde, running);
   }
 
   .card::after,
   .shot::after {
-    animation-delay: calc(var(--onde-delay, 0s) - 3.25s);
+    animation-delay: calc(var(--onde-delay, 0s) - 1.5s);
   }
 
   /* Les îles ne battent pas toutes en même temps. */
   .card:nth-child(2n),
   .shot:nth-child(2n) {
-    --onde-delay: -1.3s;
+    --onde-delay: -0.6s;
   }
 
   .card:nth-child(3n),
   .shot:nth-child(3n) {
-    --onde-delay: -2.4s;
+    --onde-delay: -1.1s;
   }
 
   @keyframes onde-ile {
     from {
-      inset: -4px;
+      transform: scale(1);
       opacity: 0;
     }
 
     43% {
-      inset: calc(-4px - var(--ring));
+      transform: scale(calc(1 + var(--ring-n) * var(--kx)), calc(1 + var(--ring-n) * var(--ky)));
       opacity: 0.75;
     }
 
     87% {
-      inset: calc(-4px - 2 * var(--ring));
+      transform: scale(calc(1 + 2 * var(--ring-n) * var(--kx)), calc(1 + 2 * var(--ring-n) * var(--ky)));
       opacity: 0.4;
     }
 
     to {
-      inset: calc(-4px - 2.3 * var(--ring));
+      transform: scale(calc(1 + 2.3 * var(--ring-n) * var(--kx)), calc(1 + 2.3 * var(--ring-n) * var(--ky)));
       opacity: 0;
     }
   }
 
-  /* Le monogramme de chaque astronaute : un petit lac qui se ride. */
+  /* Le monogramme de chaque astronaute : un petit lac qui se ride, de la rive
+     vers le centre, derrière la lettre. */
   .card__mono {
-    animation: onde-mono 4.5s ease-in-out var(--onde-delay, 0s) infinite;
+    position: relative;
+    isolation: isolate;
+    box-shadow: none;
+  }
+
+  .card__mono::before,
+  .card__mono::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2px solid rgb(255 253 172 / 0.7);
+    border-radius: inherit;
+    opacity: 0;
+    animation: onde-mono 2.6s linear var(--onde-delay, 0s) infinite;
     animation-play-state: var(--onde, running);
+  }
+
+  .card__mono::after {
+    animation-delay: calc(var(--onde-delay, 0s) - 1.3s);
   }
 
   @keyframes onde-mono {
     from {
-      box-shadow: inset 0 0 0 1px var(--sea), inset 0 0 0 3px rgb(255 253 172 / 0);
+      transform: scale(1);
+      opacity: 0;
     }
 
-    35% {
-      box-shadow: inset 0 0 0 4px var(--sea), inset 0 0 0 6px rgb(255 253 172 / 0.6);
+    30% {
+      transform: scale(0.86);
+      opacity: 0.7;
     }
 
     to {
-      box-shadow: inset 0 0 0 11px var(--sea), inset 0 0 0 13px rgb(255 253 172 / 0);
+      transform: scale(0.55);
+      opacity: 0;
     }
   }
 
   /* Lacs (citation, étape en cours) : les rides vont de la rive vers le centre. */
   .bubble::before,
   .bubble::after {
-    animation: onde-lac 7s linear infinite;
+    inset: 0;
+    opacity: 0;
+    animation: onde-lac 3.6s linear infinite;
     animation-play-state: var(--onde, running);
   }
 
   .bubble::after {
-    animation-delay: -3.5s;
+    animation-delay: -1.8s;
   }
 
   @keyframes onde-lac {
     from {
-      inset: 0;
+      transform: scale(1);
       opacity: 0;
     }
 
     29% {
-      inset: 8px;
+      transform: scale(calc(1 - 8 * var(--kx)), calc(1 - 8 * var(--ky)));
       opacity: 0.65;
     }
 
     64% {
-      inset: 18px;
+      transform: scale(calc(1 - 18 * var(--kx)), calc(1 - 18 * var(--ky)));
       opacity: 0.35;
     }
 
     to {
-      inset: 28px;
+      transform: scale(calc(1 - 28 * var(--kx)), calc(1 - 28 * var(--ky)));
       opacity: 0;
     }
   }
@@ -2453,27 +2446,29 @@ html:has(.lightbox[open]) {
 
   .panel--now::before,
   .panel--now::after {
-    animation: onde-rive 5.6s linear infinite;
+    inset: 0;
+    opacity: 0;
+    animation: onde-rive 3s linear infinite;
     animation-play-state: var(--onde, running);
   }
 
   .panel--now::after {
-    animation-delay: -2.8s;
+    animation-delay: -1.5s;
   }
 
   @keyframes onde-rive {
     from {
-      inset: 0;
+      transform: scale(1);
       opacity: 0;
     }
 
     45% {
-      inset: 7px;
+      transform: scale(calc(1 - 7 * var(--kx)), calc(1 - 7 * var(--ky)));
       opacity: 1;
     }
 
     to {
-      inset: 16px;
+      transform: scale(calc(1 - 16 * var(--kx)), calc(1 - 16 * var(--ky)));
       opacity: 0;
     }
   }
@@ -2486,26 +2481,28 @@ html:has(.lightbox[open]) {
   .incident[data-status="en-cours"]::before {
     content: "";
     position: absolute;
+    inset: -3px;
     border: 2px solid var(--isobath);
     border-radius: inherit;
     pointer-events: none;
-    animation: onde-alerte 4.8s linear infinite;
+    opacity: 0;
+    animation: onde-alerte 2.6s linear infinite;
     animation-play-state: var(--onde, running);
   }
 
   @keyframes onde-alerte {
     from {
-      inset: -3px;
+      transform: scale(1);
       opacity: 0;
     }
 
     40% {
-      inset: -9px;
+      transform: scale(calc(1 + 6 * var(--kx)), calc(1 + 6 * var(--ky)));
       opacity: 0.6;
     }
 
     to {
-      inset: -18px;
+      transform: scale(calc(1 + 15 * var(--kx)), calc(1 + 15 * var(--ky)));
       opacity: 0;
     }
   }
