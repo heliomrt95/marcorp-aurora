@@ -41,7 +41,7 @@
   <link rel="preload" as="image" type="image/webp" href="assets/img/map.webp" media="(min-width: 760px)">
   <link rel="preload" as="image" type="image/webp" href="assets/img/map-portrait.webp" media="(max-width: 759.98px)">
   <!-- « ?v= » : à incrémenter (ici et sur main.js) à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=14">
+  <link rel="stylesheet" href="assets/css/styles.css?v=15">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -112,6 +112,17 @@
       </nav>
     </div>
   </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise =====
+       La même sur les trois pages, juste sous l'en-tête. Sobre, sans animation,
+       lisible aussi en mode dégradé. À retirer quand la crise est close. -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
 
   <main id="contenu">
 
@@ -720,6 +731,7 @@
       <nav class="site-footer__nav" aria-label="Navigation de pied de page">
         <h2 class="site-footer__heading">Navigation</h2>
         <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
           <li><a href="decouverte.html">La découverte</a></li>
           <li><a href="eva.html">EVA du secteur 7</a></li>
           <li><a href="#alerte">Dernière alerte</a></li>

@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=14">
+  <link rel="stylesheet" href="assets/css/styles.css?v=15">
   <link rel="stylesheet" href="assets/css/decouverte.css?v=1">
 </head>
 <body>
@@ -111,6 +111,17 @@
       </nav>
     </div>
   </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise =====
+       La même sur les trois pages, juste sous l'en-tête. Sobre, sans animation,
+       lisible aussi en mode dégradé. À retirer quand la crise est close. -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
 
   <main id="contenu" class="find">
 
@@ -616,7 +627,7 @@
           <details class="faq__item reveal">
             <summary>Que penser des hypothèses qui circulent&nbsp;?</summary>
             <div class="faq__answer">
-              <p>Elles vont plus vite que les mesures. À ce jour, aucune donnée ne permet d'attribuer une origine à la structure. Nous ne commentons pas les hypothèses&nbsp;: nous publions les faits vérifiés, et nous dirons clairement ce qui change.</p>
+              <p>Elles vont plus vite que les mesures. À ce jour, aucune donnée ne permet d'attribuer une origine à la structure. Nous ne commentons pas les hypothèses&nbsp;: nous publions les faits vérifiés, et nous dirons clairement ce qui change. Les rumeurs apparues dans la nuit du 3 au 4&nbsp;décembre sont traitées une à une dans notre <a href="crise.html">centre de crise</a>.</p>
             </div>
           </details>
 
@@ -771,6 +782,7 @@
       <nav class="site-footer__nav" aria-label="Navigation de pied de page">
         <h2 class="site-footer__heading">Navigation</h2>
         <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
           <li><a href="decouverte.html" aria-current="page">La découverte</a></li>
           <li><a href="eva.html">EVA du secteur 7</a></li>
           <li><a href="index.html#alerte">Dernière alerte</a></li>

@@ -1,0 +1,1003 @@
+/* ==========================================================================
+   MARCORP · Centre de crise (crise.html)
+
+   Feuille autonome : la page ne charge pas styles.css. Les couleurs et les
+   polices sont celles de la charte, mais la page est volontairement sobre :
+   fond clair, texte sombre, aucun motif, aucune animation, aucune transition.
+   Le jaune sert de surligneur, le violet sombre d'encre.
+   ========================================================================== */
+
+:root {
+  --land: #6C0090;
+  --sea: #BF03FE;
+  --citrus: #FDF606;
+  --abyss: #340046;
+  --paper: #fff;
+
+  --ink: #340046; /* texte courant */
+  --ink-soft: #6C0090; /* texte secondaire : dates, sources */
+  --rule: rgb(52 0 70 / 0.22); /* filets */
+  --wash: #F7F0FA; /* fond des rubriques alternées */
+
+  --font-display: "kaneda-gothic", "Anton", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--land);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  background: var(--citrus);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--land);
+  outline-offset: 3px;
+}
+
+/* Le surligneur : ce qu'il faut retenir d'une phrase. */
+mark {
+  padding: 0.05em 0.25em;
+  background: var(--citrus);
+  color: var(--ink);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone; /* le surlignage reste net quand il passe à la ligne */
+}
+
+.wrap {
+  width: min(62rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--citrus);
+  color: var(--ink);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Les boutons « Copier » et « Imprimer » n'existent qu'avec JavaScript. */
+html:not(.js) .js-only {
+  display: none;
+}
+
+/* La lettre de couleur des titres de la charte, en violet sur fond clair. */
+.accent {
+  color: var(--sea);
+}
+
+/* ---------- En-tête ---------- */
+
+.top {
+  background: var(--land);
+  color: var(--paper);
+}
+
+.top__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-block: 0.7rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--paper);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.brand:hover {
+  background: none;
+  color: var(--paper);
+}
+
+.brand__logo {
+  width: 3.4rem;
+  filter: brightness(0) invert(1); /* logo de la charte, passé en blanc */
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.8rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.brand__tag {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.top__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  list-style: none;
+}
+
+.top__nav a {
+  display: block;
+  padding: 0.75rem 0;
+  color: var(--paper);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.top__nav a:hover {
+  background: none;
+  color: var(--citrus);
+  text-decoration: underline;
+}
+
+.top :focus-visible,
+.bottom :focus-visible {
+  outline-color: var(--citrus);
+}
+
+/* ---------- Bandeau d'état ---------- */
+
+.state {
+  background: var(--citrus);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.state__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 1.5rem;
+  padding-block: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Introduction ---------- */
+
+.intro {
+  padding-block: clamp(2rem, 6vw, 3.5rem) clamp(2rem, 5vw, 3rem);
+}
+
+.kicker {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.intro__title {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 12vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+.intro__lead {
+  max-width: 44rem;
+  margin-top: 1.25rem;
+  font-size: clamp(1.02rem, 2.4vw, 1.2rem);
+  line-height: 1.6;
+}
+
+.facts {
+  display: grid;
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+}
+
+.facts > div {
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--ink);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.toc {
+  margin-top: 1.75rem;
+}
+
+.toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.toc a,
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.toc a:hover,
+.btn:hover {
+  background: var(--citrus);
+  color: var(--ink);
+}
+
+.btn--main {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- Rubriques ---------- */
+
+.block {
+  padding-block: clamp(2.5rem, 7vw, 4.25rem);
+  border-top: 2px solid var(--ink);
+}
+
+.block--wash {
+  background: var(--wash);
+}
+
+.head {
+  margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.head__num {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.head__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2rem, 6.5vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+}
+
+.head__intro {
+  max-width: 42rem;
+  margin-top: 0.75rem;
+}
+
+/* ---------- Horodatage ---------- */
+
+.stamp {
+  margin-top: 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.stamp__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stamp time,
+.log__time time,
+.facts time,
+.state time {
+  white-space: nowrap;
+}
+
+.stamp time {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.stamp__sep {
+  margin-inline: 0.2em;
+}
+
+/* ---------- 01 · L'essentiel ---------- */
+
+.keys {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+
+.key {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-top-width: 8px;
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.key__title {
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.key .stamp {
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+
+@media (min-width: 52rem) {
+  .keys {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- 02 · Démenti officiel ---------- */
+
+.statement {
+  max-width: 50rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.statement__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.85rem clamp(1.1rem, 4vw, 2rem);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.statement__ref {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.statement__head .stamp,
+.statement__head .stamp time {
+  margin: 0;
+  color: var(--paper);
+}
+
+.statement__body {
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.statement__title {
+  font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+  line-height: 1.3;
+}
+
+.statement__body > p,
+.statement__body > ol {
+  margin-top: 1.1rem;
+}
+
+.statement__body ol {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.6rem;
+}
+
+.statement__body li::marker {
+  font-weight: 700;
+}
+
+.statement__sign {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.statement__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  padding: 0 clamp(1.25rem, 4vw, 2rem) clamp(1.25rem, 4vw, 2rem);
+}
+
+.statement__status {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- 03 · Vrai ou faux ---------- */
+
+.checks {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+
+.check {
+  display: grid;
+  gap: 0.85rem 1.5rem;
+  padding: 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+/* Le verdict se lit sans la couleur : le mot est écrit, et chaque verdict a
+   sa propre forme (plein sombre, plein jaune, contour en pointillés). */
+.verdict {
+  justify-self: start;
+  align-self: start;
+  min-width: 8.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.verdict--false {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.verdict--true {
+  background: var(--citrus);
+  color: var(--ink);
+}
+
+.verdict--open {
+  border-style: dashed;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.check__claim {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 44rem) {
+  .check {
+    grid-template-columns: 8.5rem 1fr;
+    padding: 1.4rem 1.5rem;
+  }
+}
+
+/* ---------- 04 · Preuves ---------- */
+
+.proofs {
+  display: grid;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.proof {
+  display: grid;
+  gap: 0.4rem 1.5rem;
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.proof__ref {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.proof__title {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.proof__body > p + p,
+.proof__body > blockquote {
+  margin-top: 0.75rem;
+}
+
+.proof--pending .proof__title::after {
+  content: "En attente";
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border: 2px dashed var(--ink);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+@media (min-width: 44rem) {
+  .proof {
+    grid-template-columns: 8.5rem 1fr;
+  }
+
+  .proof__ref {
+    padding-top: 0.2rem;
+  }
+}
+
+.quote {
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 4px solid var(--ink);
+  font-weight: 500;
+}
+
+.quote footer {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- 05 · La parole de l'équipage ---------- */
+
+.crew {
+  display: grid;
+  gap: 2rem;
+}
+
+.video__frame {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  aspect-ratio: 16 / 9;
+  padding: 1.25rem;
+  border: 2px dashed var(--ink);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  text-align: center;
+}
+
+.video__player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--ink);
+}
+
+.video__state {
+  padding: 0.15rem 0.6rem;
+  border: 2px dashed var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.video__title {
+  font-weight: 700;
+}
+
+.video__note {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.crew__title {
+  margin-bottom: 0.9rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.quote--main {
+  font-size: clamp(1.02rem, 2.3vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.quote--next {
+  margin-top: 1.5rem;
+}
+
+.crew__list {
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+
+@media (min-width: 56rem) {
+  .crew {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 2.5rem;
+  }
+}
+
+/* ---------- 06 · Questions ---------- */
+
+.faq {
+  max-width: 50rem;
+  border-top: 2px solid var(--ink);
+}
+
+.q {
+  border-bottom: 1px solid var(--rule);
+}
+
+.q summary {
+  position: relative;
+  padding: 1.05rem 2.75rem 1.05rem 0;
+  font-weight: 700;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.q summary::-webkit-details-marker {
+  display: none;
+}
+
+.q summary::after {
+  content: "+";
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1.5rem;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.q[open] summary::after {
+  content: "−";
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.q summary:hover {
+  background: var(--citrus);
+}
+
+.q__answer {
+  padding: 0.25rem 0 1.4rem;
+}
+
+.q__answer > * + * {
+  margin-top: 0.75rem;
+}
+
+.q__answer ul {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.4rem;
+}
+
+/* ---------- 07 · Fil des informations ---------- */
+
+.log {
+  display: grid;
+  max-width: 50rem;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.log__item {
+  display: grid;
+  gap: 0.3rem 1.5rem;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.log__time {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.log__title {
+  margin-bottom: 0.3rem;
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+
+.log__item--next {
+  color: var(--ink-soft);
+}
+
+.log__item--next .log__time {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 44rem) {
+  .log__item {
+    grid-template-columns: 8.5rem 1fr;
+  }
+}
+
+/* ---------- 08 · Rédactions et public ---------- */
+
+.asks {
+  display: grid;
+  gap: 1rem;
+}
+
+.ask {
+  padding: 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.ask--strong {
+  background: var(--citrus);
+}
+
+.ask--strong .stamp,
+.ask--strong .stamp time {
+  color: var(--ink);
+}
+
+.ask__title {
+  margin-bottom: 0.6rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.ask ol {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .asks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ask--strong {
+    grid-column: 1 / -1;
+  }
+}
+
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 2.25rem;
+}
+
+/* ---------- Pied de page ---------- */
+
+.bottom {
+  background: var(--abyss);
+  color: var(--paper);
+  font-size: 0.88rem;
+}
+
+.bottom a {
+  color: var(--paper);
+}
+
+.bottom a:hover {
+  background: none;
+  color: var(--citrus);
+}
+
+.bottom__inner {
+  display: grid;
+  gap: 1.5rem 3rem;
+  padding-block: 2.25rem 1.5rem;
+}
+
+.bottom__name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.bottom__nav {
+  display: grid;
+  gap: 0.35rem;
+  list-style: none;
+}
+
+.bottom__credits {
+  max-width: 46rem;
+  opacity: 0.9;
+}
+
+.bottom__end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1rem 1.5rem;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+}
+
+@media (min-width: 52rem) {
+  .bottom__inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .bottom__credits {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Impression : le démenti et les faits, sans la navigation ---------- */
+
+@media print {
+  .top__nav,
+  .toc,
+  .statement__tools,
+  .video,
+  .back,
+  .bottom__nav,
+  .bottom__end a,
+  .skip-link {
+    display: none;
+  }
+
+  .top,
+  .bottom {
+    background: none;
+    color: var(--ink);
+  }
+
+  .brand,
+  .bottom a {
+    color: var(--ink);
+  }
+
+  .brand__logo {
+    filter: none;
+  }
+
+  .block--wash {
+    background: none;
+  }
+
+  .block {
+    padding-block: 1.25rem;
+  }
+
+  .statement,
+  .check,
+  .key,
+  .ask,
+  .proof,
+  .log__item,
+  .q {
+    break-inside: avoid;
+  }
+
+  a {
+    color: var(--ink);
+  }
+}

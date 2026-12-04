@@ -2569,6 +2569,82 @@ html:has(.lightbox[open]) {
   }
 }
 
+/* ---------- Bannière d'urgence : accès au centre de crise (crise.html) ----------
+   Sous l'en-tête des trois pages. Aplat Citrus, texte sombre, aucune animation :
+   elle doit se lire d'un coup d'œil, y compris en mode dégradé. */
+
+.urgent {
+  position: relative;
+  z-index: 2;
+  background: var(--citrus);
+  color: var(--abyss);
+  border-bottom: 3px solid var(--abyss);
+}
+
+.urgent__inner {
+  display: grid;
+  align-items: center;
+  gap: 0.45rem 1.75rem;
+  padding-block: 0.9rem;
+}
+
+.urgent p {
+  margin: 0;
+}
+
+.urgent__tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.urgent__time {
+  white-space: nowrap;
+}
+
+.urgent__text {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* Le gras est jaune partout ailleurs : ici, il garde la couleur du texte. */
+.urgent strong {
+  color: inherit;
+}
+
+.urgent__link {
+  justify-self: start;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  background: var(--abyss);
+  color: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.urgent__link:hover {
+  background: var(--land);
+}
+
+.urgent :focus-visible {
+  outline-color: var(--abyss);
+}
+
+@media (min-width: 60rem) {
+  .urgent__inner {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .urgent__link {
+    justify-self: end;
+  }
+}
+
 /* ---------- À la une : la découverte du secteur 7 (decouverte.html) ---------- */
 
 /* Le fond de nuit de la page de la découverte, pour l'annoncer dès l'accueil. */

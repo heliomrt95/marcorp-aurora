@@ -1,0 +1,806 @@
+<!doctype html>
+<!--
+  Centre de crise (EVT-11) : démenti officiel, vrai ou faux, preuves, parole de
+  l'équipage, questions fréquentes, fil des informations vérifiées.
+
+  PAGE AUTONOME ET LÉGÈRE : elle ne charge ni styles.css ni main.js, seulement
+  assets/css/crise.css et assets/js/crise.js. Pas d'animation, pas d'image en
+  dehors du logo, pas de mode dégradé : elle doit rester lisible et rapide,
+  même quand le site est très sollicité. Tout le contenu se lit sans JavaScript.
+
+  HORODATAGE : chaque information porte une balise <time>. Celles qui datent de
+  notre propre publication ont l'attribut « data-pub » : à mettre à jour quand
+  le texte change. Les autres reprennent l'heure de la transmission d'origine.
+
+  VOCABULAIRE (protocole NOVA) : le mot-clé de la rumeur est cité tel qu'il
+  circule, parce qu'il faut bien le nommer pour le démentir. Partout ailleurs,
+  on s'en tient aux termes autorisés (« structure cristalline », « structure
+  d'origine inconnue »). Relire la consigne de la direction avant d'ajouter un
+  texte.
+
+  POUR AJOUTER UNE INFORMATION : voir le modèle dans la section #fil, puis
+  changer l'heure de « Dernière mise à jour » (bandeau jaune et introduction).
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centre de crise · Informations vérifiées · MARCORP · Mission AURORA</title>
+  <meta name="description" content="Rumeur #AuroraAlien : le démenti officiel du Centre de Contrôle Aurora, les faits vérifiés, les preuves, la parole de l'équipage et les réponses à vos questions. Chaque information est datée.">
+  <meta name="theme-color" content="#6C0090">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MARCORP · Centre de crise : informations vérifiées et démentis">
+  <meta property="og:description" content="Ce qui est vrai, ce qui est faux, ce qui n'est pas encore établi. Chaque information porte sa date, son heure et sa source.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>document.documentElement.className = 'js';</script>
+
+  <!-- La feuille de style de la page passe en premier ; les polices arrivent
+       ensuite sans bloquer l'affichage (le texte s'affiche tout de suite dans
+       la police du système, puis prend celle de la charte). -->
+  <link rel="stylesheet" href="assets/css/crise.css?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap"></noscript>
+  <script src="assets/js/crise.js?v=1" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== En-tête simplifié : la marque et trois liens, sans menu déroulant ===== -->
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+      <nav class="top__nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Bandeau d'état : qui parle, et quand ===== -->
+  <div class="state" role="region" aria-label="État de la page">
+    <div class="wrap state__inner">
+      <p>Information officielle · Centre de Contrôle Aurora</p>
+      <p>Dernière mise à jour&nbsp;: <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+    </div>
+  </div>
+
+  <main id="contenu">
+
+    <!-- ===== Introduction ===== -->
+    <header class="intro">
+      <div class="wrap">
+        <p class="kicker">Rumeur #AuroraAlien · Nuit du 3 au 4 décembre 2026</p>
+        <h1 class="intro__title">Centre de crise</h1>
+        <p class="intro__lead">
+          Depuis cette nuit, une rumeur affirme que le CCA cacherait ce que l'équipage
+          de l'Odyssey&nbsp;IV a trouvé sur Kepler-452c. <mark>C'est faux.</mark>
+          Cette page rassemble ce qui est vérifié, ce qui est démenti et ce qui reste
+          à établir. Chaque information porte sa date, son heure et sa source.
+        </p>
+
+        <dl class="facts">
+          <div>
+            <dt>Situation</dt>
+            <dd>La crise retombe depuis <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></dd>
+          </div>
+          <div>
+            <dt>Page ouverte</dt>
+            <dd><time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></dd>
+          </div>
+          <div>
+            <dt>Dernière mise à jour</dt>
+            <dd><time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></dd>
+          </div>
+          <div>
+            <dt>Prochaine mise à jour</dt>
+            <dd>Dès qu'une information est vérifiée</dd>
+          </div>
+        </dl>
+
+        <nav class="toc" aria-label="Dans cette page">
+          <ul>
+            <li><a href="#essentiel">L'essentiel</a></li>
+            <li><a href="#dementi">Démenti officiel</a></li>
+            <li><a href="#vrai-faux">Vrai ou faux</a></li>
+            <li><a href="#preuves">Preuves</a></li>
+            <li><a href="#equipage">Parole de l'équipage</a></li>
+            <li><a href="#questions">Vos questions</a></li>
+            <li><a href="#fil">Fil des informations</a></li>
+            <li><a href="#medias">Rédactions et public</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ===== 01 · L'essentiel ===== -->
+    <section class="block" id="essentiel" aria-labelledby="essentiel-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">01</p>
+          <h2 class="head__title" id="essentiel-titre">L'essentiel en tr<span class="accent">o</span>is points</h2>
+        </header>
+
+        <ul class="keys">
+          <li class="key">
+            <h3 class="key__title">Ce qui a été trouvé</h3>
+            <p>
+              Une <mark>structure cristalline</mark> haute de 3,2&nbsp;mètres, d'origine
+              inconnue. C'est tout ce que l'équipage a observé et rapporté.
+            </p>
+            <p class="stamp"><span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-03T22:01+01:00">03/12 · 22:01</time> et du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+          </li>
+          <li class="key">
+            <h3 class="key__title">L'équipage</h3>
+            <p>
+              Les <mark>six membres</mark> sont à bord de l'Odyssey&nbsp;IV, en bonne
+              santé. Ils se sont exprimés deux fois cette nuit.
+            </p>
+            <p class="stamp"><span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time> et du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+          </li>
+          <li class="key">
+            <h3 class="key__title">La vidéo qui circule</h3>
+            <p>
+              C'est <mark>un montage</mark>. Elle ne vient ni de l'équipage ni du CCA.
+              Merci de ne pas la relayer.
+            </p>
+            <p class="stamp"><span class="stamp__label">Signalée le</span> <time datetime="2026-12-04T03:31+01:00">04/12 · 03:31</time></p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 02 · Démenti officiel ===== -->
+    <section class="block" id="dementi" aria-labelledby="dementi-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">02</p>
+          <h2 class="head__title" id="dementi-titre">Démenti <span class="accent">o</span>fficiel</h2>
+        </header>
+
+        <article class="statement" aria-labelledby="communique-titre">
+          <header class="statement__head">
+            <p class="statement__ref">Communiqué du Centre de Contrôle Aurora</p>
+            <p class="stamp"><span class="stamp__label">Publié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+          </header>
+
+          <div class="statement__body" data-crisis="statement">
+            <h3 class="statement__title" id="communique-titre">Le CCA dément formellement la rumeur #AuroraAlien</h3>
+            <p>
+              Le Centre de Contrôle Aurora dément formellement les affirmations diffusées
+              depuis cette nuit sous le mot-clé #AuroraAlien.
+            </p>
+            <ol>
+              <li>
+                <strong>Le CCA ne cache rien.</strong> La découverte faite par l'équipage de
+                l'Odyssey&nbsp;IV dans la vallée d'Aurelia a été confirmée le 4&nbsp;décembre à
+                00:01. Il s'agit d'une structure cristalline haute de 3,2&nbsp;mètres, qui émet
+                de la lumière selon un cycle de 47&nbsp;secondes. Son origine est inconnue, et
+                nous l'écrivons depuis la première heure.
+              </li>
+              <li>
+                <strong>La vidéo présentée comme tournée à bord de l'Odyssey&nbsp;IV est un
+                montage.</strong> Elle n'a été ni enregistrée ni transmise par l'équipage.
+                Elle ne provient d'aucun canal du CCA.
+              </li>
+              <li>
+                <strong>Les six membres de l'équipage sont à bord et en bonne santé.</strong>
+                Le 4&nbsp;décembre à 02:01, la commandante Ripley a réagi au nom de tout
+                l'équipage&nbsp;: «&nbsp;Nous avons trouvé une structure cristalline, pas des
+                petits hommes verts.&nbsp;»
+              </li>
+              <li>
+                <strong>Les proches de l'équipage doivent être laissés en paix.</strong>
+                Certains ont été sollicités jusqu'à leur domicile. Ils ne sont pas les
+                porte-parole de la mission. Nous demandons aux rédactions de cesser ces
+                démarches et d'adresser leurs questions au CCA.
+              </li>
+            </ol>
+            <p>Toute information nouvelle sera publiée sur cette page, datée et sourcée.</p>
+            <p class="statement__sign">Centre de Contrôle Aurora · cellule de communication MARCORP</p>
+          </div>
+
+          <p class="statement__tools js-only">
+            <button class="btn btn--main" type="button" data-crisis="copy">Copier le texte</button>
+            <button class="btn" type="button" data-crisis="print">Imprimer</button>
+            <span class="statement__status" role="status" data-crisis="copied"></span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== 03 · Vrai ou faux ===== -->
+    <section class="block block--wash" id="vrai-faux" aria-labelledby="vf-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">03</p>
+          <h2 class="head__title" id="vf-titre">Vrai <span class="accent">o</span>u faux</h2>
+          <p class="head__intro">
+            Six affirmations qui circulent, et ce que nous pouvons en dire. Trois verdicts
+            possibles&nbsp;: vrai, faux, ou pas encore établi.
+          </p>
+        </header>
+
+        <ol class="checks">
+          <li class="check">
+            <p class="verdict verdict--false">Faux</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;Le CCA cache ce que l'équipage a trouvé.&nbsp;»</h3>
+              <p>
+                La découverte a été confirmée le 04/12 à 00:01. Tout ce qui est établi est
+                publié, et tout ce qui ne l'est pas encore l'est aussi, présenté comme tel.
+                <a href="decouverte.html#essentiel">Voir ce que nous savons</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+            </div>
+          </li>
+
+          <li class="check">
+            <p class="verdict verdict--false">Faux</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;Une vidéo montre une présence inconnue à bord de l'Odyssey&nbsp;IV.&nbsp;»</h3>
+              <p>
+                Cette vidéo est un montage. Elle n'a été ni tournée ni transmise par
+                l'équipage, et ne provient d'aucun canal du CCA. À bord, il y a six
+                personnes&nbsp;: l'équipage, qui parle lui-même d'un «&nbsp;deepfake&nbsp;».
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> CCA, <time datetime="2026-12-04T03:31+01:00">04/12 · 03:31</time>, et transmission du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+            </div>
+          </li>
+
+          <li class="check">
+            <p class="verdict verdict--false">Faux</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;L'équipage ne donne plus de nouvelles.&nbsp;»</h3>
+              <p>
+                La commandante Ripley s'est exprimée le 04/12 à 02:01, au nom de tout
+                l'équipage, qui a de nouveau transmis à 05:31. Les six membres sont à bord
+                et en bonne santé. <a href="#equipage">Lire leurs déclarations</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time> et du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+            </div>
+          </li>
+
+          <li class="check">
+            <p class="verdict verdict--false">Faux</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;Si des chaînes de télévision en parlent, c'est que c'est confirmé.&nbsp;»</h3>
+              <p>
+                Quatre chaînes nationales ont repris le mot-clé #AuroraAlien. Une rumeur
+                répétée reste une rumeur. La seule source directe est l'équipage, et ses
+                transmissions sont citées sur ce site avec leur date et leur heure.
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> CCA, <time datetime="2026-12-04T03:31+01:00">04/12 · 03:31</time></p>
+            </div>
+          </li>
+
+          <li class="check">
+            <p class="verdict verdict--true">Vrai</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;L'équipage a trouvé une structure cristalline qui émet de la lumière.&nbsp;»</h3>
+              <p>
+                Elle mesure 3,2&nbsp;mètres, atteint un maximum de lumière toutes les
+                47&nbsp;secondes et génère un champ électromagnétique faible, mais mesurable.
+                <a href="decouverte.html#donnees">Voir les relevés</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+            </div>
+          </li>
+
+          <li class="check">
+            <p class="verdict verdict--open">Pas établi</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;On sait d'où vient cette structure.&nbsp;»</h3>
+              <p>
+                Personne ne le sait aujourd'hui&nbsp;: ni le CCA, ni ceux qui affirment le
+                contraire. Son origine et sa composition restent à établir. Nous publierons
+                les résultats quand ils existeront.
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 04 · Preuves ===== -->
+    <section class="block" id="preuves" aria-labelledby="preuves-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">04</p>
+          <h2 class="head__title" id="preuves-titre">Preuves et d<span class="accent">o</span>cuments</h2>
+          <p class="head__intro">
+            Les pièces sur lesquelles s'appuie cette page. Chacune peut être consultée,
+            et chacune est datée.
+          </p>
+        </header>
+
+        <ol class="proofs">
+          <li class="proof">
+            <p class="proof__ref">Pièce 1</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Le premier contact visuel, décrit par l'équipe au sol</h3>
+              <blockquote class="quote">
+                <p>«&nbsp;C'est… c'est une formation cristalline. Jamais vu ça. Elle est translucide, haute d'environ 3&nbsp;mètres, et elle… elle pulse. Faiblement, mais de manière régulière.&nbsp;»</p>
+              </blockquote>
+              <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-03T22:01+01:00">03/12 · 22:01</time> <span class="stamp__sep">·</span> <a href="decouverte.html#chronologie">La chronologie complète</a></p>
+            </div>
+          </li>
+
+          <li class="proof">
+            <p class="proof__ref">Pièce 2</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Les mesures faites sur place</h3>
+              <p>
+                Hauteur&nbsp;: 3,2&nbsp;mètres. Cycle lumineux&nbsp;: 47&nbsp;secondes. Champ
+                électromagnétique&nbsp;: faible, mais mesurable. Le signal capté la veille
+                depuis l'orbite venait de là.
+              </p>
+              <blockquote class="quote">
+                <p>«&nbsp;Ce n'est pas un artefact. Ce n'est pas un bug. C'est quelque chose de fondamentalement nouveau.&nbsp;»</p>
+              </blockquote>
+              <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time> <span class="stamp__sep">·</span> <a href="decouverte.html#donnees">Les relevés, ligne par ligne</a></p>
+            </div>
+          </li>
+
+          <li class="proof">
+            <p class="proof__ref">Pièce 3</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Les deux prises de parole de l'équipage</h3>
+              <p>
+                La commandante de l'Odyssey&nbsp;IV a réagi à la rumeur dès qu'elle en a eu
+                connaissance. Quelques heures plus tard, l'équipage a confirmé que les
+                familles avaient été rassurées. Les deux déclarations sont reproduites
+                <a href="#equipage">dans la rubrique suivante</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Transmissions du</span> <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time> et du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+            </div>
+          </li>
+
+          <li class="proof">
+            <p class="proof__ref">Pièce 4</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Le déroulé de la sortie, étape par étape</h3>
+              <p>
+                Le parcours de l'équipe dans la vallée d'Aurelia, de son départ à son
+                retour, avec la carte du secteur&nbsp;7. La page est publique depuis la nuit
+                de la sortie.
+              </p>
+              <p class="stamp"><span class="stamp__label">En ligne depuis le</span> <time datetime="2026-12-04T00:51+01:00">04/12 · 00:51</time> <span class="stamp__sep">·</span> <a href="eva.html">Le suivi de la sortie</a></p>
+            </div>
+          </li>
+
+          <li class="proof">
+            <p class="proof__ref">Pièce 5</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Le dossier complet de la découverte</h3>
+              <p>
+                Ce qui est établi, ce qui reste à établir, les relevés et les réponses aux
+                questions du public. Les illustrations y sont signalées comme des créations
+                de notre cellule.
+              </p>
+              <p class="stamp"><span class="stamp__label">En ligne depuis le</span> <time datetime="2026-12-04T03:46+01:00">04/12 · 03:46</time> <span class="stamp__sep">·</span> <a href="decouverte.html">La découverte, en détail</a></p>
+            </div>
+          </li>
+
+          <li class="proof proof--pending">
+            <p class="proof__ref">Pièce 6</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Le message vidéo de l'équipage au complet</h3>
+              <p>En préparation. Il sera publié <a href="#equipage">dans la rubrique suivante</a>, avec sa date et son heure.</p>
+              <p class="stamp"><span class="stamp__label">État au</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> en attente</p>
+            </div>
+          </li>
+
+          <li class="proof proof--pending">
+            <p class="proof__ref">Pièce 7</p>
+            <div class="proof__body">
+              <h3 class="proof__title">L'analyse de la vidéo truquée</h3>
+              <p>En attente. Elle sera publiée ici dès qu'elle sera disponible.</p>
+              <p class="stamp"><span class="stamp__label">État au</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> en attente</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 05 · La parole de l'équipage ===== -->
+    <section class="block block--wash" id="equipage" aria-labelledby="equipage-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">05</p>
+          <h2 class="head__title" id="equipage-titre">La par<span class="accent">o</span>le de l'équipage</h2>
+        </header>
+
+        <div class="crew">
+          <figure class="video">
+            <!-- QUAND LA VIDÉO EST PRÊTE : remplacer le bloc « video__frame » par l'un
+                 des deux modèles ci-dessous, puis mettre à jour l'heure de la légende
+                 et la pièce 6 de la rubrique « Preuves ».
+
+                 Fichier hébergé sur le site (léger, sans service extérieur) :
+                 <video class="video__player" controls preload="none" width="1280" height="720"
+                        poster="assets/img/crise/equipage.jpg">
+                   <source src="assets/video/equipage.mp4" type="video/mp4">
+                 </video>
+
+                 Vidéo YouTube (chargée seulement quand elle arrive à l'écran) :
+                 <iframe class="video__player" width="1280" height="720" loading="lazy"
+                         src="https://www.youtube-nocookie.com/embed/IDENTIFIANT"
+                         title="Message de l'équipage de l'Odyssey IV" allowfullscreen></iframe>
+            -->
+            <div class="video__frame">
+              <p class="video__state">En préparation</p>
+              <p class="video__title">Message vidéo de l'équipage au complet</p>
+              <p class="video__note">Il sera publié ici dès sa réception.</p>
+            </div>
+            <figcaption class="stamp"><span class="stamp__label">État au</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> vidéo en attente</figcaption>
+          </figure>
+
+          <div class="crew__text">
+            <h3 class="crew__title">En attendant, ses déclarations écrites</h3>
+            <blockquote class="quote quote--main">
+              <p>«&nbsp;CCA, on vient de voir le hashtag #AuroraAlien. C'est n'importe quoi. Nous avons trouvé une structure cristalline, pas des petits hommes verts. […] L'équipage est unanime&nbsp;: restez factuel, restez intègre. On compte sur vous.&nbsp;»</p>
+              <footer>Cdt. E.&nbsp;Ripley, commandante de l'Odyssey&nbsp;IV</footer>
+            </blockquote>
+            <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time></p>
+
+            <blockquote class="quote quote--main quote--next">
+              <p>«&nbsp;Les familles ont été rassurées. […] Merci pour votre réactivité. Ça nous a secoués, cette histoire de deepfake. Ça rappelle qu'on est loin… et qu'on compte sur vous là-bas. Restez vigilants.&nbsp;»</p>
+              <footer>L'équipage de l'Odyssey&nbsp;IV</footer>
+            </blockquote>
+            <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+
+            <p class="crew__list">
+              <strong>À bord de l'Odyssey&nbsp;IV&nbsp;:</strong>
+              Cdt.&nbsp;E.&nbsp;Ripley, Dr.&nbsp;S.&nbsp;Patel, Lt.&nbsp;A.&nbsp;Laurent,
+              Spc.&nbsp;T.&nbsp;Wong, Dr.&nbsp;E.&nbsp;Silva et Spc.&nbsp;N.&nbsp;Davis.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 06 · Questions fréquentes ===== -->
+    <section class="block" id="questions" aria-labelledby="questions-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">06</p>
+          <h2 class="head__title" id="questions-titre">V<span class="accent">o</span>s questions</h2>
+          <p class="head__intro">Les questions que reçoit le standard, et nos réponses. Elles sont toutes datées.</p>
+        </header>
+
+        <div class="faq">
+          <details class="q" open>
+            <summary>Que se passe-t-il depuis cette nuit&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Dans la nuit du 3 au 4&nbsp;décembre, le mot-clé #AuroraAlien est devenu une
+                tendance mondiale&nbsp;: un compte affirme que le CCA cacherait ce que
+                l'équipage a trouvé sur Kepler-452c. À 03:31, quatre chaînes de télévision
+                nationales avaient repris la rumeur, une vidéo truquée circulait et des
+                proches de l'équipage étaient harcelés à leur domicile. À 05:31, l'équipage
+                indiquait que les familles avaient été rassurées&nbsp;: la crise retombe, la
+                vigilance reste de mise. Rien de ce que cette rumeur avance n'est
+                exact&nbsp;: le détail est dans la rubrique
+                <a href="#vrai-faux">Vrai ou faux</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Le CCA cache-t-il quelque chose&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Non. La découverte a été confirmée le 4&nbsp;décembre à 00:01 et tout ce qui
+                est établi est publié&nbsp;: la hauteur de la structure, son cycle lumineux,
+                son champ électromagnétique, le lieu, la chronologie. Ce qui n'est pas encore
+                connu, son origine et sa composition, est publié aussi, présenté comme tel.
+                <a href="decouverte.html">Consulter le dossier de la découverte</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>La vidéo qui circule est-elle authentique&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Non. C'est un montage. Elle n'a été ni tournée ni transmise par l'équipage
+                et ne provient d'aucun canal du CCA. Ne la relayez pas, même pour la
+                dénoncer&nbsp;: chaque partage la fait circuler davantage.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>L'équipage va-t-il bien&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Oui. Les six membres sont à bord de l'Odyssey&nbsp;IV, en bonne santé. Leur
+                dernière prise de parole date du 4&nbsp;décembre à 05:31. Un message vidéo de
+                l'équipage au complet est en préparation&nbsp;; il sera publié
+                <a href="#equipage">sur cette page</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Qu'a-t-on réellement trouvé&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Une structure cristalline, translucide, haute de 3,2&nbsp;mètres, dans la
+                vallée d'Aurelia. Elle émet de la lumière selon un cycle de 47&nbsp;secondes
+                et génère un champ électromagnétique faible, mais mesurable.
+                <a href="decouverte.html">La découverte, en détail</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Pourquoi ne dites-vous pas simplement ce que c'est&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Parce que personne ne le sait encore. L'origine et la composition de la
+                structure restent à établir. Nous publions ce qui est observé et mesuré, et
+                nous disons clairement ce qui ne l'est pas. Affirmer davantage, ce serait
+                inventer.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Comment reconnaître une information authentique&nbsp;?</summary>
+            <div class="q__answer">
+              <p>Une information du CCA remplit trois conditions&nbsp;:</p>
+              <ul>
+                <li>elle est publiée sur ce site&nbsp;;</li>
+                <li>elle porte une date et une heure&nbsp;;</li>
+                <li>elle renvoie à une transmission de l'équipage ou à un relevé.</li>
+              </ul>
+              <p>Si l'un de ces éléments manque, considérez qu'elle n'est pas confirmée.</p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Je suis journaliste&nbsp;: à qui m'adresser&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Au CCA, et à lui seul. Les proches de l'équipage ne sont pas des
+                porte-parole&nbsp;: merci de ne pas les appeler et de ne pas vous rendre à
+                leur domicile. Le <a href="#dementi">démenti officiel</a> peut être repris tel
+                quel&nbsp;; les chiffres vérifiés et les termes exacts sont dans le
+                <a href="decouverte.html#medias">bloc médias de la découverte</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Le standard du CCA ne répond pas. Que faire&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Les appels ont augmenté de 2&nbsp;000&nbsp;% cette nuit. Tout ce que le
+                standard peut vous dire figure sur cette page, complétée à chaque
+                information vérifiée. La consulter plutôt qu'appeler aide à libérer les
+                lignes.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>Une cellule de communication du CCA a triché&nbsp;: cela change-t-il quelque chose&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Le 4&nbsp;décembre à 02:01, le CCA a signalé qu'une cellule de communication
+                avait manipulé son système de notation interne&nbsp;: plus de 3&nbsp;600 points
+                frauduleux. Cette affaire porte sur un classement interne, pas sur les
+                relevés de la mission. L'équipage a dit sa déception et rappelé la règle&nbsp;:
+                «&nbsp;restez factuel, restez intègre&nbsp;». C'est celle que notre cellule
+                applique ici&nbsp;: chaque information est datée et renvoie à sa source.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 07 · Fil des informations vérifiées ===== -->
+    <section class="block block--wash" id="fil" aria-labelledby="fil-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">07</p>
+          <h2 class="head__title" id="fil-titre">Le fil des inf<span class="accent">o</span>rmations</h2>
+          <p class="head__intro">Ce qui est vérifié, dans l'ordre, du plus récent au plus ancien.</p>
+        </header>
+
+        <ol class="log">
+          <li class="log__item log__item--next">
+            <p class="log__time">À venir</p>
+            <div class="log__body">
+              <h3 class="log__title">Prochaine information vérifiée</h3>
+              <p>Elle s'ajoutera ici, avec sa date, son heure et sa source.</p>
+            </div>
+          </li>
+
+          <!-- MODÈLE D'ENTRÉE, à copier juste au-dessus de la plus récente :
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T07:00+01:00">04/12 · 07:00</time></p>
+            <div class="log__body">
+              <h3 class="log__title">Titre court</h3>
+              <p>Ce qui est vérifié, en deux ou trois phrases, et sa source.</p>
+            </div>
+          </li>
+          -->
+
+          <li class="log__item">
+            <p class="log__time"><time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            <div class="log__body">
+              <h3 class="log__title">Ouverture du centre de crise</h3>
+              <p>Le CCA publie son démenti officiel et rassemble sur cette page les informations vérifiées.</p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+            <div class="log__body">
+              <h3 class="log__title">La crise retombe</h3>
+              <p>
+                L'équipage indique que les familles ont été rassurées. Il remercie le CCA
+                pour sa réactivité et demande de rester vigilant.
+              </p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T03:31+01:00">04/12 · 03:31</time></p>
+            <div class="log__body">
+              <h3 class="log__title">La rumeur atteint la télévision</h3>
+              <p>
+                Quatre chaînes nationales reprennent le mot-clé #AuroraAlien. Une vidéo
+                truquée circule. Des proches de l'équipage sont harcelés à leur domicile.
+                Les appels au standard du CCA augmentent de 2&nbsp;000&nbsp;%.
+              </p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time></p>
+            <div class="log__body">
+              <h3 class="log__title">L'équipage dément</h3>
+              <p>
+                Le mot-clé #AuroraAlien est en tendance mondiale. La commandante Ripley
+                réagit au nom de l'équipage&nbsp;: «&nbsp;Nous avons trouvé une structure
+                cristalline, pas des petits hommes verts.&nbsp;»
+              </p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+            <div class="log__body">
+              <h3 class="log__title">La découverte est confirmée</h3>
+              <p>
+                La structure mesure 3,2&nbsp;mètres. Elle émet de la lumière selon un cycle
+                de 47&nbsp;secondes et génère un champ électromagnétique faible, mais
+                mesurable.
+              </p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-03T22:01+01:00">03/12 · 22:01</time></p>
+            <div class="log__body">
+              <h3 class="log__title">Premier contact visuel</h3>
+              <p>Dans le secteur&nbsp;7 de la vallée d'Aurelia, l'équipe au sol décrit une formation cristalline, translucide, qui pulse.</p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-03T18:31+01:00">03/12 · 18:31</time></p>
+            <div class="log__body">
+              <h3 class="log__title">Un signal capté depuis l'orbite</h3>
+              <p>L'Odyssey&nbsp;IV capte pendant 3&nbsp;min&nbsp;42&nbsp;s un signal électromagnétique anormal venu de la vallée d'Aurelia.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 08 · Rédactions et public ===== -->
+    <section class="block" id="medias" aria-labelledby="medias-titre">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__num">08</p>
+          <h2 class="head__title" id="medias-titre">Rédacti<span class="accent">o</span>ns et public</h2>
+        </header>
+
+        <div class="asks">
+          <article class="ask ask--strong">
+            <h3 class="ask__title">Aux rédactions&nbsp;: laissez les familles en paix</h3>
+            <p>
+              Des proches de l'équipage ont été harcelés à leur domicile cette nuit. Ils ont
+              depuis été rassurés, et la demande reste la même&nbsp;: ils ne sont pas les
+              porte-parole de la mission. Merci de ne pas les appeler et de ne pas vous
+              rendre chez eux. Les questions sur la mission s'adressent au CCA.
+            </p>
+            <p class="stamp"><span class="stamp__label">Demande du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+          </article>
+
+          <article class="ask">
+            <h3 class="ask__title">Avant de partager, trois vérifications</h3>
+            <ol>
+              <li><strong>Qui parle&nbsp;?</strong> La seule source directe est l'équipage, relayé par le CCA.</li>
+              <li><strong>Quelle date, quelle heure&nbsp;?</strong> Une information sans horodatage ne peut pas être vérifiée.</li>
+              <li><strong>Est-ce publié ici&nbsp;?</strong> Si ce n'est pas sur cette page, ce n'est pas confirmé.</li>
+            </ol>
+            <p class="stamp"><span class="stamp__label">Conseils du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+          </article>
+
+          <article class="ask">
+            <h3 class="ask__title">Pour citer le CCA</h3>
+            <p>
+              Le <a href="#dementi">démenti officiel</a> peut être repris tel quel. Les
+              chiffres vérifiés, les termes exacts et une phrase prête à l'emploi se trouvent
+              dans le <a href="decouverte.html#medias">bloc médias de la découverte</a>.
+            </p>
+            <p class="stamp"><span class="stamp__label">Mis à jour le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+          </article>
+        </div>
+
+        <p class="back">
+          <a class="btn btn--main" href="decouverte.html">La découverte, en détail</a>
+          <a class="btn" href="index.html">Retour à l'accueil</a>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Pied de page simplifié ===== -->
+  <footer class="bottom">
+    <div class="wrap bottom__inner">
+      <div>
+        <p class="bottom__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+      <nav aria-label="Navigation de pied de page">
+        <ul class="bottom__nav">
+          <li><a href="crise.html" aria-current="page">Centre de crise</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html">Accueil</a></li>
+        </ul>
+      </nav>
+      <p class="bottom__credits">
+        Site conçu et réalisé par la cellule MARCORP, étudiants du BUT MMI à l'IUT
+        Bordeaux Montaigne, dans le cadre du hackathon AURORA (3 et 4 décembre 2026).
+        Univers, mission et personnages fictifs.
+      </p>
+    </div>
+    <div class="wrap bottom__end">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
