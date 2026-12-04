@@ -1,0 +1,728 @@
+<!doctype html>
+<!--
+  Tableau de bord de la mission AURORA (EVT-12) : les relevés en direct, les
+  voyants, les chiffres clés, la chronologie depuis l'arrivée en orbite et la
+  carte du secteur 7. Tout le contenu est dans cette page ; assets/js/bord.js
+  fait tourner l'horloge et les compteurs, filtre la chronologie, trace sa
+  frise et ouvre les fiches de la carte. Sans JavaScript, tout reste lisible.
+
+  VOCABULAIRE (protocole NOVA) : cette page parle d'une « structure d'origine
+  inconnue », d'un « phénomène naturel inexpliqué », d'une « découverte
+  scientifique majeure ». Avant d'ajouter un texte, relire la consigne de la
+  direction du CCA : certains mots sont proscrits.
+
+  POUR AJOUTER UN ÉVÉNEMENT : copier un <li class="evt"> dans la liste de la
+  section #chronologie (modèle en commentaire, en bas de la liste), avec son
+  heure (attribut datetime) et sa famille (data-cat). Le nombre de
+  transmissions, les filtres, la frise et « Dernière transmission » se
+  recalculent seuls. Les voyants (#etat) se mettent à jour à la main ; changer
+  ensuite l'heure de l'élément <time data-maj>, en bas de page.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord · MARCORP · Mission AURORA</title>
+  <meta name="description" content="La mission AURORA sur un seul écran&nbsp;: chiffres clés, état de l'équipage et du vaisseau, chronologie depuis l'arrivée en orbite et carte du secteur 7.">
+  <meta name="theme-color" content="#22002E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MARCORP · Le tableau de bord de la mission AURORA">
+  <meta property="og:description" content="1 400 années-lumière, 18 mois de voyage, une découverte scientifique majeure. La mission en chiffres, en dates et en carte.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » si la tempête dure (STORM) ou si le visiteur le demande.
+    (function (root) {
+      var STORM = false;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/bord.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+          <li><a class="nav-here" href="tableau-de-bord.html" aria-current="page">Tableau de bord</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise =====
+       La même sur toutes les pages, juste sous l'en-tête. À retirer quand la crise est close. -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
+
+  <!-- data-origin : l'instant d'où part le compteur (première transmission reçue
+       de l'orbite). data-day-one : le « Jour 1 » de la mission en orbite. -->
+  <main id="contenu" class="bord" data-origin="2026-12-03T09:45:00+01:00" data-day-one="2026-12-03">
+
+    <!-- ===== Héro : la console ===== -->
+    <section class="bord__hero" id="top" aria-labelledby="bord-titre">
+      <!-- Décor : l'Odyssey IV en orbite autour de Kepler-452c. Schéma, sans échelle. -->
+      <svg class="scope" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
+        <g class="scope__grid">
+          <circle cx="210" cy="210" r="196"/>
+          <circle cx="210" cy="210" r="104"/>
+          <path d="M210 6v408M6 210h408"/>
+        </g>
+        <circle class="scope__orbit" cx="210" cy="210" r="150"/>
+        <g class="scope__planet">
+          <circle cx="210" cy="210" r="58"/>
+          <path d="M176 178c12-9 26-8 35 0 8 7 20 4 27 12 6 8-2 16-11 18-10 2-14 11-25 10-12-1-22-8-29-18-5-8-4-17 3-22z"/>
+          <path d="M214 236c8-4 19-3 24 4 4 6-2 13-10 14-8 1-17-2-19-8-2-4 1-8 5-10z"/>
+        </g>
+        <g class="scope__ship">
+          <circle class="scope__ping" cx="210" cy="60" r="9"/>
+          <path d="M210 48l12 12-12 12-12-12z"/>
+        </g>
+      </svg>
+
+      <div class="wrap bord__lead">
+        <p class="bord__kicker"><span class="pulse" aria-hidden="true"></span><span>Salle de contrôle · Mission AURORA</span></p>
+        <h1 class="section__title bord__title" id="bord-titre">Tableau de b<span class="accent">o</span>rd</h1>
+        <p class="bord__intro">
+          Toute la mission sur un seul écran&nbsp;: où en sont l'équipage et le vaisseau,
+          ce qui s'est passé depuis l'arrivée en orbite autour de Kepler-452c,
+          et où se trouvent les points d'intérêt du secteur 7.
+        </p>
+        <nav class="bord__toc" aria-label="Dans cette page">
+          <ul>
+            <li><a href="#etat">Voyants</a></li>
+            <li><a href="#chiffres">Chiffres clés</a></li>
+            <li><a href="#chronologie">Chronologie</a></li>
+            <li><a href="#carte">Carte</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Les relevés. Avec JavaScript : un compteur, l'heure du CCA, le jour en
+           orbite et l'âge de la dernière transmission. Sans : les deux dates fixes. -->
+      <div class="wrap">
+        <div class="console" role="group" aria-label="Relevés de la salle de contrôle">
+          <div class="console__main">
+            <p class="console__label">
+              <span class="js-only">Temps écoulé depuis le premier survol</span>
+              <span class="static-only">Premier survol de la planète</span>
+            </p>
+            <p class="counter js-only" role="timer" aria-label="Temps écoulé depuis le premier survol">
+              <span class="counter__cell"><b data-bord="el-d">0</b><i data-bord="el-d-unit">jour</i></span>
+              <span class="counter__cell"><b data-bord="el-h">00</b><i>h</i></span>
+              <span class="counter__cell"><b data-bord="el-m">00</b><i>min</i></span>
+              <span class="counter__cell"><b data-bord="el-s">00</b><i>s</i></span>
+            </p>
+            <p class="console__fixed static-only"><time datetime="2026-12-03T09:45+01:00">03/12 · 09:45</time></p>
+            <p class="console__note js-only">
+              Compté depuis la première transmission reçue de l'orbite, le
+              <time datetime="2026-12-03T09:45+01:00">03/12 à 09:45</time>.
+            </p>
+            <p class="console__note static-only">Première transmission reçue de l'orbite.</p>
+          </div>
+
+          <dl class="console__side">
+            <div class="js-only">
+              <dt>Heure du CCA</dt>
+              <dd class="console__value" data-bord="clock">--:--:--</dd>
+              <dd class="console__note" data-bord="date">Heure de Paris</dd>
+            </div>
+            <div class="js-only">
+              <dt>En orbite</dt>
+              <dd class="console__value">Jour <span data-bord="day">2</span></dd>
+              <dd class="console__note">Jour 1&nbsp;: le 3 décembre</dd>
+            </div>
+            <div>
+              <dt>Dernière transmission</dt>
+              <dd class="console__value">
+                <span class="js-only" data-bord="ago">…</span>
+                <span class="static-only" data-bord="last-fixed">04/12 · 10:31</span>
+              </dd>
+              <dd class="console__note" data-bord="last">Le rythme s'accélère</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 01 · Voyants =====
+         Un poste par fiche. data-level : « ok » (nominal), « watch » (à suivre)
+         ou « live » (en cours). La phrase de synthèse est recalculée par bord.js. -->
+    <section class="section bord__sec" id="etat" aria-labelledby="etat-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">01</span>Voyants</p>
+          <h2 class="section__title" id="etat-titre">Les v<span class="accent">o</span>yants de la mission</h2>
+          <p class="section__intro">
+            Six postes, un état pour chacun, et l'heure du dernier relevé.
+            <span data-bord="tally">En ce moment&nbsp;: 3 postes au calme, 2 à suivre, 1 en cours.</span>
+          </p>
+        </header>
+
+        <ul class="lamps">
+          <li class="lamp reveal" data-level="ok">
+            <p class="lamp__post">Liaison</p>
+            <p class="lamp__state"><span class="lamp__light" aria-hidden="true"></span>Stable</p>
+            <p class="lamp__text">Le signal avec l'Odyssey IV s'est stabilisé après la tempête solaire.</p>
+            <p class="lamp__meta"><span class="lamp__level">Nominal</span> Relevé du <time datetime="2026-12-03T16:31+01:00">03/12 · 16:31</time></p>
+          </li>
+          <li class="lamp reveal" data-level="ok">
+            <p class="lamp__post">Équipage</p>
+            <p class="lamp__state"><span class="lamp__light" aria-hidden="true"></span>Va bien</p>
+            <p class="lamp__text">Six astronautes à bord. Ce matin, à 05:31, l'équipage a fait savoir que les familles étaient rassurées.</p>
+            <p class="lamp__meta"><span class="lamp__level">Nominal</span> Relevé du <time datetime="2026-12-03T16:31+01:00">03/12 · 16:31</time></p>
+            <p class="lamp__more"><a href="index.html#equipage">L'équipage&nbsp;<span aria-hidden="true">→</span></a></p>
+          </li>
+          <li class="lamp reveal" data-level="ok">
+            <p class="lamp__post">Vaisseau</p>
+            <p class="lamp__state"><span class="lamp__light" aria-hidden="true"></span>Capteur réparé</p>
+            <p class="lamp__text">Le capteur thermique du module 3, en panne le 03/12 à 11:01, est réparé. Aucun autre incident signalé.</p>
+            <p class="lamp__meta"><span class="lamp__level">Nominal</span> Relevé du <time datetime="2026-12-03T16:31+01:00">03/12 · 16:31</time></p>
+            <p class="lamp__more"><a href="index.html#journal">Le journal de bord&nbsp;<span aria-hidden="true">→</span></a></p>
+          </li>
+          <li class="lamp reveal" data-level="watch">
+            <p class="lamp__post">Météo spatiale</p>
+            <p class="lamp__state"><span class="lamp__light" aria-hidden="true"></span>Tempête en décroissance</p>
+            <p class="lamp__text">Tempête solaire de classe M4, détectée le 03/12 à 15:01. Depuis, elle faiblit.</p>
+            <p class="lamp__meta"><span class="lamp__level">À suivre</span> Relevé du <time datetime="2026-12-03T16:31+01:00">03/12 · 16:31</time></p>
+          </li>
+          <li class="lamp reveal" data-level="live">
+            <p class="lamp__post">Secteur 7</p>
+            <p class="lamp__state"><span class="lamp__light" aria-hidden="true"></span>Activité en hausse</p>
+            <p class="lamp__text">La structure émet désormais sa lumière toutes les 4,7&nbsp;secondes, contre 47 jusque-là. Son champ électromagnétique est dix fois plus fort.</p>
+            <p class="lamp__meta"><span class="lamp__level">En cours</span> Relevé du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+            <p class="lamp__more"><a href="decouverte.html">La découverte&nbsp;<span aria-hidden="true">→</span></a></p>
+          </li>
+          <li class="lamp reveal" data-level="watch">
+            <p class="lamp__post">Information du public</p>
+            <p class="lamp__state"><span class="lamp__light" aria-hidden="true"></span>Accalmie</p>
+            <p class="lamp__text">La rumeur #AuroraAlien est démentie. La crise retombe, la vigilance reste de mise.</p>
+            <p class="lamp__meta"><span class="lamp__level">À suivre</span> Relevé du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+            <p class="lamp__more"><a href="crise.html">Le centre de crise&nbsp;<span aria-hidden="true">→</span></a></p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 02 · Chiffres clés =====
+         data-bord-num : la valeur que le compteur atteint à l'écran (animation
+         de bord.js). Le texte de la balise reste la valeur exacte, sans script. -->
+    <section class="section bord__sec bord__sec--deep" id="chiffres" aria-labelledby="chiffres-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">02</span>Chiffres clés</p>
+          <h2 class="section__title" id="chiffres-titre">La missi<span class="accent">o</span>n en chiffres</h2>
+          <p class="section__intro">Du départ de la Terre à ce matin. Les chiffres marqués «&nbsp;en direct&nbsp;» se mettent à jour seuls.</p>
+        </header>
+
+        <ul class="figures figures--big">
+          <li class="figure reveal">
+            <p class="figure__kind">Distance</p>
+            <p class="figure__value"><span data-bord-num="1400">1&nbsp;400</span></p>
+            <p class="figure__unit">années-lumière</p>
+            <p class="figure__label">entre la Terre et Kepler-452c</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__kind">Durée du voyage</p>
+            <p class="figure__value"><span data-bord-num="18">18</span></p>
+            <p class="figure__unit">mois</p>
+            <p class="figure__label">à bord de l'Odyssey IV, jusqu'à l'orbite</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__kind"><span class="figure__live js-only"><span class="pulse" aria-hidden="true"></span>En direct</span><span class="static-only">Au 4 décembre</span></p>
+            <p class="figure__value"><span data-bord-num="2" data-bord="days">2</span></p>
+            <p class="figure__unit" data-bord="days-unit">jours en orbite</p>
+            <p class="figure__label">autour de la planète, depuis le 3 décembre</p>
+          </li>
+          <li class="figure figure--key reveal">
+            <p class="figure__kind">Découverte</p>
+            <p class="figure__value"><span data-bord-num="1">1</span></p>
+            <p class="figure__unit">découverte majeure</p>
+            <p class="figure__label">une structure d'origine inconnue, dans le secteur 7</p>
+          </li>
+        </ul>
+
+        <ul class="figures figures--small">
+          <li class="figure reveal">
+            <p class="figure__value"><span data-bord-num="13" data-bord="events-count">13</span></p>
+            <p class="figure__unit">transmissions</p>
+            <p class="figure__label">reçues depuis l'arrivée en orbite</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__value"><span data-bord-num="6">6</span></p>
+            <p class="figure__unit">astronautes</p>
+            <p class="figure__label">à bord de l'Odyssey IV</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__value"><span data-bord-num="340">340</span></p>
+            <p class="figure__unit">mètres</p>
+            <p class="figure__label">de vaisseau interstellaire</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__value"><span data-bord-num="1">1</span></p>
+            <p class="figure__unit">sortie à pied</p>
+            <p class="figure__label">jusqu'à la structure, le 3 décembre</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__value"><span data-bord-num="1">1</span></p>
+            <p class="figure__unit">tempête solaire</p>
+            <p class="figure__label">de classe M4, le 3 décembre</p>
+          </li>
+          <li class="figure reveal">
+            <p class="figure__value"><span data-bord-num="1">1</span></p>
+            <p class="figure__unit">incident technique</p>
+            <p class="figure__label">un capteur, réparé le jour même</p>
+          </li>
+        </ul>
+
+        <p class="bord__source reveal">Sources&nbsp;: dossier de la mission AURORA et transmissions de l'Odyssey IV reçues par le Centre de Contrôle Aurora.</p>
+      </div>
+    </section>
+
+    <!-- ===== 03 · Chronologie =====
+         Quatre familles (data-cat) : exploration, vaisseau, equipage, information.
+         bord.js ajoute les compteurs des filtres et dessine la frise à partir
+         de cette liste : c'est elle, la source. -->
+    <section class="section bord__sec" id="chronologie" aria-labelledby="chronologie-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">03</span>Chronologie</p>
+          <h2 class="section__title" id="chronologie-titre">Depuis l'arrivée en <span class="accent">o</span>rbite</h2>
+          <p class="section__intro">
+            Du premier survol à la dernière transmission reçue&nbsp;: les grands moments de la mission,
+            dans l'ordre, à l'heure du Centre de Contrôle Aurora.
+          </p>
+        </header>
+
+        <div class="tools js-only reveal">
+          <div class="tools__group" role="group" aria-label="Filtrer la chronologie">
+            <button class="chip" type="button" data-filter="tout" aria-pressed="true">Tout</button>
+            <button class="chip" type="button" data-filter="exploration" aria-pressed="false"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration</button>
+            <button class="chip" type="button" data-filter="vaisseau" aria-pressed="false"><i class="mark mark--vaisseau" aria-hidden="true"></i>Vaisseau</button>
+            <button class="chip" type="button" data-filter="equipage" aria-pressed="false"><i class="mark mark--equipage" aria-hidden="true"></i>Équipage</button>
+            <button class="chip" type="button" data-filter="information" aria-pressed="false"><i class="mark mark--information" aria-hidden="true"></i>Information</button>
+          </div>
+          <button class="chip chip--sort" type="button" data-bord="sort" aria-pressed="false">Le plus récent d'abord</button>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-bord="shown"></p>
+
+        <!-- La frise : une ligne par famille, un point par événement. Dessinée par bord.js. -->
+        <div class="strip js-only reveal" data-bord="strip" aria-hidden="true"></div>
+
+        <ol class="events" data-bord="events">
+          <li class="evt reveal" id="t-0312-0945" data-cat="exploration">
+            <p class="evt__time"><time datetime="2026-12-03T09:45+01:00"><span class="evt__day">03/12</span>09:45</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration</p>
+              <h3>Premier survol</h3>
+              <p>L'Odyssey IV survole à basse altitude la zone Alpha. Les premières images arrivent&nbsp;: la vallée d'Aurelia, immense, et des formations rocheuses stratifiées.</p>
+              <p class="evt__more"><a href="index.html#galerie">Voir les premières images&nbsp;<span aria-hidden="true">→</span></a></p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0312-1101" data-cat="vaisseau">
+            <p class="evt__time"><time datetime="2026-12-03T11:01+01:00"><span class="evt__day">03/12</span>11:01</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--vaisseau" aria-hidden="true"></i>Vaisseau</p>
+              <h3>Un capteur en panne</h3>
+              <p>Le capteur thermique du module 3 cesse de fonctionner. C'est un capteur redondant&nbsp;: l'effet sur la mission est négligeable. Il sera réparé dans la journée.</p>
+              <p class="evt__more"><a href="index.html#journal">Ouvrir le journal de bord&nbsp;<span aria-hidden="true">→</span></a></p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0312-1301" data-cat="equipage">
+            <p class="evt__time"><time datetime="2026-12-03T13:01+01:00"><span class="evt__day">03/12</span>13:01</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--equipage" aria-hidden="true"></i>Équipage</p>
+              <h3>«&nbsp;Je sais pourquoi je suis là&nbsp;»</h3>
+              <p>Deux ans jour pour jour après avoir quitté la maison, la Dr. E. Silva écrit à ses parents. Devenu public, son message touche bien au-delà de sa famille.</p>
+            </div>
+          </li>
+          <li class="evt evt--alert reveal" id="t-0312-1501" data-cat="vaisseau">
+            <p class="evt__time"><time datetime="2026-12-03T15:01+01:00"><span class="evt__day">03/12</span>15:01</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--vaisseau" aria-hidden="true"></i>Vaisseau<span class="evt__flag">Alerte</span></p>
+              <h3>Tempête solaire de classe M4</h3>
+              <p>Une tempête solaire perturbe les communications&nbsp;: le débit tombe à 10&nbsp;%, le protocole COM-DEGRAD est activé. L'équipage économise la bande passante.</p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0312-1631" data-cat="equipage">
+            <p class="evt__time"><time datetime="2026-12-03T16:31+01:00"><span class="evt__day">03/12</span>16:31</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--equipage" aria-hidden="true"></i>Équipage</p>
+              <h3>Rapport de fin de journée</h3>
+              <p>La tempête faiblit, le signal se stabilise. L'équipage va bien, le capteur est réparé. Une première sortie à pied est annoncée pour le soir.</p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0312-1831" data-cat="exploration">
+            <p class="evt__time"><time datetime="2026-12-03T18:31+01:00"><span class="evt__day">03/12</span>18:31</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration</p>
+              <h3>Un signal que rien n'explique</h3>
+              <p>Un signal électromagnétique de 3&nbsp;min&nbsp;42&nbsp;s vient de la vallée d'Aurelia, secteur 7. Sa fréquence ne figure dans aucune base de données connue.</p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0312-1946" data-cat="exploration">
+            <p class="evt__time"><time datetime="2026-12-03T19:46+01:00"><span class="evt__day">03/12</span>19:46</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration</p>
+              <h3>Aller voir sur place</h3>
+              <p>Le signal est trop régulier pour être un simple bruit. Le Dr. S. Patel demande une sortie d'investigation&nbsp;; la Cdt. E. Ripley en évalue les risques. Elle aura lieu le soir même.</p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0312-2201" data-cat="exploration">
+            <p class="evt__time"><time datetime="2026-12-03T22:01+01:00"><span class="evt__day">03/12</span>22:01</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration</p>
+              <h3>«&nbsp;Ce n'est pas rocheux&nbsp;»</h3>
+              <p>Le Lt. A. Laurent et la Spc. T. Wong atteignent le secteur 7 à pied. À 200&nbsp;mètres, une formation cristalline translucide renvoie la lumière.</p>
+              <p class="evt__more"><a href="eva.html">Revoir la sortie pas à pas&nbsp;<span aria-hidden="true">→</span></a></p>
+            </div>
+          </li>
+          <li class="evt evt--key reveal" id="t-0412-0001" data-cat="exploration">
+            <p class="evt__time"><time datetime="2026-12-04T00:01+01:00"><span class="evt__day">04/12</span>00:01</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration<span class="evt__flag evt__flag--key">Découverte</span></p>
+              <h3>Une découverte scientifique majeure</h3>
+              <p>Les mesures sont faites&nbsp;: 3,2&nbsp;mètres de haut, une lumière émise toutes les 47&nbsp;secondes, un champ électromagnétique faible mais mesurable. Le signal de 18:31 venait de là.</p>
+              <p class="evt__more"><a href="decouverte.html">Tout sur la découverte&nbsp;<span aria-hidden="true">→</span></a></p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0412-0201" data-cat="information">
+            <p class="evt__time"><time datetime="2026-12-04T02:01+01:00"><span class="evt__day">04/12</span>02:01</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--information" aria-hidden="true"></i>Information</p>
+              <h3>Une rumeur, une réponse</h3>
+              <p>Le mot-clé #AuroraAlien se répand en ligne. La Cdt. E. Ripley répond depuis l'orbite&nbsp;: l'équipe a trouvé une structure cristalline, rien d'autre. Elle demande de s'en tenir aux faits.</p>
+            </div>
+          </li>
+          <li class="evt evt--alert reveal" id="t-0412-0331" data-cat="information">
+            <p class="evt__time"><time datetime="2026-12-04T03:31+01:00"><span class="evt__day">04/12</span>03:31</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--information" aria-hidden="true"></i>Information<span class="evt__flag">Alerte</span></p>
+              <h3>La rumeur s'emballe</h3>
+              <p>Quatre chaînes de télévision reprennent la rumeur, une vidéo truquée circule, des proches de l'équipage sont sollicités chez eux. Le CCA répond sur tous ses canaux.</p>
+              <p class="evt__more"><a href="crise.html">Ouvrir le centre de crise&nbsp;<span aria-hidden="true">→</span></a></p>
+            </div>
+          </li>
+          <li class="evt reveal" id="t-0412-0531" data-cat="equipage">
+            <p class="evt__time"><time datetime="2026-12-04T05:31+01:00"><span class="evt__day">04/12</span>05:31</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--equipage" aria-hidden="true"></i>Équipage</p>
+              <h3>La crise retombe</h3>
+              <p>Les familles ont été rassurées. L'équipage remercie le CCA pour sa réactivité, et demande de rester vigilant.</p>
+            </div>
+          </li>
+          <li class="evt evt--key reveal" id="t-0412-1031" data-cat="exploration">
+            <p class="evt__time"><time datetime="2026-12-04T10:31+01:00"><span class="evt__day">04/12</span>10:31</time></p>
+            <div class="evt__body">
+              <p class="evt__cat"><i class="mark mark--exploration" aria-hidden="true"></i>Exploration<span class="evt__flag evt__flag--key">Fait nouveau</span></p>
+              <h3>Le rythme s'accélère</h3>
+              <p>La structure émet désormais sa lumière toutes les 4,7&nbsp;secondes, au lieu de 47, et son champ électromagnétique est dix fois plus fort. Son signal contient une séquence structurée, qui se répète&nbsp;: personne ne sait encore ce qu'elle signifie.</p>
+            </div>
+          </li>
+          <!--
+            Modèle d'un événement (à copier juste au-dessus de ce commentaire) :
+            <li class="evt reveal" id="t-0412-0731" data-cat="exploration">
+              <p class="evt__time"><time datetime="2026-12-04T07:31+01:00"><span class="evt__day">04/12</span>07:31</time></p>
+              <div class="evt__body">
+                <p class="evt__cat"><i class="mark mark- -exploration" aria-hidden="true"></i>Exploration</p>
+                <h3>Titre court</h3>
+                <p>Deux phrases au plus.</p>
+              </div>
+            </li>
+            data-cat et la classe « mark- -… » (sans l'espace) : exploration, vaisseau, equipage ou information.
+            Options : « evt- -alert » + <span class="evt__flag">Alerte</span>, ou « evt- -key » pour un moment clé.
+          -->
+        </ol>
+        <p class="events__empty" data-bord="empty" hidden>Aucun événement dans cette famille.</p>
+      </div>
+    </section>
+
+    <!-- ===== 04 · Carte =====
+         Les repères de la carte et la liste de boutons ouvrent la même fiche.
+         Sans JavaScript, les six fiches s'affichent l'une sous l'autre. -->
+    <section class="section bord__sec bord__sec--deep" id="carte" aria-labelledby="carte-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">04</span>Carte</p>
+          <h2 class="section__title" id="carte-titre">Le secteur 7 et ses ab<span class="accent">o</span>rds</h2>
+          <p class="section__intro">
+            Six points d'intérêt dans la vallée d'Aurelia, à la surface de Kepler-452c.
+            <span class="js-only">Choisissez un point, sur la carte ou dans la liste, pour ouvrir sa fiche.</span>
+          </p>
+        </header>
+
+        <div class="atlas reveal" data-bord="atlas">
+          <figure class="atlas__map">
+            <div class="atlas__frame">
+              <img class="atlas__base" src="assets/img/eva/secteur-7.svg" width="1000" height="720" loading="lazy" decoding="async"
+                   alt="Carte du relief de la vallée d'Aurelia. Un parcours relie le point de pose, au sud-ouest, à la structure, au nord-est, dans le secteur 7. Il passe par un col puis par un gué. Un lac s'étend au sud.">
+              <svg class="atlas__lines" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <polygon class="atlas__sector" points="735,262 735,64 986,64 986,400 862,400" vector-effect="non-scaling-stroke"/>
+                <polyline class="atlas__trace atlas__trace--edge" vector-effect="non-scaling-stroke" points="104,590 108.8,586 113.6,582 118.5,578.1 123.3,574.1 128,570 132.7,565.9 137.2,561.6 141.6,557.2 145.9,552.6 150,547.9 154,543.1 157.8,538.1 161.5,533.1 165.1,528 168.7,522.9 172.2,517.7 175.7,512.6 179.2,507.4 182.6,502.2 186.1,497 189.6,491.8 193.1,486.7 196.7,481.5 200.3,476.4 204,471.4 207.7,466.4 211.4,461.3 215.1,456.3 218.7,451.2 222.4,446.2 226.1,441.1 229.8,436.1 233.6,431.1 237.4,426.1 241.2,421.2 245.2,416.4 249.2,411.6 253.4,407 257.6,402.4 262,398 266.5,393.6 271.1,389.3 275.7,385.1 280.3,381 285.1,376.9 289.9,372.9 294.8,369.1 299.8,365.3 304.9,361.7 310.1,358.3 315.5,355.1 321,352.2 326.6,349.5 332.4,347 338.3,344.9 344.2,343 350.2,341.3 356.3,339.9 362.4,338.7 368.6,337.8 374.8,337.1 381,336.6 387.3,336.5 393.5,336.6 399.8,337 406,337.7 412.1,338.8 418.2,340.3 424.1,342.1 430,344.3 435.7,346.8 441.4,349.5 446.9,352.4 452.3,355.5 457.7,358.7 463,362 468.2,365.4 473.4,368.9 478.6,372.4 483.6,376.1 488.3,380.2 492.9,384.4 497.3,388.8 501.7,393.3 505.9,397.9 510.2,402.4 514.5,407 518.9,411.4 523.5,415.7 528.2,419.8 533.1,423.6 538.3,427 543.8,430 549.4,432.8 555.1,435.4 560.9,437.8 566.7,439.9 572.7,441.8 578.7,443.5 584.8,444.8 591,445.8 597.2,446.4 603.4,446.6 609.7,446.3 615.8,445.3 621.9,443.8 627.8,441.7 633.5,439.1 639,436.2 644.4,433 649.6,429.7 654.8,426.1 659.8,422.4 664.8,418.7 669.7,414.9 674.7,411 679.5,407.1 684.2,402.9 688.6,398.5 692.8,393.9 696.9,389.2 701,384.5 705,379.7 709.1,375 713.2,370.3 717.5,365.7 721.9,361.3 726.6,357.2 731.5,353.3 736.6,349.6 741.8,346.2 747.1,342.9 752.5,339.8 757.9,336.7 763.4,333.7 768.9,330.7 774.3,327.6 779.7,324.5 785,321.2 790.3,317.8 795.4,314.3 800.6,310.7 805.7,307.1 810.8,303.5 815.8,299.8 820.8,296.1 825.8,292.4 830.8,288.5 835.6,284.7 840.5,280.7 845.2,276.7 849.9,272.5 854.4,268.2 858.8,263.7 863.1,259.2 867.4,254.6 871.5,250 875.7,245.3 879.8,240.6 884,236"/>
+                <polyline class="atlas__trace" vector-effect="non-scaling-stroke" points="104,590 108.8,586 113.6,582 118.5,578.1 123.3,574.1 128,570 132.7,565.9 137.2,561.6 141.6,557.2 145.9,552.6 150,547.9 154,543.1 157.8,538.1 161.5,533.1 165.1,528 168.7,522.9 172.2,517.7 175.7,512.6 179.2,507.4 182.6,502.2 186.1,497 189.6,491.8 193.1,486.7 196.7,481.5 200.3,476.4 204,471.4 207.7,466.4 211.4,461.3 215.1,456.3 218.7,451.2 222.4,446.2 226.1,441.1 229.8,436.1 233.6,431.1 237.4,426.1 241.2,421.2 245.2,416.4 249.2,411.6 253.4,407 257.6,402.4 262,398 266.5,393.6 271.1,389.3 275.7,385.1 280.3,381 285.1,376.9 289.9,372.9 294.8,369.1 299.8,365.3 304.9,361.7 310.1,358.3 315.5,355.1 321,352.2 326.6,349.5 332.4,347 338.3,344.9 344.2,343 350.2,341.3 356.3,339.9 362.4,338.7 368.6,337.8 374.8,337.1 381,336.6 387.3,336.5 393.5,336.6 399.8,337 406,337.7 412.1,338.8 418.2,340.3 424.1,342.1 430,344.3 435.7,346.8 441.4,349.5 446.9,352.4 452.3,355.5 457.7,358.7 463,362 468.2,365.4 473.4,368.9 478.6,372.4 483.6,376.1 488.3,380.2 492.9,384.4 497.3,388.8 501.7,393.3 505.9,397.9 510.2,402.4 514.5,407 518.9,411.4 523.5,415.7 528.2,419.8 533.1,423.6 538.3,427 543.8,430 549.4,432.8 555.1,435.4 560.9,437.8 566.7,439.9 572.7,441.8 578.7,443.5 584.8,444.8 591,445.8 597.2,446.4 603.4,446.6 609.7,446.3 615.8,445.3 621.9,443.8 627.8,441.7 633.5,439.1 639,436.2 644.4,433 649.6,429.7 654.8,426.1 659.8,422.4 664.8,418.7 669.7,414.9 674.7,411 679.5,407.1 684.2,402.9 688.6,398.5 692.8,393.9 696.9,389.2 701,384.5 705,379.7 709.1,375 713.2,370.3 717.5,365.7 721.9,361.3 726.6,357.2 731.5,353.3 736.6,349.6 741.8,346.2 747.1,342.9 752.5,339.8 757.9,336.7 763.4,333.7 768.9,330.7 774.3,327.6 779.7,324.5 785,321.2 790.3,317.8 795.4,314.3 800.6,310.7 805.7,307.1 810.8,303.5 815.8,299.8 820.8,296.1 825.8,292.4 830.8,288.5 835.6,284.7 840.5,280.7 845.2,276.7 849.9,272.5 854.4,268.2 858.8,263.7 863.1,259.2 867.4,254.6 871.5,250 875.7,245.3 879.8,240.6 884,236"/>
+              </svg>
+              <p class="atlas__name" style="--x:86%;--y:8.9%" aria-hidden="true">Secteur 7</p>
+              <p class="atlas__north" aria-hidden="true">N</p>
+              <p class="atlas__scale" style="--w:15.62%" aria-hidden="true"><span>250 m</span></p>
+
+              <!-- Raccourcis à la souris et au doigt ; au clavier, la liste de boutons fait le même travail. -->
+              <ol class="atlas__pois" aria-hidden="true">
+                <li style="--x:10.4%;--y:81.9%"><a class="poi" href="#poi-1" data-poi="1" tabindex="-1"><span class="poi__num">1</span><span class="poi__name">Point de pose</span></a></li>
+                <li style="--x:39.4%;--y:46.7%"><a class="poi poi--up" href="#poi-2" data-poi="2" tabindex="-1"><span class="poi__num">2</span><span class="poi__name">Le col</span></a></li>
+                <li style="--x:61%;--y:62%"><a class="poi poi--down" href="#poi-3" data-poi="3" tabindex="-1"><span class="poi__num">3</span><span class="poi__name">Le gué</span></a></li>
+                <li style="--x:79%;--y:44.1%"><a class="poi poi--left" href="#poi-4" data-poi="4" tabindex="-1"><span class="poi__num">4</span><span class="poi__name">Entrée du secteur 7</span></a></li>
+                <li style="--x:88.4%;--y:32.8%"><a class="poi poi--left poi--find" href="#poi-5" data-poi="5" tabindex="-1"><span class="poi__num">5</span><span class="poi__name">La structure</span></a></li>
+                <li style="--x:66.5%;--y:85.4%"><a class="poi poi--water" href="#poi-6" data-poi="6" tabindex="-1"><span class="poi__num">6</span><span class="poi__name">Le lac</span></a></li>
+              </ol>
+            </div>
+            <figcaption>
+              <span class="atlas__key"><i class="atlas__key-trace" aria-hidden="true"></i>Parcours de la sortie du 3 décembre</span>
+              <span class="atlas__key"><i class="atlas__key-sector" aria-hidden="true"></i>Limite du secteur 7</span>
+              <span class="atlas__credit">Carte de notre cellule&nbsp;: le relief, le parcours et les altitudes sont reconstitués.</span>
+            </figcaption>
+          </figure>
+
+          <div class="atlas__side">
+            <ol class="atlas__tabs" aria-label="Points d'intérêt">
+              <li><a class="tab" href="#poi-1" data-poi="1"><span class="tab__num" aria-hidden="true">1</span>Point de pose</a></li>
+              <li><a class="tab" href="#poi-2" data-poi="2"><span class="tab__num" aria-hidden="true">2</span>Le col</a></li>
+              <li><a class="tab" href="#poi-3" data-poi="3"><span class="tab__num" aria-hidden="true">3</span>Le gué</a></li>
+              <li><a class="tab" href="#poi-4" data-poi="4"><span class="tab__num" aria-hidden="true">4</span>Entrée du secteur 7</a></li>
+              <li><a class="tab" href="#poi-5" data-poi="5"><span class="tab__num" aria-hidden="true">5</span>La structure</a></li>
+              <li><a class="tab" href="#poi-6" data-poi="6"><span class="tab__num" aria-hidden="true">6</span>Le lac</a></li>
+            </ol>
+
+            <div class="atlas__cards" data-bord="cards">
+              <article class="fiche" id="poi-1" data-card="1" tabindex="-1" aria-labelledby="poi-1-titre">
+                <header class="fiche__head">
+                  <p class="fiche__num" aria-hidden="true">1</p>
+                  <h3 id="poi-1-titre">Point de pose</h3>
+                  <p class="fiche__kind">Base au sol</p>
+                </header>
+                <p class="fiche__text">Au sud-ouest de la vallée. C'est d'ici que l'équipe est partie à pied, le 3 décembre au soir, et ici qu'elle est revenue. Son altitude sert de référence à toute la carte.</p>
+                <dl class="fiche__facts">
+                  <div><dt>Altitude</dt><dd>0&nbsp;m</dd></div>
+                  <div><dt>Jusqu'à la structure</dt><dd>1&nbsp;600&nbsp;m</dd></div>
+                </dl>
+              </article>
+
+              <article class="fiche" id="poi-2" data-card="2" tabindex="-1" aria-labelledby="poi-2-titre">
+                <header class="fiche__head">
+                  <p class="fiche__num" aria-hidden="true">2</p>
+                  <h3 id="poi-2-titre">Le col</h3>
+                  <p class="fiche__kind">Point haut</p>
+                </header>
+                <p class="fiche__text">Un passage entre deux hauteurs, et le point le plus élevé du parcours. La vallée d'Aurelia s'y découvre d'un seul regard.</p>
+                <dl class="fiche__facts">
+                  <div><dt>Altitude</dt><dd>+74&nbsp;m</dd></div>
+                  <div><dt>Depuis le point de pose</dt><dd>640&nbsp;m</dd></div>
+                </dl>
+              </article>
+
+              <article class="fiche" id="poi-3" data-card="3" tabindex="-1" aria-labelledby="poi-3-titre">
+                <header class="fiche__head">
+                  <p class="fiche__num" aria-hidden="true">3</p>
+                  <h3 id="poi-3-titre">Le gué</h3>
+                  <p class="fiche__kind">Prélèvement</p>
+                </header>
+                <p class="fiche__text">Le passage du cours d'eau qui descend vers le lac. L'équipe y a prélevé un échantillon de roche stratifiée pour le Dr. S. Patel, chef scientifique.</p>
+                <dl class="fiche__facts">
+                  <div><dt>Altitude</dt><dd>+40&nbsp;m</dd></div>
+                  <div><dt>Depuis le point de pose</dt><dd>1&nbsp;040&nbsp;m</dd></div>
+                </dl>
+              </article>
+
+              <article class="fiche" id="poi-4" data-card="4" tabindex="-1" aria-labelledby="poi-4-titre">
+                <header class="fiche__head">
+                  <p class="fiche__num" aria-hidden="true">4</p>
+                  <h3 id="poi-4-titre">Entrée du secteur 7</h3>
+                  <p class="fiche__kind">Observation</p>
+                </header>
+                <p class="fiche__text">C'est d'ici, le 03/12 à 22:01, que l'équipe aperçoit quelque chose qui renvoie la lumière, à 200&nbsp;mètres. «&nbsp;Ce n'est pas rocheux&nbsp;», transmet-elle.</p>
+                <dl class="fiche__facts">
+                  <div><dt>Altitude</dt><dd>+44&nbsp;m</dd></div>
+                  <div><dt>Depuis le point de pose</dt><dd>1&nbsp;400&nbsp;m</dd></div>
+                </dl>
+              </article>
+
+              <article class="fiche fiche--find" id="poi-5" data-card="5" tabindex="-1" aria-labelledby="poi-5-titre">
+                <header class="fiche__head">
+                  <p class="fiche__num" aria-hidden="true">5</p>
+                  <h3 id="poi-5-titre">La structure</h3>
+                  <p class="fiche__kind">Découverte</p>
+                </header>
+                <p class="fiche__text">Une formation cristalline translucide, d'origine inconnue, haute de 3,2&nbsp;mètres. Le signal capté le 03/12 à 18:31 venait d'elle. Depuis le 04/12 à 10:31, elle émet de la lumière toutes les 4,7&nbsp;secondes, contre 47 auparavant, et son champ électromagnétique est dix fois plus fort.</p>
+                <dl class="fiche__facts">
+                  <div><dt>Altitude</dt><dd>+67&nbsp;m</dd></div>
+                  <div><dt>Depuis le point de pose</dt><dd>1&nbsp;600&nbsp;m</dd></div>
+                </dl>
+                <p class="fiche__more"><a href="decouverte.html">Tout sur la découverte&nbsp;<span aria-hidden="true">→</span></a></p>
+              </article>
+
+              <article class="fiche" id="poi-6" data-card="6" tabindex="-1" aria-labelledby="poi-6-titre">
+                <header class="fiche__head">
+                  <p class="fiche__num" aria-hidden="true">6</p>
+                  <h3 id="poi-6-titre">Le lac</h3>
+                  <p class="fiche__kind">Repère</p>
+                </header>
+                <p class="fiche__text">Au sud de la vallée, en contrebas du gué. Le lac est resté à l'écart du parcours&nbsp;: aucun relevé n'y a été fait à ce jour.</p>
+                <dl class="fiche__facts">
+                  <div><dt>Situation</dt><dd>Hors du parcours</dd></div>
+                  <div><dt>Relevés</dt><dd>Aucun</dd></div>
+                </dl>
+              </article>
+            </div>
+
+            <p class="atlas__more"><a href="eva.html#carte">Revoir la sortie sur la carte interactive&nbsp;<span aria-hidden="true">→</span></a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 05 · Les autres pages ===== -->
+    <section class="section bord__sec" id="suite" aria-labelledby="suite-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">05</span>Aller plus loin</p>
+          <h2 class="section__title" id="suite-titre">Pour aller plus l<span class="accent">o</span>in</h2>
+        </header>
+
+        <ul class="doors">
+          <li class="reveal"><a class="door" href="decouverte.html"><span class="door__name">La découverte</span><span class="door__text">Ce qui est établi, ce qui reste à établir sur la structure du secteur 7.</span></a></li>
+          <li class="reveal"><a class="door" href="eva.html"><span class="door__name">La sortie à pied</span><span class="door__text">L'EVA du 3 décembre, pas à pas, sur la carte.</span></a></li>
+          <li class="reveal"><a class="door" href="crise.html"><span class="door__name">Le centre de crise</span><span class="door__text">Rumeur #AuroraAlien&nbsp;: les faits vérifiés et le démenti du CCA.</span></a></li>
+          <li class="reveal"><a class="door" href="index.html#equipage"><span class="door__name">L'équipage</span><span class="door__text">Les six astronautes de l'Odyssey IV.</span></a></li>
+          <li class="reveal"><a class="door" href="index.html#journal"><span class="door__name">Le journal de bord</span><span class="door__text">Les incidents techniques et leur suivi.</span></a></li>
+          <li class="reveal"><a class="door" href="index.html#galerie"><span class="door__name">La galerie</span><span class="door__text">Les premières images de Kepler-452c.</span></a></li>
+        </ul>
+
+        <p class="bord__updated reveal">
+          Tableau de bord mis à jour le <time data-maj datetime="2026-12-04T13:47+01:00">04/12 à 13:47</time>.
+          Il reprend les transmissions de l'Odyssey IV reçues par le Centre de Contrôle Aurora.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
+          <li><a href="tableau-de-bord.html" aria-current="page">Tableau de bord</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Carte et schémas&nbsp;: créations de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=14" defer></script>
+  <script src="assets/js/bord.js?v=1" defer></script>
+</body>
+</html>

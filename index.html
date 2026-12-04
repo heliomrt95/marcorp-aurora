@@ -41,7 +41,7 @@
   <link rel="preload" as="image" type="image/webp" href="assets/img/map.webp" media="(min-width: 760px)">
   <link rel="preload" as="image" type="image/webp" href="assets/img/map-portrait.webp" media="(max-width: 759.98px)">
   <!-- « ?v= » : à incrémenter (ici et sur main.js) à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=15">
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -102,6 +102,7 @@
         <ul>
           <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
           <li><a href="eva.html">EVA</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
@@ -315,6 +316,7 @@
           <p class="stat__label">de vaisseau interstellaire</p>
         </div>
       </div>
+      <p class="wrap stats__more"><a href="tableau-de-bord.html">Tous les chiffres et l'état de la mission&nbsp;: le tableau de bord <span aria-hidden="true">→</span></a></p>
     </section>
 
     <!-- ===== Mission ===== -->
@@ -596,9 +598,9 @@
 
         <div class="journal__bar reveal">
           <dl class="journal__summary">
-            <div><dt>En cours</dt><dd data-count="en-cours">1</dd></div>
-            <div><dt>Résolus</dt><dd data-count="resolu">0</dd></div>
-            <div><dt>Dernière mise à jour</dt><dd class="journal__updated">03/12 · 11:01</dd></div>
+            <div><dt>En cours</dt><dd data-count="en-cours">0</dd></div>
+            <div><dt>Résolus</dt><dd data-count="resolu">1</dd></div>
+            <div><dt>Dernière mise à jour</dt><dd class="journal__updated">03/12 · 16:31</dd></div>
           </dl>
 
           <div class="filters" role="group" aria-label="Filtrer les incidents">
@@ -617,20 +619,20 @@
             - une ligne de plus dans « Suivi », et la date de « Dernière mise à jour » ci-dessus
         -->
         <ol class="incidents" reversed>
-          <li class="incident reveal" id="inc-001" data-status="en-cours" data-severity="faible">
+          <li class="incident reveal" id="inc-001" data-status="resolu" data-severity="faible">
             <header class="incident__head">
               <p class="incident__ref">INC-001</p>
               <p class="incident__date">03/12 · 11:01 <span>Jour 1</span></p>
-              <p class="status"><span class="status__dot" aria-hidden="true"></span><span class="status__label">En cours</span></p>
+              <p class="status"><span class="status__dot" aria-hidden="true"></span><span class="status__label">Résolu</span></p>
             </header>
 
             <h3 class="incident__title">Défaillance d'un capteur thermique, module 3</h3>
 
             <ol class="steps" aria-label="Avancement de la prise en charge">
               <li class="is-done">Signalé</li>
-              <li class="is-current" aria-current="step">Diagnostic</li>
-              <li>Réparation</li>
-              <li>Résolu</li>
+              <li class="is-done">Diagnostic</li>
+              <li class="is-done">Réparation</li>
+              <li class="is-done" aria-current="step">Résolu</li>
             </ol>
 
             <div class="incident__body">
@@ -648,11 +650,11 @@
                 </div>
                 <div>
                   <dt>Statut</dt>
-                  <dd><strong>Diagnostic en cours.</strong> L'équipage s'en occupe, dont Spc. N. Davis.</dd>
+                  <dd><strong>Capteur réparé.</strong> Le bord l'a confirmé le 03/12 à 16:31.</dd>
                 </div>
                 <div>
                   <dt>Résolution</dt>
-                  <dd>Réparation estimée à <strong>4&nbsp;h</strong>. Cette fiche passera à «&nbsp;Résolu&nbsp;» dès la confirmation du bord.</dd>
+                  <dd>Réparation faite dans la journée par l'équipage, dont Spc. N. Davis. Elle était estimée à <strong>4&nbsp;h</strong>.</dd>
                 </div>
               </dl>
 
@@ -666,6 +668,7 @@
                   <h4>Suivi</h4>
                   <ul>
                     <li><b>11:01</b> Incident signalé par l'Odyssey IV. Diagnostic lancé.</li>
+                    <li><b>16:31</b> Le bord confirme&nbsp;: le capteur est réparé. Incident clos.</li>
                   </ul>
                 </div>
               </div>
@@ -732,6 +735,7 @@
         <h2 class="site-footer__heading">Navigation</h2>
         <ul>
           <li><a href="crise.html">Centre de crise</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
           <li><a href="decouverte.html">La découverte</a></li>
           <li><a href="eva.html">EVA du secteur 7</a></li>
           <li><a href="#alerte">Dernière alerte</a></li>

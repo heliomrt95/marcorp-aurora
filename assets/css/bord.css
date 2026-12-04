@@ -1,0 +1,1524 @@
+/* ==========================================================================
+   MARCORP · Tableau de bord de la mission (tableau-de-bord.html)
+   Une salle de contrôle dans la DA du site : fond de nuit, écrans sombres aux
+   bords organiques, libellés en Roboto Mono, valeurs en Anton, et le jaune
+   Citrus pour ce qui vit (compteur, voyants actifs, parcours sur la carte).
+   Les composants communs (sections, repères, en-tête, pied de page) viennent
+   de styles.css.
+   ========================================================================== */
+
+.bord {
+  --night: #22002E; /* plus sombre que --abyss : la pénombre de la salle */
+  --screen: rgb(75 0 100 / 0.5); /* un écran : la teinte --deep, en transparence */
+  --organic: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+  --organic-small: 1.5rem 1.1rem 1.6rem 1.2rem / 1.2rem 1.6rem 1.1rem 1.5rem;
+  /* La trame de points du site, en clair sur fond de nuit. */
+  --spark: radial-gradient(circle, rgb(191 3 254 / 0.17) 0 2.2px, transparent 2.7px);
+
+  background-color: var(--night);
+  background-image: var(--spark), var(--spark);
+  background-size: var(--dot-step) var(--dot-step);
+  background-position: 0 0, var(--dot-half) var(--dot-half);
+}
+
+/* Ce qui n'a de sens qu'avec JavaScript, et ce qui le remplace sans. */
+html:not(.js) .js-only {
+  display: none !important;
+}
+
+.js .static-only {
+  display: none !important;
+}
+
+.bord p a:hover,
+.bord figcaption a:hover,
+.bord__toc a:hover {
+  color: var(--citrus);
+}
+
+/* Un libellé d'écran : petit, en capitales, jaune. */
+.console__label,
+.console__side dt,
+.lamp__post,
+.figure__kind,
+.strip__head,
+.fiche__kind,
+.fiche__facts dt {
+  margin: 0;
+  color: var(--citrus);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Une valeur d'écran : la typographie des titres. */
+.counter__cell b,
+.console__fixed,
+.console__value,
+.lamp__state,
+.figure__value,
+.evt__time,
+.fiche__num,
+.fiche__facts dd,
+.door__name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-synthesis: style;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* ---------- Héro : la console ---------- */
+
+.bord__hero {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem);
+  border-bottom: 2px solid var(--contour);
+}
+
+.bord__hero > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.bord__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.2rem;
+  color: var(--citrus);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.bord__title {
+  font-size: clamp(3.4rem, 9vw, 6.5rem);
+}
+
+.bord__intro {
+  max-width: 36rem;
+  margin: 1.4rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.bord__toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bord__toc a {
+  display: block;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.bord__toc a:hover {
+  border-color: var(--citrus);
+}
+
+/* Le schéma d'orbite : un décor. Sur téléphone, il s'efface derrière le titre. */
+.scope {
+  position: absolute;
+  z-index: 0;
+  top: -1.5rem;
+  right: -5.5rem;
+  width: 16rem;
+  max-width: none;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.scope__grid {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.scope__orbit {
+  fill: none;
+  stroke: var(--coast);
+  stroke-width: 2;
+}
+
+.scope__planet circle {
+  fill: var(--sea);
+}
+
+.scope__planet path {
+  fill: var(--land);
+  stroke: var(--coast);
+  stroke-width: 1.5;
+}
+
+.scope__ship {
+  fill: var(--citrus);
+  transform-box: view-box;
+  transform-origin: 210px 210px;
+}
+
+.scope__ping {
+  fill: none;
+  stroke: var(--citrus);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (min-width: 48rem) {
+  .scope {
+    top: clamp(1rem, 3vw, 2.5rem);
+    right: max(1.25rem, calc((100% - 1180px) / 2));
+    width: clamp(15rem, 30vw, 24rem);
+    opacity: 1;
+  }
+}
+
+.console {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2rem, 5vw, 3.25rem);
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+  background: rgb(52 0 70 / 0.88);
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+}
+
+.counter__cell {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.2rem 0.6rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--night);
+}
+
+.counter__cell b {
+  font-size: clamp(2.4rem, 11.5vw, 5.5rem);
+}
+
+/* Les secondes : le seul chiffre qui bouge sans cesse, en jaune. */
+.counter__cell:last-child b {
+  color: var(--citrus);
+}
+
+.counter__cell i {
+  color: var(--coast);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.console__fixed {
+  margin: 0.7rem 0 0;
+  font-size: clamp(2.6rem, 11vw, 5rem);
+}
+
+.console__note {
+  margin: 0.9rem 0 0;
+  color: var(--soft);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.console__side {
+  display: grid;
+  margin: 0;
+}
+
+.console__side > div {
+  padding-block: 0.9rem;
+  border-top: 2px solid var(--contour);
+}
+
+.console__side > div:last-child {
+  padding-bottom: 0;
+}
+
+.console__side dd {
+  margin: 0;
+}
+
+.console__value {
+  margin-top: 0.3rem;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  line-height: 1.05;
+}
+
+.console__side .console__note {
+  margin-top: 0.3rem;
+}
+
+@media (min-width: 40rem) and (max-width: 61.99rem) {
+  .console__side {
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 2px solid var(--contour);
+  }
+
+  .console__side > div {
+    padding: 1rem 1rem 0;
+    border-top: 0;
+  }
+
+  .console__side > div:first-child {
+    padding-left: 0;
+  }
+
+  .console__side > div + div {
+    border-left: 2px solid var(--contour);
+  }
+}
+
+@media (min-width: 62rem) {
+  .console {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .console__main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .counter {
+    flex: 1;
+  }
+
+  .counter__cell b {
+    font-size: clamp(5.5rem, 8vw, 7rem);
+  }
+
+  .counter__cell {
+    align-content: center;
+  }
+
+  .console__side {
+    align-content: space-between;
+  }
+
+  .console__side > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.bord__sec--deep {
+  border-block: 2px solid var(--contour);
+  background: rgb(52 0 70 / 0.55);
+}
+
+.bord__source,
+.bord__updated {
+  max-width: 46rem;
+  margin: 2rem 0 0;
+  color: var(--soft);
+  font-size: 0.82rem;
+}
+
+/* ---------- 01 · Voyants ---------- */
+
+.lamps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lamp {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.4rem 1.3rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--screen);
+}
+
+.lamp p {
+  margin: 0;
+}
+
+.lamp .lamp__state {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.7rem;
+  font-size: clamp(1.7rem, 5vw, 2.05rem);
+  line-height: 1.05;
+}
+
+/* Le voyant : plein et blanc au calme, en anneau jaune à suivre,
+   plein et jaune (il pulse) quand un travail est en cours. */
+.lamp__light {
+  flex: none;
+  width: 0.95rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.lamp[data-level="watch"] .lamp__light {
+  background: transparent;
+  box-shadow: inset 0 0 0 0.24rem var(--citrus);
+}
+
+.lamp[data-level="live"] {
+  border-color: var(--citrus);
+}
+
+.lamp[data-level="live"] .lamp__light {
+  background: var(--citrus);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.lamp .lamp__text {
+  margin-top: 0.8rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.lamp .lamp__meta {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  color: var(--soft);
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+
+.lamp__level {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  color: var(--paper);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lamp[data-level="watch"] .lamp__level {
+  border-color: var(--citrus);
+  color: var(--citrus);
+}
+
+.lamp[data-level="live"] .lamp__level {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.lamp .lamp__more {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .lamps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .lamps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- 02 · Chiffres clés ---------- */
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figures--small {
+  margin-top: 1rem;
+}
+
+.figure {
+  padding: 1.15rem 0.8rem 1.1rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--night);
+}
+
+.figure p {
+  margin: 0;
+}
+
+.figure .figure__kind {
+  min-height: 1.4em;
+}
+
+.figure__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.figure .figure__value {
+  margin-top: 0.55rem;
+  font-size: clamp(2.5rem, 12vw, 6rem);
+  line-height: 0.95;
+}
+
+.figures--small .figure__value {
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+}
+
+.figure .figure__unit {
+  margin-top: 0.55rem;
+  color: var(--citrus);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.figure .figure__label {
+  margin-top: 0.35rem;
+  color: var(--soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+/* La découverte : le chiffre de la mission, en aplat jaune. */
+.figure--key {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.figure--key .figure__kind,
+.figure--key .figure__unit,
+.figure--key .figure__label {
+  color: inherit;
+}
+
+@media (min-width: 30rem) {
+  .figure {
+    padding: 1.3rem 1.15rem 1.2rem;
+  }
+
+  .figure .figure__unit {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (min-width: 40rem) {
+  .figures--small {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  .figures--big {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .figures--small {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .figures--small .figure .figure__unit {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* ---------- 03 · Chronologie ---------- */
+
+/* Le signe d'une famille : un point jaune (exploration), un losange blanc
+   (vaisseau), un point violet cerclé (équipage), un anneau (information).
+   La forme change avec la teinte : on les distingue sans la couleur. */
+.mark {
+  flex: none;
+  display: inline-block;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--citrus);
+}
+
+.mark--vaisseau {
+  border-radius: 0.1rem;
+  background: var(--paper);
+  transform: rotate(45deg) scale(0.86);
+}
+
+.mark--equipage {
+  background: var(--sea);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.mark--information {
+  background: transparent;
+  box-shadow: inset 0 0 0 0.19rem var(--coast);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.tools__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--citrus);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.chip[aria-pressed="true"] .mark--exploration,
+.chip[aria-pressed="true"] .mark--vaisseau {
+  background: var(--land);
+}
+
+.chip[aria-pressed="true"] .mark--information {
+  box-shadow: inset 0 0 0 0.19rem var(--land);
+}
+
+.chip__count {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* La frise : une ligne par famille, le temps de gauche à droite. */
+.strip {
+  --names: 0rem;
+  --gutter: 0rem;
+
+  margin-bottom: 2rem;
+  padding: 1.1rem 1.1rem 0.9rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--night);
+}
+
+.strip p {
+  margin: 0;
+}
+
+.strip__plot {
+  position: relative;
+  margin-top: 0.8rem;
+}
+
+.strip__lane,
+.strip__foot {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gutter);
+}
+
+.strip__lane {
+  height: 2rem;
+  transition: opacity 0.2s ease;
+}
+
+.strip__lane.is-dim {
+  opacity: 0.22;
+}
+
+.strip__name {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.strip__track {
+  position: relative;
+  grid-column: 2; /* même quand le nom de la ligne est masqué (téléphone) */
+  height: 100%;
+}
+
+.strip__track::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--contour);
+}
+
+.strip__dot {
+  position: absolute;
+  left: var(--x);
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.strip__dot .mark {
+  transition: scale 0.15s ease;
+}
+
+.strip__dot:hover .mark,
+.strip__dot.is-on .mark {
+  scale: 1.6;
+}
+
+.strip__axis {
+  position: relative;
+  grid-column: 2;
+  height: 1.9rem;
+  border-top: 2px solid var(--contour);
+}
+
+.strip__tick {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  padding-top: 0.45rem;
+  translate: -50% 0;
+  color: var(--soft);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.strip__tick::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 0.35rem;
+  margin-left: -1px;
+  background: var(--line);
+}
+
+.strip__tick--day {
+  color: var(--citrus);
+  font-weight: 700;
+}
+
+/* Sur téléphone, seules les graduations de 6 h en 6 h gardent leur heure. */
+.strip__tick--minor {
+  font-size: 0;
+}
+
+/* Deux repères verticaux : minuit (en pointillés) et l'instant présent. */
+.strip__line {
+  position: absolute;
+  top: 0;
+  bottom: 1.9rem;
+  left: calc(var(--names) + var(--gutter) + (100% - var(--names) - var(--gutter)) * var(--t));
+  width: 0;
+  border-left: 2px dashed var(--line);
+  pointer-events: none;
+}
+
+.strip__line--now {
+  border-left: 2px solid var(--citrus);
+}
+
+.strip__line--now::after {
+  content: "maintenant";
+  position: absolute;
+  right: 0.35rem;
+  top: -0.2rem;
+  color: var(--citrus);
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.strip .strip__read {
+  margin-top: 0.5rem;
+  min-height: 2.9em;
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.strip__read b {
+  color: var(--citrus);
+}
+
+@media (min-width: 40rem) {
+  .strip {
+    --names: 7.6rem;
+    --gutter: 0.9rem;
+
+    padding: 1.3rem 1.5rem 1rem;
+  }
+
+  .strip__name {
+    display: flex;
+  }
+
+  .strip__tick--minor {
+    font-size: 0.66rem;
+  }
+
+  .strip .strip__read {
+    min-height: 1.45em;
+  }
+}
+
+/* La liste. Sur téléphone, l'heure coiffe la fiche et le fil court à gauche ;
+   à partir de 48rem, l'heure passe dans une colonne et le fil entre les deux. */
+.events {
+  --col: 7rem;
+  --gap: 2rem;
+
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: calc(0.3rem - 1px);
+  width: 2px;
+  background: var(--contour);
+}
+
+.evt {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.evt[hidden] {
+  display: none;
+}
+
+/* Le nœud de l'événement, sur le fil. */
+.evt::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: 0;
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--coast);
+  box-shadow: 0 0 0 0.25rem var(--night);
+}
+
+.evt p {
+  margin: 0;
+}
+
+.evt .evt__time {
+  padding-bottom: 0.55rem;
+  font-size: 1.75rem;
+}
+
+.evt__time time {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.evt__day {
+  color: var(--coast);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.evt__body {
+  padding: 1.1rem 1.25rem 1.2rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--screen);
+}
+
+.evt .evt__cat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  color: var(--coast);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.evt__flag {
+  padding: 0 0.55rem;
+  border: 2px solid var(--citrus);
+  border-radius: 999px;
+  color: var(--citrus);
+}
+
+.evt__flag--key {
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.evt h3 {
+  margin: 0.55rem 0 0;
+  font-size: clamp(1.45rem, 4.6vw, 1.9rem);
+  line-height: 1.08;
+}
+
+.evt__body > p:not([class]) {
+  max-width: 46rem;
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.evt .evt__more {
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.evt--alert .evt__body {
+  border-color: var(--line);
+}
+
+.evt--key .evt__body {
+  border-color: var(--citrus);
+  background: rgb(108 0 144 / 0.7);
+}
+
+.evt--key::before {
+  background: var(--citrus);
+}
+
+/* L'événement qu'on vient de choisir sur la frise. */
+.evt.is-target .evt__body {
+  outline: 3px solid var(--citrus);
+  outline-offset: 3px;
+}
+
+.events__empty {
+  margin: 1.5rem 0 0;
+  font-weight: 500;
+}
+
+@media (min-width: 48rem) {
+  .events {
+    gap: 1rem;
+  }
+
+  .events::before {
+    left: calc(var(--col) + var(--gap) / 2 - 1px);
+  }
+
+  .evt {
+    display: grid;
+    grid-template-columns: var(--col) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap);
+    padding-left: 0;
+  }
+
+  .evt::before {
+    top: 1.5rem;
+    left: calc(var(--col) + var(--gap) / 2 - 0.3rem);
+  }
+
+  .evt .evt__time {
+    padding: 1.05rem 0 0;
+    font-size: 2.2rem;
+    text-align: right;
+  }
+
+  .evt__time time {
+    display: block;
+  }
+
+  .evt__day {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .evt__body {
+    padding: 1.3rem 1.6rem 1.4rem;
+  }
+}
+
+/* ---------- 04 · Carte ---------- */
+
+.atlas {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.atlas__map {
+  margin: 0;
+}
+
+.atlas__frame {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: var(--organic-small);
+  background: var(--land);
+}
+
+.atlas__base {
+  width: 100%;
+}
+
+.atlas__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.atlas__sector {
+  fill: rgb(52 0 70 / 0.3);
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-dasharray: 9 7;
+}
+
+.atlas__trace {
+  fill: none;
+  stroke: var(--citrus);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.atlas__trace--edge {
+  stroke: var(--abyss);
+  stroke-width: 7;
+}
+
+.atlas__name {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  padding: 0.05rem 0.55rem;
+  translate: -50% -50%;
+  border-radius: 0.5rem;
+  background: var(--abyss);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.atlas__north {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.85rem;
+  margin: 0;
+  padding-top: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 0.3rem var(--abyss);
+}
+
+.atlas__north::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  border: 0.3rem solid transparent;
+  border-top: 0;
+  border-bottom: 0.6rem solid var(--paper);
+}
+
+.atlas__scale {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.7rem;
+  width: var(--w);
+  margin: 0;
+  border: 2px solid var(--paper);
+  border-top: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 0 0.3rem var(--abyss);
+  white-space: nowrap;
+}
+
+.atlas__pois {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas__pois li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+
+.poi {
+  position: absolute;
+  padding: 0.3rem;
+  translate: -50% -50%;
+  text-decoration: none;
+}
+
+.poi__num {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border: 2px solid var(--abyss);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--land);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: scale 0.15s ease, background-color 0.15s ease;
+}
+
+.poi__name {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  display: none;
+  padding: 0.05rem 0.5rem;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--abyss);
+  color: var(--paper);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.poi--left .poi__name {
+  left: auto;
+  right: 100%;
+}
+
+.poi--up .poi__name {
+  left: 50%;
+  top: auto;
+  bottom: 100%;
+  translate: -50% 0;
+}
+
+.poi--down .poi__name {
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+}
+
+.poi--find .poi__num {
+  background: var(--citrus);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.poi:hover .poi__num,
+.poi[aria-current="true"] .poi__num {
+  scale: 1.25;
+  background: var(--citrus);
+}
+
+.poi[aria-current="true"] .poi__name {
+  display: block;
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.atlas figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.85rem;
+  color: var(--soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.atlas__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.atlas__key-trace {
+  width: 1.6rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--citrus);
+}
+
+.atlas__key-sector {
+  width: 1.6rem;
+  border-top: 2px dashed var(--paper);
+}
+
+.atlas__credit {
+  flex-basis: 100%;
+}
+
+.atlas__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.tab:hover {
+  border-color: var(--citrus);
+}
+
+.tab__num {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--land);
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.tab[aria-current="true"] {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.tab[aria-current="true"] .tab__num {
+  background: var(--land);
+  color: var(--citrus);
+}
+
+.atlas__cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.fiche {
+  padding: 1.4rem 1.4rem 1.3rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--night);
+}
+
+.fiche[hidden] {
+  display: none;
+}
+
+.fiche:focus {
+  outline: none;
+}
+
+.fiche--find {
+  border-color: var(--citrus);
+}
+
+.fiche p {
+  margin: 0;
+}
+
+.fiche__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.9rem;
+}
+
+.fiche .fiche__num {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--citrus);
+  color: var(--land);
+  font-size: 1.7rem;
+}
+
+.fiche__kind {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.fiche h3 {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.7rem, 5vw, 2.2rem);
+  line-height: 1.05;
+}
+
+.fiche .fiche__text {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.fiche__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 1.1rem 0 0;
+  padding-top: 1rem;
+  border-top: 2px solid var(--contour);
+}
+
+.fiche__facts dt {
+  color: var(--coast);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.fiche__facts dd {
+  margin: 0.3rem 0 0;
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.fiche .fiche__more,
+.atlas__more {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  .poi__name {
+    display: block;
+  }
+}
+
+@media (min-width: 62rem) {
+  .atlas {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+/* ---------- 05 · Les autres pages ---------- */
+
+.doors {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.door {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  height: 100%;
+  padding: 1.3rem 1.4rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  background: var(--screen);
+  text-decoration: none;
+  transition: border-color 0.15s ease, translate 0.2s ease;
+}
+
+.door:hover {
+  border-color: var(--citrus);
+  translate: 0 -3px;
+}
+
+.door__name {
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+
+.door__name::after {
+  content: " →";
+  color: var(--citrus);
+}
+
+.door__text {
+  color: var(--soft);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 40rem) {
+  .doors {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .doors {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Mouvement ---------- */
+
+/* Le vaisseau fait le tour de la planète ; son écho part en rond, comme les
+   impulsions du reste du site. */
+@media (prefers-reduced-motion: no-preference) {
+  .scope__ship {
+    animation: bord-orbit 24s linear infinite;
+  }
+
+  .scope__ping {
+    animation: bord-ping 2.6s ease-out infinite;
+  }
+
+  @keyframes bord-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes bord-ping {
+    from {
+      opacity: 1;
+      transform: scale(0.6);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp[data-level="live"] .lamp__light,
+  .poi--find .poi__num {
+    animation: none;
+  }
+
+  .chip,
+  .tab,
+  .door,
+  .poi__num,
+  .strip__lane,
+  .strip__dot .mark {
+    transition: none;
+  }
+
+  .door:hover {
+    translate: none;
+  }
+}

@@ -287,7 +287,25 @@ h3,
   box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
 }
 
-/* Huit entrées de menu : en dessous de 1180 px, elles passent dans le menu déroulant. */
+/* Neuf entrées de menu : sur une ligne (à partir de 1180 px), elles se resserrent
+   un peu pour tenir dans la largeur du site. */
+@media (min-width: 1180px) {
+  .site-nav ul {
+    gap: 0;
+  }
+
+  .site-nav a {
+    padding-inline: 0.58rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+  }
+
+  .site-nav .nav-alert {
+    gap: 0.45rem;
+  }
+}
+
+/* En dessous de 1180 px, elles passent dans le menu déroulant. */
 @media (max-width: 1179px) {
   .js .nav-toggle {
     display: inline-flex;
@@ -580,6 +598,20 @@ h3,
   letter-spacing: 0.06em;
   line-height: 1.4;
   text-transform: uppercase;
+}
+
+/* Sous les quatre chiffres : le renvoi vers le tableau de bord. */
+.stats__more {
+  margin-block: 0;
+  padding-block: 1rem 1.1rem;
+  border-top: 2px solid var(--contour);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stats__more a:hover {
+  color: var(--citrus);
 }
 
 @media (min-width: 800px) {
