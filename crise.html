@@ -38,7 +38,7 @@
   <!-- La feuille de style de la page passe en premier ; les polices arrivent
        ensuite sans bloquer l'affichage (le texte s'affiche tout de suite dans
        la police du système, puis prend celle de la charte). -->
-  <link rel="stylesheet" href="assets/css/crise.css?v=1">
+  <link rel="stylesheet" href="assets/css/crise.css?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -72,7 +72,7 @@
   <div class="state" role="region" aria-label="État de la page">
     <div class="wrap state__inner">
       <p>Information officielle · Centre de Contrôle Aurora</p>
-      <p>Dernière mise à jour&nbsp;: <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+      <p>Dernière mise à jour&nbsp;: <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time></p>
     </div>
   </div>
 
@@ -90,6 +90,19 @@
           à établir. Chaque information porte sa date, son heure et sa source.
         </p>
 
+        <!-- Le fait nouveau le plus récent : ce qui a changé depuis l'ouverture de la page. -->
+        <div class="news">
+          <p class="news__tag">Fait nouveau · <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+          <p>
+            La structure découverte dans le secteur&nbsp;7 a changé de rythme&nbsp;: son cycle
+            lumineux est passé de 47 à <mark>4,7&nbsp;secondes</mark>, son champ
+            électromagnétique est dix fois plus fort, et son signal contient une séquence qui
+            se répète. Ces mesures sont publiées ici, comme les précédentes. Ce qu'elles
+            signifient n'est pas établi.
+          </p>
+          <p class="stamp"><span class="stamp__label">Publié le</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+        </div>
+
         <dl class="facts">
           <div>
             <dt>Situation</dt>
@@ -101,7 +114,7 @@
           </div>
           <div>
             <dt>Dernière mise à jour</dt>
-            <dd><time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></dd>
+            <dd><time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time></dd>
           </div>
           <div>
             <dt>Prochaine mise à jour</dt>
@@ -137,17 +150,19 @@
             <h3 class="key__title">Ce qui a été trouvé</h3>
             <p>
               Une <mark>structure cristalline</mark> haute de 3,2&nbsp;mètres, d'origine
-              inconnue. C'est tout ce que l'équipage a observé et rapporté.
+              inconnue. Depuis le 04/12 à 10:31, son cycle lumineux est dix fois plus
+              rapide et son signal contient une séquence qui se répète.
             </p>
-            <p class="stamp"><span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-03T22:01+01:00">03/12 · 22:01</time> et du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+            <p class="stamp"><span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-03T22:01+01:00">03/12 · 22:01</time>, du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time> et du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
           </li>
           <li class="key">
             <h3 class="key__title">L'équipage</h3>
             <p>
               Les <mark>six membres</mark> sont à bord de l'Odyssey&nbsp;IV, en bonne
-              santé. Ils se sont exprimés deux fois cette nuit.
+              santé. Ils se sont exprimés deux fois cette nuit, puis au complet le 04/12 à
+              14:01.
             </p>
-            <p class="stamp"><span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time> et du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+            <p class="stamp"><span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time>, du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time> et du <time datetime="2026-12-04T14:01+01:00">04/12 · 14:01</time></p>
           </li>
           <li class="key">
             <h3 class="key__title">La vidéo qui circule</h3>
@@ -172,7 +187,7 @@
         <article class="statement" aria-labelledby="communique-titre">
           <header class="statement__head">
             <p class="statement__ref">Communiqué du Centre de Contrôle Aurora</p>
-            <p class="stamp"><span class="stamp__label">Publié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+            <p class="stamp"><span class="stamp__label">Publié le</span> <time datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Complété le</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time></p>
           </header>
 
           <div class="statement__body" data-crisis="statement">
@@ -186,8 +201,8 @@
                 <strong>Le CCA ne cache rien.</strong> La découverte faite par l'équipage de
                 l'Odyssey&nbsp;IV dans la vallée d'Aurelia a été confirmée le 4&nbsp;décembre à
                 00:01. Il s'agit d'une structure cristalline haute de 3,2&nbsp;mètres, qui émet
-                de la lumière selon un cycle de 47&nbsp;secondes. Son origine est inconnue, et
-                nous l'écrivons depuis la première heure.
+                de la lumière à intervalles réguliers. Son origine est inconnue, et nous
+                l'écrivons depuis la première heure.
               </li>
               <li>
                 <strong>La vidéo présentée comme tournée à bord de l'Odyssey&nbsp;IV est un
@@ -207,6 +222,15 @@
                 démarches et d'adresser leurs questions au CCA.
               </li>
             </ol>
+            <p>
+              <strong>Complément du 4&nbsp;décembre, 15:08.</strong> Le 4&nbsp;décembre à 10:31,
+              la structure a changé de rythme&nbsp;: son cycle lumineux est passé de 47 à
+              4,7&nbsp;secondes, son champ électromagnétique est devenu dix fois plus fort et son
+              signal contient désormais une séquence structurée, qui se répète. Ces mesures
+              sont publiées. Ce qu'elles signifient n'est pas établi, et le CCA ne
+              l'interprétera pas avant d'avoir des résultats. Les quatre points de ce démenti
+              restent exacts.
+            </p>
             <p>Toute information nouvelle sera publiée sur cette page, datée et sourcée.</p>
             <p class="statement__sign">Centre de Contrôle Aurora · cellule de communication MARCORP</p>
           </div>
@@ -227,7 +251,7 @@
           <p class="head__num">03</p>
           <h2 class="head__title" id="vf-titre">Vrai <span class="accent">o</span>u faux</h2>
           <p class="head__intro">
-            Six affirmations qui circulent, et ce que nous pouvons en dire. Trois verdicts
+            Sept affirmations qui circulent, et ce que nous pouvons en dire. Trois verdicts
             possibles&nbsp;: vrai, faux, ou pas encore établi.
           </p>
         </header>
@@ -240,9 +264,10 @@
               <p>
                 La découverte a été confirmée le 04/12 à 00:01. Tout ce qui est établi est
                 publié, et tout ce qui ne l'est pas encore l'est aussi, présenté comme tel.
+                Le changement de rythme du 04/12 à 10:31 est publié de la même façon.
                 <a href="decouverte.html#essentiel">Voir ce que nous savons</a>.
               </p>
-              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time> et du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
             </div>
           </li>
 
@@ -265,10 +290,11 @@
               <h3 class="check__claim">«&nbsp;L'équipage ne donne plus de nouvelles.&nbsp;»</h3>
               <p>
                 La commandante Ripley s'est exprimée le 04/12 à 02:01, au nom de tout
-                l'équipage, qui a de nouveau transmis à 05:31. Les six membres sont à bord
-                et en bonne santé. <a href="#equipage">Lire leurs déclarations</a>.
+                l'équipage, qui a de nouveau transmis à 05:31, puis à 14:01, cette fois au
+                complet. Les six membres sont à bord et en bonne santé.
+                <a href="#equipage">Lire leurs déclarations</a>.
               </p>
-              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time> et du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time>, du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time> et du <time datetime="2026-12-04T14:01+01:00">04/12 · 14:01</time></p>
             </div>
           </li>
 
@@ -290,11 +316,12 @@
             <div class="check__body">
               <h3 class="check__claim">«&nbsp;L'équipage a trouvé une structure cristalline qui émet de la lumière.&nbsp;»</h3>
               <p>
-                Elle mesure 3,2&nbsp;mètres, atteint un maximum de lumière toutes les
-                47&nbsp;secondes et génère un champ électromagnétique faible, mais mesurable.
+                Elle mesure 3,2&nbsp;mètres. Depuis le 04/12 à 10:31, elle atteint un maximum
+                de lumière toutes les 4,7&nbsp;secondes, contre 47 auparavant, et son champ
+                électromagnétique est dix fois plus fort.
                 <a href="decouverte.html#donnees">Voir les relevés</a>.
               </p>
-              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmissions du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time> et du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
             </div>
           </li>
 
@@ -308,6 +335,19 @@
                 les résultats quand ils existeront.
               </p>
               <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+            </div>
+          </li>
+
+          <li class="check">
+            <p class="verdict verdict--open">Pas établi</p>
+            <div class="check__body">
+              <h3 class="check__claim">«&nbsp;On sait ce que signifie la séquence détectée dans le signal.&nbsp;»</h3>
+              <p>
+                Depuis le 04/12 à 10:31, le signal de la structure contient une séquence
+                structurée, qui se répète&nbsp;: c'est mesuré. Ce qu'elle signifie ne l'est
+                pas. L'analyse est en cours, et ses résultats seront publiés ici.
+              </p>
+              <p class="stamp"><span class="stamp__label">Vérifié le</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
             </div>
           </li>
         </ol>
@@ -341,11 +381,11 @@
           <li class="proof">
             <p class="proof__ref">Pièce 2</p>
             <div class="proof__body">
-              <h3 class="proof__title">Les mesures faites sur place</h3>
+              <h3 class="proof__title">Les premières mesures, faites sur place</h3>
               <p>
-                Hauteur&nbsp;: 3,2&nbsp;mètres. Cycle lumineux&nbsp;: 47&nbsp;secondes. Champ
-                électromagnétique&nbsp;: faible, mais mesurable. Le signal capté la veille
-                depuis l'orbite venait de là.
+                Relevés du 4&nbsp;décembre à 00:01. Hauteur&nbsp;: 3,2&nbsp;mètres. Cycle
+                lumineux&nbsp;: 47&nbsp;secondes. Champ électromagnétique&nbsp;: faible, mais
+                mesurable. Le signal capté la veille depuis l'orbite venait de là.
               </p>
               <blockquote class="quote">
                 <p>«&nbsp;Ce n'est pas un artefact. Ce n'est pas un bug. C'est quelque chose de fondamentalement nouveau.&nbsp;»</p>
@@ -357,19 +397,33 @@
           <li class="proof">
             <p class="proof__ref">Pièce 3</p>
             <div class="proof__body">
-              <h3 class="proof__title">Les deux prises de parole de l'équipage</h3>
+              <h3 class="proof__title">Les relevés du 4 décembre à 10:31</h3>
               <p>
-                La commandante de l'Odyssey&nbsp;IV a réagi à la rumeur dès qu'elle en a eu
-                connaissance. Quelques heures plus tard, l'équipage a confirmé que les
-                familles avaient été rassurées. Les deux déclarations sont reproduites
-                <a href="#equipage">dans la rubrique suivante</a>.
+                Cycle lumineux&nbsp;: 4,7&nbsp;secondes, contre 47 auparavant. Champ
+                électromagnétique&nbsp;: dix fois plus fort. Signal&nbsp;: une séquence
+                structurée, qui se répète. Son sens n'est pas établi.
               </p>
-              <p class="stamp"><span class="stamp__label">Transmissions du</span> <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time> et du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+              <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time> <span class="stamp__sep">·</span> <a href="decouverte.html#donnees">Le tableau des relevés</a></p>
             </div>
           </li>
 
           <li class="proof">
             <p class="proof__ref">Pièce 4</p>
+            <div class="proof__body">
+              <h3 class="proof__title">Les trois prises de parole de l'équipage</h3>
+              <p>
+                La commandante de l'Odyssey&nbsp;IV a réagi à la rumeur dès qu'elle en a eu
+                connaissance. Quelques heures plus tard, l'équipage a confirmé que les
+                familles avaient été rassurées. Le 4&nbsp;décembre à 14:01, il s'est exprimé
+                au complet. Les trois déclarations sont reproduites
+                <a href="#equipage">dans la rubrique suivante</a>.
+              </p>
+              <p class="stamp"><span class="stamp__label">Transmissions du</span> <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time>, du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time> et du <time datetime="2026-12-04T14:01+01:00">04/12 · 14:01</time></p>
+            </div>
+          </li>
+
+          <li class="proof">
+            <p class="proof__ref">Pièce 5</p>
             <div class="proof__body">
               <h3 class="proof__title">Le déroulé de la sortie, étape par étape</h3>
               <p>
@@ -382,7 +436,7 @@
           </li>
 
           <li class="proof">
-            <p class="proof__ref">Pièce 5</p>
+            <p class="proof__ref">Pièce 6</p>
             <div class="proof__body">
               <h3 class="proof__title">Le dossier complet de la découverte</h3>
               <p>
@@ -395,7 +449,7 @@
           </li>
 
           <li class="proof proof--pending">
-            <p class="proof__ref">Pièce 6</p>
+            <p class="proof__ref">Pièce 7</p>
             <div class="proof__body">
               <h3 class="proof__title">Le message vidéo de l'équipage au complet</h3>
               <p>En préparation. Il sera publié <a href="#equipage">dans la rubrique suivante</a>, avec sa date et son heure.</p>
@@ -404,7 +458,7 @@
           </li>
 
           <li class="proof proof--pending">
-            <p class="proof__ref">Pièce 7</p>
+            <p class="proof__ref">Pièce 8</p>
             <div class="proof__body">
               <h3 class="proof__title">L'analyse de la vidéo truquée</h3>
               <p>En attente. Elle sera publiée ici dès qu'elle sera disponible.</p>
@@ -427,7 +481,7 @@
           <figure class="video">
             <!-- QUAND LA VIDÉO EST PRÊTE : remplacer le bloc « video__frame » par l'un
                  des deux modèles ci-dessous, puis mettre à jour l'heure de la légende
-                 et la pièce 6 de la rubrique « Preuves ».
+                 et la pièce 7 de la rubrique « Preuves ».
 
                  Fichier hébergé sur le site (léger, sans service extérieur) :
                  <video class="video__player" controls preload="none" width="1280" height="720"
@@ -461,6 +515,12 @@
               <footer>L'équipage de l'Odyssey&nbsp;IV</footer>
             </blockquote>
             <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+
+            <blockquote class="quote quote--main quote--next">
+              <p>«&nbsp;Ici l'équipage de l'Odyssey&nbsp;IV, au complet. […] Merci de nous défendre quand les rumeurs s'emballent. […] Vous êtes notre voix, notre lien avec la Terre.&nbsp;»</p>
+              <footer>L'équipage de l'Odyssey&nbsp;IV, au complet</footer>
+            </blockquote>
+            <p class="stamp"><span class="stamp__label">Transmission du</span> <time datetime="2026-12-04T14:01+01:00">04/12 · 14:01</time></p>
 
             <p class="crew__list">
               <strong>À bord de l'Odyssey&nbsp;IV&nbsp;:</strong>
@@ -508,9 +568,10 @@
                 est établi est publié&nbsp;: la hauteur de la structure, son cycle lumineux,
                 son champ électromagnétique, le lieu, la chronologie. Ce qui n'est pas encore
                 connu, son origine et sa composition, est publié aussi, présenté comme tel.
+                Le changement de rythme mesuré le 4&nbsp;décembre à 10:31 est publié lui aussi.
                 <a href="decouverte.html">Consulter le dossier de la découverte</a>.
               </p>
-              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time></p>
             </div>
           </details>
 
@@ -531,11 +592,11 @@
             <div class="q__answer">
               <p>
                 Oui. Les six membres sont à bord de l'Odyssey&nbsp;IV, en bonne santé. Leur
-                dernière prise de parole date du 4&nbsp;décembre à 05:31. Un message vidéo de
-                l'équipage au complet est en préparation&nbsp;; il sera publié
+                dernière prise de parole date du 4&nbsp;décembre à 14:01&nbsp;: ils se sont
+                exprimés au complet. Un message vidéo est en préparation&nbsp;; il sera publié
                 <a href="#equipage">sur cette page</a>.
               </p>
-              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time></p>
             </div>
           </details>
 
@@ -544,11 +605,28 @@
             <div class="q__answer">
               <p>
                 Une structure cristalline, translucide, haute de 3,2&nbsp;mètres, dans la
-                vallée d'Aurelia. Elle émet de la lumière selon un cycle de 47&nbsp;secondes
-                et génère un champ électromagnétique faible, mais mesurable.
+                vallée d'Aurelia. Elle émet de la lumière à intervalles réguliers et génère
+                un champ électromagnétique. Depuis le 4&nbsp;décembre à 10:31, son cycle lumineux
+                est passé de 47 à 4,7&nbsp;secondes, son champ est dix fois plus fort et son
+                signal contient une séquence qui se répète.
                 <a href="decouverte.html">La découverte, en détail</a>.
               </p>
-              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time></p>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>La structure a changé le 4 décembre à 10:31&nbsp;: la rumeur avait-elle raison&nbsp;?</summary>
+            <div class="q__answer">
+              <p>
+                Non. La rumeur affirme que le CCA cache ce que l'équipage a trouvé. Or ce
+                changement est publié, avec ses mesures&nbsp;: un cycle lumineux passé de 47 à
+                4,7&nbsp;secondes, un champ électromagnétique dix fois plus fort, une séquence
+                qui se répète dans le signal. Ce que cela signifie n'est pas établi, et nous
+                ne l'interpréterons pas avant d'avoir des résultats. La vidéo qui circule,
+                elle, reste un montage.
+              </p>
+              <p class="stamp"><span class="stamp__label">Réponse du</span> <time data-pub datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="stamp__sep">·</span> <span class="stamp__label">Source</span> transmission du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
             </div>
           </details>
 
@@ -651,6 +729,29 @@
             </div>
           </li>
           -->
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T14:01+01:00">04/12 · 14:01</time></p>
+            <div class="log__body">
+              <h3 class="log__title">L'équipage s'exprime au complet</h3>
+              <p>
+                Les six membres de l'équipage transmettent ensemble un message au CCA. Ils
+                le remercient, entre autres, de les avoir défendus face aux rumeurs.
+              </p>
+            </div>
+          </li>
+
+          <li class="log__item">
+            <p class="log__time"><time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+            <div class="log__body">
+              <h3 class="log__title">La structure change de rythme</h3>
+              <p>
+                Son cycle lumineux passe de 47 à 4,7&nbsp;secondes et son champ
+                électromagnétique devient dix fois plus fort. Son signal contient une
+                séquence structurée, qui se répète&nbsp;; son sens n'est pas établi.
+              </p>
+            </div>
+          </li>
 
           <li class="log__item">
             <p class="log__time"><time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></p>
