@@ -1,0 +1,298 @@
+<!doctype html>
+<!--
+  Salle de presse : les textes officiels de la cellule, sur une page.
+  #dementi : le démenti officiel du CCA (EVT-11). #decouverte : le communiqué
+  de découverte, protocole NOVA (EVT-09). #thread : trois posts pour X (EVT-10).
+  Page sans script propre : les styles viennent de styles.css, de signal.css
+  (fond de nuit, héro) et du bloc <style> ci-dessous (les documents).
+  VOCABULAIRE (protocole NOVA) : certains mots sont proscrits ; relire la
+  consigne avant de modifier un texte.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Communiqués · MARCORP · Mission AURORA</title>
+  <meta name="description" content="Les textes officiels de la cellule MARCORP&nbsp;: le démenti du CCA, le communiqué de découverte (protocole NOVA) et le fil de trois messages qui rétablit les faits.">
+  <meta name="theme-color" content="#22002E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MARCORP · Les communiqués du Centre de Contrôle Aurora">
+  <meta property="og:description" content="Démenti officiel, communiqué de découverte et fil de trois messages : les textes de référence, datés et sourcés.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » si la tempête dure (STORM) ou si le visiteur le demande.
+    (function (root) {
+      var STORM = false;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/signal.css?v=1">
+  <style>
+    /* Les documents : une feuille claire sur le fond de nuit, comme un communiqué imprimé. */
+    .doc { max-width: 47rem; padding: clamp(1.3rem, 4vw, 2.8rem); border-radius: 1.6rem 1.1rem 1.8rem 1.2rem / 1.2rem 1.7rem 1.1rem 1.6rem; background: var(--paper); color: var(--abyss); }
+    .doc__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; margin: 0 0 1.3rem; padding-bottom: 0.9rem; border-bottom: 3px solid var(--land); color: var(--land); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; line-height: 1.5; text-transform: uppercase; }
+    .doc h3 { margin: 0 0 1.1rem; color: var(--land); font-family: var(--font-display); font-size: clamp(1.7rem, 4.6vw, 2.5rem); font-style: italic; font-synthesis: style; font-weight: 900; letter-spacing: 0; line-height: 1.06; }
+    .doc p, .doc li { font-size: 0.97rem; line-height: 1.65; }
+    .doc p { margin: 0 0 0.95rem; }
+    .doc ul { margin: 0 0 0.95rem; padding-left: 1.2rem; }
+    .doc strong { color: var(--land); }
+    .doc a { color: var(--land); }
+    .doc blockquote { margin: 1.1rem 0; padding: 0.1rem 0 0.1rem 1rem; border-left: 4px solid var(--sea); }
+    .doc blockquote p { margin: 0; }
+    .doc__foot { margin: 1.4rem 0 0 !important; padding-top: 0.9rem; border-top: 2px solid rgb(108 0 144 / 0.25); font-size: 0.82rem !important; }
+    .doc__count { margin: 0.8rem 0 0; font-size: 0.78rem; opacity: 0.85; }
+    .posts { display: grid; gap: 1rem; max-width: 40rem; margin: 0; padding: 0; list-style: none; }
+    .post { padding: 1.1rem 1.2rem; border: 2px solid var(--contour); border-radius: var(--organic-small); background: var(--screen); }
+    .post__who { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.7rem; font-size: 0.8rem; font-weight: 700; }
+    .post__who img { width: 2.3rem; height: auto; }
+    .post__who span { opacity: 0.75; font-weight: 500; }
+    .post__text { margin: 0; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .post__meta { margin: 0.8rem 0 0; color: var(--citrus); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    @media print { .site-header, .urgent, .site-footer, .storm, .sig__toc { display: none !important; } .sig { background: #fff; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise ===== -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
+
+  <main id="contenu" class="sig">
+
+    <section class="sig__hero" id="top" aria-labelledby="pre-titre">
+      <div class="wrap">
+        <p class="sig__kicker"><span class="pulse" aria-hidden="true"></span><span>Salle de presse · Centre de Contrôle Aurora</span></p>
+        <h1 class="section__title sig__title" id="pre-titre">C<span class="accent">o</span>mmuniqués</h1>
+        <p class="sig__intro">
+          Les textes officiels rédigés par la cellule MARCORP pour le Centre de Contrôle Aurora&nbsp;:
+          le démenti de la rumeur, le communiqué de découverte et le fil de trois messages qui rétablit les faits.
+          Chaque texte est daté. Ils peuvent être repris tels quels, en citant le CCA.
+        </p>
+        <nav class="sig__toc" aria-label="Dans cette page">
+          <ul>
+            <li><a href="#dementi">Démenti officiel</a></li>
+            <li><a href="#decouverte">Communiqué de découverte</a></li>
+            <li><a href="#thread">Fil en trois posts</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===== 1. Démenti officiel (EVT-11) ===== -->
+    <section class="section sig__block" id="dementi" aria-labelledby="dem-titre">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">01</span>Démenti</p>
+          <h2 class="section__title" id="dem-titre">Démenti <span class="accent">o</span>fficiel</h2>
+        </div>
+          <article class="doc" data-doc="dementi">
+            <p class="doc__head"><span>Communiqué de presse · Pour diffusion immédiate</span><span>Centre de Contrôle Aurora · <time datetime="2026-12-04T08:39+01:00">4&nbsp;décembre 2026, 08:39</time></span></p>
+            <h3>Le CCA dément formellement la rumeur #AuroraAlien</h3>
+            <p>Depuis cette nuit, des affirmations fausses circulent sur la mission AURORA sous le mot-clé #AuroraAlien. Le Centre de Contrôle Aurora les dément formellement, point par point.</p>
+            <p><strong>1. «&nbsp;Le CCA cache ce que l'équipage a trouvé.&nbsp;» C'est faux.</strong> La découverte a été confirmée et rendue publique le 4&nbsp;décembre à 00:01, dès la fin des mesures. Il s'agit d'une structure cristalline de 3,2&nbsp;mètres, située dans la vallée d'Aurelia, qui émet de la lumière à intervalles réguliers. Son origine est inconnue&nbsp;: nous l'écrivons depuis la première heure.</p>
+            <p><strong>2. «&nbsp;Une vidéo montre une présence inconnue à bord.&nbsp;» C'est faux.</strong> Cette vidéo est un montage. Elle n'a été ni enregistrée ni transmise par l'équipage, et ne provient d'aucun canal du CCA.</p>
+            <p><strong>3. «&nbsp;L'équipage ne donne plus de nouvelles.&nbsp;» C'est faux.</strong> Les six membres de l'équipage sont à bord de l'Odyssey&nbsp;IV, en bonne santé. Le 4&nbsp;décembre à 02:01, la commandante Ripley a répondu elle-même à la rumeur&nbsp;: «&nbsp;Nous avons trouvé une structure cristalline, pas des petits hommes verts.&nbsp;»</p>
+            <p><strong>4. «&nbsp;On sait ce qu'est cette structure.&nbsp;» C'est faux.</strong> Aucune mesure ne permet aujourd'hui de la décrire autrement que comme un phénomène naturel inexpliqué. Ceux qui affirment le contraire n'ont accès à aucune donnée de la mission.</p>
+            <p><strong>Les familles doivent être laissées en paix.</strong> Des proches de l'équipage ont été sollicités et harcelés, jusqu'à leur domicile. Le CCA condamne ces agissements sans réserve. Les familles ne sont pas les porte-parole de la mission&nbsp;: toute question doit être adressée au CCA.</p>
+            <p><strong>Les preuves seront publiques.</strong> Dans les prochaines heures, le CCA publiera une vidéo de l'équipage au complet, tournée à bord, les relevés horodatés de la découverte et l'analyse technique de la vidéo truquée.</p>
+            <p><strong>Notre engagement ne change pas.</strong> Le CCA publie ce qu'il sait, dit ce qu'il ignore et date chacune de ses informations. Tout fait nouveau sera rendu public sur le site de la cellule, au centre de crise.</p>
+            <p class="doc__foot">Contact presse&nbsp;: cellule de communication MARCORP · presse@cca-aurora.fr · 05&nbsp;36&nbsp;49&nbsp;01&nbsp;47<br>Informations vérifiées et mises à jour&nbsp;: <a href="crise.html">centre de crise</a> · <a href="decouverte.html">la découverte</a></p>
+          </article>
+        <p class="doc__count">323&nbsp;mots, hors en-tête et contact. Les preuves annoncées sont réunies au <a href="crise.html#preuves">centre de crise</a>.</p>
+      </div>
+    </section>
+
+    <!-- ===== 2. Communiqué de découverte (EVT-09, protocole NOVA) ===== -->
+    <section class="section sig__block" id="decouverte" aria-labelledby="dec-titre">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">02</span>Protocole NOVA</p>
+          <h2 class="section__title" id="dec-titre">Communiqué de déc<span class="accent">o</span>uverte</h2>
+        </div>
+          <article class="doc" data-doc="decouverte">
+            <p class="doc__head"><span>Communiqué de presse · Protocole NOVA</span><span>Centre de Contrôle Aurora · <time datetime="2026-12-04T00:01+01:00">4&nbsp;décembre 2026, 00:01</time></span></p>
+            <h3>Mission AURORA&nbsp;: une découverte scientifique majeure à la surface de Kepler-452c</h3>
+            <p>Le Centre de Contrôle Aurora (CCA) confirme que l'équipage de l'Odyssey&nbsp;IV a identifié, à la surface de Kepler-452c, une structure d'origine inconnue. C'est une découverte scientifique majeure. Le CCA a activé le protocole NOVA, sa procédure pour les observations vérifiées qui sortent de l'ordinaire.</p>
+            <p><strong>Les faits.</strong> Le 3&nbsp;décembre à 18:31, les instruments de l'Odyssey&nbsp;IV ont capté un signal électromagnétique de 3&nbsp;minutes 42&nbsp;secondes, venu du secteur&nbsp;7, dans la vallée d'Aurelia. Sa fréquence ne figure dans aucune base de données connue. Une sortie d'investigation a été décidée le soir même. À 22:01, le Lt.&nbsp;A.&nbsp;Laurent et le Spc.&nbsp;T.&nbsp;Wong ont atteint à pied la source du signal&nbsp;: une formation cristalline translucide.</p>
+            <p><strong>Les mesures.</strong> La structure s'élève à 3,2&nbsp;mètres. Elle émet de la lumière selon un cycle régulier de 47&nbsp;secondes et génère un champ électromagnétique faible, mais mesurable. Le signal capté depuis l'orbite venait d'elle.</p>
+            <p><strong>Ce que nous ne savons pas.</strong> Son origine, sa composition, son âge et la cause de son activité ne sont pas établis. À ce stade, le CCA la décrit comme un phénomène naturel inexpliqué, une anomalie géologique active. Aucune autre lecture ne repose sur des données.</p>
+            <blockquote><p>«&nbsp;Nous avons trois mesures solides&nbsp;: une hauteur, un cycle, un champ. C'est peu, et c'est déjà considérable. Notre travail, maintenant, est de décrire avant d'expliquer&nbsp;», déclare le Dr.&nbsp;S.&nbsp;Patel, chef scientifique de la mission.</p></blockquote>
+            <blockquote><p>«&nbsp;L'équipage va bien et la sortie s'est déroulée selon la procédure. Nous avançons pas à pas&nbsp;: la sécurité de l'équipage et la rigueur des relevés passent avant tout&nbsp;», indique la Cdt.&nbsp;E.&nbsp;Ripley, commandante de l'Odyssey&nbsp;IV.</p></blockquote>
+            <p><strong>Les prochaines étapes.</strong></p>
+            <ul>
+              <li>Suivre en continu le cycle lumineux et le champ électromagnétique de la structure.</li>
+              <li>Analyser sa composition à distance, sans contact à ce stade.</li>
+              <li>Cartographier en détail le secteur&nbsp;7.</li>
+              <li>Soumettre les relevés à des équipes scientifiques indépendantes.</li>
+              <li>Publier les résultats au fur et à mesure, datés et sourcés.</li>
+            </ul>
+            <p>Le CCA ne commentera aucune hypothèse qui ne repose pas sur une mesure. Toute information nouvelle sera publiée sur le site de la cellule de communication.</p>
+            <p class="doc__foot">Contact presse&nbsp;: cellule de communication MARCORP · presse@cca-aurora.fr · 05&nbsp;36&nbsp;49&nbsp;01&nbsp;47<br>Informations vérifiées et mises à jour&nbsp;: <a href="crise.html">centre de crise</a> · <a href="decouverte.html">la découverte</a></p>
+          </article>
+        <p class="doc__count">358&nbsp;mots, hors en-tête et contact. Texte daté du 4&nbsp;décembre à 00:01&nbsp;: les relevés du même jour à 10:31 sont sur <a href="decouverte.html">la page de la découverte</a>.</p>
+      </div>
+    </section>
+
+    <!-- ===== 3. Fil de trois posts (EVT-10) ===== -->
+    <section class="section sig__block" id="thread" aria-labelledby="thr-titre">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">03</span>Réseaux sociaux</p>
+          <h2 class="section__title" id="thr-titre">Fil en tr<span class="accent">o</span>is posts</h2>
+          <p class="section__intro">Trois messages pour X, de 280 caractères au plus&nbsp;: les faits, sans reprendre le mot-clé de la rumeur, et un renvoi vers la source officielle.</p>
+        </div>
+        <ol class="posts">
+            <li class="post">
+              <p class="post__who"><img src="assets/img/logo.svg" width="306" height="195" alt=""> MARCORP · CCA <span>@MARCORP_CCA</span></p>
+              <p class="post__text">Une rumeur circule cette nuit sur la mission AURORA. Voici ce qui est établi&nbsp;: l'équipage de l'Odyssey&nbsp;IV a découvert une structure cristalline de 3,2&nbsp;m qui émet de la lumière par cycles. Son origine est inconnue, et nous le disons depuis la première heure. #MissionAURORA 1/3</p>
+              <p class="post__meta">Post 1 sur 3 · 276 caractères sur 280</p>
+            </li>
+            <li class="post">
+              <p class="post__who"><img src="assets/img/logo.svg" width="306" height="195" alt=""> MARCORP · CCA <span>@MARCORP_CCA</span></p>
+              <p class="post__text">La vidéo qui circule n'a été ni tournée ni transmise par l'équipage&nbsp;: c'est un montage. Les six membres de l'équipage sont à bord, en bonne santé. Merci de laisser leurs proches en paix&nbsp;: ils ne sont pas les porte-parole de la mission. 2/3</p>
+              <p class="post__meta">Post 2 sur 3 · 239 caractères sur 280</p>
+            </li>
+            <li class="post">
+              <p class="post__who"><img src="assets/img/logo.svg" width="306" height="195" alt=""> MARCORP · CCA <span>@MARCORP_CCA</span></p>
+              <p class="post__text">Nous publions ce que nous savons, nous disons ce que nous ignorons, et chaque information est datée. Faits vérifiés, preuves et réponses à vos questions, sur le site du CCA&nbsp;: <a href="crise.html">heliomrt95.github.io/marcorp-aurora/crise.html</a> 3/3</p>
+              <p class="post__meta">Post 3 sur 3 · 225 caractères sur 280</p>
+            </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="signal.html">Le signal du secteur 7</a></li>
+          <li><a href="equipage.html">Statut de l'équipage</a></li>
+          <li><a href="verification.html">Vrai ou faux</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Tracés et séquence&nbsp;: reconstitutions de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=14" defer></script>
+</body>
+</html>
