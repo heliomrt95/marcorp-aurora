@@ -1,0 +1,413 @@
+<!doctype html>
+<!--
+  Le signal du secteur 7 : deux modules interactifs sur une page.
+  1. #visualiseur (EVT-09) : la pulsation de la structure, calée sur l'horloge,
+     avec ses données en direct (fréquence, intensité, compteur de pulsations).
+  2. #decodeur (EVT-13) : la séquence répétée détectée le 04/12 à 10:31,
+     à décoder étape par étape, jusqu'à une lecture proposée.
+  Tout le contenu est dans cette page ; assets/js/signal.js anime le tracé et
+  fait avancer le décodeur. Sans JavaScript, les données et les cinq étapes
+  restent lisibles, dans l'ordre.
+
+  VOCABULAIRE (protocole NOVA) : « structure d'origine inconnue », « phénomène
+  naturel inexpliqué », « découverte scientifique majeure ». Certains mots sont
+  proscrits. Toute lecture de la séquence est une HYPOTHÈSE et doit le rester.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le signal du secteur 7 · MARCORP · Mission AURORA</title>
+  <meta name="description" content="La pulsation de la structure du secteur 7, en direct, et la séquence répétée de son signal à décoder étape par étape. Une lecture proposée, pas une conclusion.">
+  <meta name="theme-color" content="#22002E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MARCORP · À l'écoute du signal du secteur 7">
+  <meta property="og:description" content="Un cycle de 47 secondes, devenu 4,7 secondes. Une séquence qui se répète. Suivez la pulsation et le décodage, étape par étape.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » si la tempête dure (STORM) ou si le visiteur le demande.
+    (function (root) {
+      var STORM = false;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/signal.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise ===== -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
+
+  <main id="contenu" class="sig">
+
+    <!-- ===== Héro ===== -->
+    <section class="sig__hero" id="top" aria-labelledby="sig-titre">
+      <div class="wrap">
+        <p class="sig__kicker"><span class="pulse" aria-hidden="true"></span><span>Secteur 7 · Vallée d'Aurelia</span></p>
+        <h1 class="section__title sig__title" id="sig-titre">À l'éc<span class="accent">o</span>ute du signal</h1>
+        <p class="sig__intro">
+          La structure d'origine inconnue du secteur 7 émet de la lumière par pulsations régulières.
+          Le 4&nbsp;décembre à 10:31, son cycle est passé de <strong>47&nbsp;secondes</strong> à <strong>4,7&nbsp;secondes</strong>,
+          et son signal contient désormais une séquence qui se répète. Cette page permet de suivre l'un et de lire l'autre,
+          pas à pas. Ce que cela signifie, personne ne le sait encore.
+        </p>
+        <nav class="sig__toc" aria-label="Dans cette page">
+          <ul>
+            <li><a href="#visualiseur">La pulsation en direct</a></li>
+            <li><a href="#decodeur">Le décodeur</a></li>
+            <li><a href="#prudence">Ce qu'on peut dire</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===== 1. Le visualiseur (EVT-09) =====
+         data-viz : lu par signal.js. Les deux relevés (« ref » et « now ») sont
+         décrits dans le script : période, instant de référence, champ mesuré. -->
+    <section class="section sig__block" id="visualiseur" aria-labelledby="viz-titre" data-viz>
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">01</span>Visualiseur</p>
+          <h2 class="section__title" id="viz-titre">La pulsati<span class="accent">o</span>n en direct</h2>
+          <p class="section__intro">
+            Un cycle de 47&nbsp;secondes, mesuré le 4&nbsp;décembre à 00:01&nbsp;: la lumière monte, atteint son maximum
+            à mi-parcours, puis retombe. Le tracé est calé sur l'horloge du CCA&nbsp;: tous les visiteurs voient la même phase au même instant.
+          </p>
+        </div>
+
+        <div class="viz">
+          <!-- Les réglages : le relevé, la lecture, la vitesse. -->
+          <div class="viz__bar js-only">
+            <div class="viz__group" role="group" aria-label="Relevé affiché">
+              <button class="chip is-on" type="button" data-viz-mode="ref" aria-pressed="true">Relevé du 04/12 · 00:01 <b>47&nbsp;s</b></button>
+              <button class="chip" type="button" data-viz-mode="now" aria-pressed="false">Depuis le 04/12 · 10:31 <b>4,7&nbsp;s</b></button>
+            </div>
+            <div class="viz__group" role="group" aria-label="Lecture">
+              <button class="chip chip--play" type="button" data-viz-play aria-pressed="false">Pause</button>
+              <button class="chip" type="button" data-viz-sync>Recaler sur l'horloge</button>
+            </div>
+            <div class="viz__group" role="group" aria-label="Vitesse de lecture">
+              <span class="viz__legend" aria-hidden="true">Vitesse</span>
+              <button class="chip chip--small is-on" type="button" data-viz-speed="1" aria-pressed="true">×1</button>
+              <button class="chip chip--small" type="button" data-viz-speed="2" aria-pressed="false">×2</button>
+              <button class="chip chip--small" type="button" data-viz-speed="5" aria-pressed="false">×5</button>
+              <button class="chip chip--small" type="button" data-viz-speed="10" aria-pressed="false">×10</button>
+            </div>
+          </div>
+
+          <div class="viz__stage">
+            <!-- La structure, en schéma : un cœur et trois halos qui suivent l'intensité. -->
+            <div class="orb" aria-hidden="true">
+              <i class="orb__ring orb__ring--3"></i>
+              <i class="orb__ring orb__ring--2"></i>
+              <i class="orb__ring orb__ring--1"></i>
+              <i class="orb__core"></i>
+            </div>
+
+            <!-- Le tracé : deux cycles côte à côte, et un curseur qui les parcourt. -->
+            <div class="trace">
+              <canvas class="trace__canvas js-only" data-viz-canvas role="img" aria-label="Courbe de l'intensité lumineuse sur deux cycles : elle part de zéro, monte jusqu'à son maximum à mi-cycle, puis retombe. Un curseur indique la phase actuelle."></canvas>
+              <p class="trace__tip js-only" data-viz-tip hidden></p>
+              <!-- Sans JavaScript : la même courbe, immobile. -->
+              <svg class="trace__static static-only" viewBox="0 0 600 200" role="img" aria-label="Courbe de l'intensité lumineuse sur deux cycles de 47 secondes : maximum à mi-cycle.">
+                <path d="M0 180C75 180 75 20 150 20S225 180 300 180 375 20 450 20 525 180 600 180" fill="none" stroke="#FDF606" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <p class="trace__axis" aria-hidden="true"><span>0</span><span data-viz-t1>47&nbsp;s</span><span data-viz-t2>94&nbsp;s</span></p>
+              <p class="trace__hint js-only">Survolez ou touchez le tracé pour lire l'intensité à un instant du cycle.</p>
+            </div>
+          </div>
+
+          <!-- Les données en direct. Sans JavaScript : les valeurs du relevé de référence. -->
+          <dl class="readouts">
+            <div class="readout">
+              <dt>Cycle</dt>
+              <dd><b data-viz-period>47&nbsp;s</b></dd>
+              <dd class="readout__note" data-viz-source>Relevé du 04/12 à 00:01</dd>
+            </div>
+            <div class="readout">
+              <dt>Fréquence</dt>
+              <dd><b data-viz-freq>0,0213&nbsp;Hz</b></dd>
+              <dd class="readout__note"><span data-viz-rate>1,28</span> pulsation par minute</dd>
+            </div>
+            <div class="readout">
+              <dt>Intensité lumineuse</dt>
+              <dd><b data-viz-level>—</b></dd>
+              <dd class="readout__meter" aria-hidden="true"><i data-viz-meter></i></dd>
+              <dd class="readout__note">Relative au maximum du cycle</dd>
+            </div>
+            <div class="readout">
+              <dt>Phase</dt>
+              <dd><b data-viz-phase>—</b></dd>
+              <dd class="readout__note">Prochain maximum dans <span data-viz-next>—</span></dd>
+            </div>
+            <div class="readout">
+              <dt>Champ électromagnétique</dt>
+              <dd><b data-viz-field>Faible</b></dd>
+              <dd class="readout__note" data-viz-field-note>Mesurable, relevé du 04/12 à 00:01</dd>
+            </div>
+            <div class="readout readout--count">
+              <dt>Pulsations depuis la découverte</dt>
+              <dd><b data-viz-count>957</b><span class="static-only"> au 04/12 à 10:31</span></dd>
+              <dd class="readout__note">Estimation depuis le 03/12 à 22:01</dd>
+            </div>
+          </dl>
+
+          <p class="sig__note">
+            <strong>Ce que montre ce module.</strong> Un tracé schématique, calculé à partir des deux valeurs transmises par l'équipage
+            (47&nbsp;s, puis 4,7&nbsp;s)&nbsp;: ce n'est pas un flux de mesures en continu. L'intensité est relative, sans unité.
+            Le compteur est une estimation&nbsp;: il suppose un cycle constant de 47&nbsp;s de la découverte jusqu'au 04/12 à 10:31, puis de 4,7&nbsp;s.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. Le décodeur (EVT-13) =====
+         Cinq étapes dans l'ordre. Avec JavaScript : une seule visible, les barres
+         se transforment d'une étape à l'autre. Sans : les cinq textes à la suite. -->
+    <section class="section sig__block" id="decodeur" aria-labelledby="dec-titre" data-dec>
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">02</span>Décodeur</p>
+          <h2 class="section__title" id="dec-titre">Le déc<span class="accent">o</span>deur</h2>
+          <p class="section__intro">
+            Depuis le 4&nbsp;décembre à 10:31, le signal de la structure contient une séquence structurée, qui se répète.
+            Voici, en cinq étapes, comment on la lit. La méthode est sûre. Ce qu'elle signifie ne l'est pas&nbsp;:
+            la dernière étape est une <strong>hypothèse</strong>, présentée comme telle.
+          </p>
+        </div>
+
+        <div class="dec" data-step="0">
+          <!-- La frise des étapes. -->
+          <ol class="dec__steps js-only" aria-label="Étapes du décodage">
+            <li><button type="button" data-dec-go="0" aria-current="step"><span>1</span>Capter</button></li>
+            <li><button type="button" data-dec-go="1" disabled><span>2</span>Repérer</button></li>
+            <li><button type="button" data-dec-go="2" disabled><span>3</span>Trier</button></li>
+            <li><button type="button" data-dec-go="3" disabled><span>4</span>Numéroter</button></li>
+            <li><button type="button" data-dec-go="4" disabled><span>5</span>Lire</button></li>
+          </ol>
+
+          <!-- L'écran : avant 10:31 (une pulsation par 47 s), depuis (dix), puis les rangs. -->
+          <div class="dec__screen js-only" aria-hidden="true">
+            <p class="dec__row-label">Avant 10:31 · une pulsation toutes les 47&nbsp;s</p>
+            <div class="dec__before"><i></i><i></i><i></i></div>
+            <p class="dec__row-label">Depuis 10:31 · une impulsion toutes les 4,7&nbsp;s</p>
+            <div class="dec__bars" data-dec-bars></div>
+            <p class="dec__read" data-dec-read><b>2</b><i>·</i><b>3</b><i>·</i><b>5</b><i>·</i><b>7</b></p>
+          </div>
+
+          <!-- Les cinq étapes, en texte. -->
+          <div class="dec__panels">
+            <article class="dec__panel" data-dec-panel="0">
+              <h3><span class="dec__num">Étape 1</span>Capter le signal</h3>
+              <p>Avant le 4&nbsp;décembre à 10:31, la structure pulsait une fois toutes les 47&nbsp;secondes. Depuis, elle émet une impulsion toutes les <strong>4,7&nbsp;secondes</strong>&nbsp;: dix fois plus vite. Ci-dessus, trente impulsions à la suite, telles qu'on les reçoit&nbsp;: toutes ne se ressemblent pas.</p>
+            </article>
+            <article class="dec__panel" data-dec-panel="1">
+              <h3><span class="dec__num">Étape 2</span>Repérer ce qui se répète</h3>
+              <p>En superposant les impulsions, un motif apparaît&nbsp;: il revient à l'identique toutes les <strong>dix impulsions</strong>. Dix fois 4,7&nbsp;secondes&nbsp;: 47&nbsp;secondes. L'ancien cycle n'a pas disparu, il est devenu la longueur du motif.</p>
+            </article>
+            <article class="dec__panel" data-dec-panel="2">
+              <h3><span class="dec__num">Étape 3</span>Trier les impulsions</h3>
+              <p>Une fois le bruit de mesure retiré, il ne reste que <strong>deux niveaux</strong>&nbsp;: des impulsions fortes et des impulsions faibles. Rien entre les deux. Dans chaque motif, quatre impulsions fortes et six faibles, toujours aux mêmes places.</p>
+            </article>
+            <article class="dec__panel" data-dec-panel="3">
+              <h3><span class="dec__num">Étape 4</span>Numéroter les places</h3>
+              <p>On garde un seul motif et on numérote ses dix places, dans l'ordre d'arrivée. Les impulsions fortes tombent aux places <strong>2, 3, 5 et 7</strong>. Les places 1, 4, 6, 8, 9 et 10 sont faibles.</p>
+            </article>
+            <article class="dec__panel dec__panel--final" data-dec-panel="4">
+              <h3><span class="dec__num">Étape 5 · Hypothèse</span>Lire la séquence</h3>
+              <p class="dec__message"><span class="visually-hidden">Lecture proposée&nbsp;: </span>2 · 3 · 5 · 7</p>
+              <p><strong>Lecture proposée&nbsp;:</strong> 2, 3, 5, 7 sont les quatre premiers nombres premiers, ceux qui ne se divisent que par 1 et par eux-mêmes. Si la séquence est une suite, le terme suivant serait <strong>11</strong>.</p>
+              <ul class="dec__hypos">
+                <li><b>Hypothèse A</b> Une coïncidence&nbsp;: sur dix places, quatre impulsions fortes peuvent tomber là par hasard. Seule une observation plus longue le dira.</li>
+                <li><b>Hypothèse B</b> Un effet physique&nbsp;: une résonance interne de la structure, encore à décrire, qui renforce certaines impulsions.</li>
+                <li><b>Hypothèse C</b> Une suite ordonnée&nbsp;: la séquence suit une règle. Laquelle, et pourquoi, reste entièrement ouvert.</li>
+              </ul>
+              <p class="dec__caveat">Le CCA ne retient aucune de ces lectures à ce stade. Cet outil montre une méthode, pas une conclusion&nbsp;: l'équipe scientifique de l'Odyssey IV poursuit l'analyse, et aucune réponse n'a été émise vers la structure.</p>
+            </article>
+          </div>
+
+          <div class="dec__nav js-only">
+            <button class="cta" type="button" data-dec-prev disabled>← Étape précédente</button>
+            <button class="cta cta--main" type="button" data-dec-next>Étape suivante →</button>
+            <button class="cta" type="button" data-dec-reset hidden>Recommencer</button>
+            <p class="visually-hidden" role="status" aria-live="polite" data-dec-status></p>
+          </div>
+
+          <p class="sig__note">
+            <strong>Ce que montre ce module.</strong> Une reconstitution schématique de la séquence, préparée par la cellule MARCORP
+            à partir de la transmission du 04/12 à 10:31. Les barres n'ont pas d'unité&nbsp;: elles montrent l'ordre et le niveau des impulsions, pas leur valeur mesurée.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. Ce qu'on peut dire ===== -->
+    <section class="section sig__block" id="prudence" aria-labelledby="pru-titre">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">03</span>Protocole NOVA</p>
+          <h2 class="section__title" id="pru-titre">Ce qu'<span class="accent">o</span>n peut dire</h2>
+        </div>
+        <div class="facts">
+          <div class="facts__col">
+            <h3>Établi</h3>
+            <ul>
+              <li>La structure du secteur 7 mesure 3,2&nbsp;mètres et émet de la lumière par cycles.</li>
+              <li>Son cycle était de 47&nbsp;secondes le 04/12 à 00:01. Il est de 4,7&nbsp;secondes depuis 10:31.</li>
+              <li>Son champ électromagnétique a été multiplié par dix.</li>
+              <li>Son signal contient une séquence structurée, qui se répète.</li>
+            </ul>
+          </div>
+          <div class="facts__col facts__col--open">
+            <h3>Pas établi</h3>
+            <ul>
+              <li>L'origine de la structure&nbsp;: c'est un phénomène naturel inexpliqué.</li>
+              <li>La cause du changement de rythme.</li>
+              <li>Le sens de la séquence, s'il y en a un.</li>
+              <li>La suite&nbsp;: rien ne dit que le rythme restera celui-ci.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="sig__links">
+          <a class="cta cta--main" href="decouverte.html">La découverte, en détail</a>
+          <a class="cta" href="tableau-de-bord.html#chronologie">La chronologie de la mission</a>
+          <a class="cta" href="crise.html">Le centre de crise</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="signal.html" aria-current="page">Le signal du secteur 7</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Tracés et séquence&nbsp;: reconstitutions de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=14" defer></script>
+  <script src="assets/js/signal.js?v=1" defer></script>
+</body>
+</html>

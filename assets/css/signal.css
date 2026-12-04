@@ -1,0 +1,837 @@
+/* ==========================================================================
+   MARCORP · Le signal du secteur 7 (signal.html)
+   Deux instruments dans la DA du site : fond de nuit, écrans aux bords
+   organiques, libellés en Roboto Mono, valeurs en Anton, et le jaune Citrus
+   pour ce qui pulse. Les composants communs viennent de styles.css.
+   ========================================================================== */
+
+.sig {
+  --night: #22002E;
+  --screen: rgb(75 0 100 / 0.5);
+  --organic: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+  --organic-small: 1.5rem 1.1rem 1.6rem 1.2rem / 1.2rem 1.6rem 1.1rem 1.5rem;
+  --spark: radial-gradient(circle, rgb(191 3 254 / 0.17) 0 2.2px, transparent 2.7px);
+
+  background-color: var(--night);
+  background-image: var(--spark), var(--spark);
+  background-size: var(--dot-step) var(--dot-step);
+  background-position: 0 0, var(--dot-half) var(--dot-half);
+}
+
+/* Ce qui n'a de sens qu'avec JavaScript, et ce qui le remplace sans. */
+html:not(.js) .js-only {
+  display: none !important;
+}
+
+.js .static-only {
+  display: none !important;
+}
+
+/* ---------- Héro ---------- */
+
+.sig__hero {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2.5rem, 6vw, 4rem);
+  border-bottom: 2px solid var(--contour);
+}
+
+.sig__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.2rem;
+  color: var(--citrus);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.sig__title {
+  font-size: clamp(3rem, 8.5vw, 6rem);
+}
+
+.sig__intro {
+  max-width: 44rem;
+  margin: 1.4rem 0 0;
+  font-size: 1.08rem;
+  font-weight: 500;
+}
+
+.sig__toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sig__toc a {
+  display: block;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.sig__toc a:hover {
+  border-color: var(--citrus);
+  color: var(--citrus);
+}
+
+.sig__block {
+  border-bottom: 2px solid var(--contour);
+  scroll-margin-top: var(--header-h);
+}
+
+.sig__note {
+  max-width: 54rem;
+  margin: 1.6rem 0 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--sea);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  opacity: 0.92;
+}
+
+/* ---------- Les boutons de réglage ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chip b {
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 900;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--citrus);
+}
+
+.chip.is-on {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--abyss);
+}
+
+.chip.is-on b {
+  color: var(--abyss);
+}
+
+.chip--small {
+  min-width: 2.9rem;
+  justify-content: center;
+  padding-inline: 0.6rem;
+}
+
+.chip--play {
+  min-width: 6.2rem;
+  justify-content: center;
+}
+
+.chip:focus-visible,
+.dec__steps button:focus-visible {
+  outline: 3px solid var(--citrus);
+  outline-offset: 3px;
+}
+
+/* ---------- Le visualiseur ---------- */
+
+.viz {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 2px solid var(--contour);
+  border-radius: var(--organic);
+  background: var(--screen);
+}
+
+.viz__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.6rem;
+  margin-bottom: 1.4rem;
+}
+
+.viz__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.viz__legend {
+  margin-right: 0.2rem;
+  color: var(--citrus);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.viz__stage {
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* La structure : un cœur et trois halos. « --lv » (0 à 1) vient de signal.js. */
+.orb {
+  --lv: 0.5;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.orb i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+}
+
+.orb__core {
+  width: 34%;
+  height: 34%;
+  background: var(--citrus);
+  box-shadow: 0 0 calc(1rem + var(--lv) * 3.5rem) calc(var(--lv) * 1rem) rgb(253 246 6 / calc(0.25 + var(--lv) * 0.55));
+  opacity: calc(0.35 + var(--lv) * 0.65);
+  transform: scale(calc(0.72 + var(--lv) * 0.4));
+}
+
+.orb__ring {
+  border: 2px solid var(--sea);
+}
+
+.orb__ring--1 {
+  width: 54%;
+  height: 54%;
+  opacity: calc(0.25 + var(--lv) * 0.75);
+  transform: scale(calc(0.86 + var(--lv) * 0.22)) rotate(12deg);
+}
+
+.orb__ring--2 {
+  width: 74%;
+  height: 74%;
+  opacity: calc(0.14 + var(--lv) * 0.6);
+  transform: scale(calc(0.84 + var(--lv) * 0.2)) rotate(-20deg);
+}
+
+.orb__ring--3 {
+  width: 94%;
+  height: 94%;
+  opacity: calc(0.06 + var(--lv) * 0.45);
+  transform: scale(calc(0.82 + var(--lv) * 0.18)) rotate(34deg);
+}
+
+.trace {
+  position: relative;
+  min-width: 0;
+}
+
+.trace__canvas,
+.trace__static {
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 26vw, 15rem);
+  border: 2px solid var(--line);
+  border-radius: var(--organic-small);
+  background: rgb(34 0 46 / 0.7);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.trace__tip {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.9rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--citrus);
+  color: var(--abyss);
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.trace__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.4rem 0.2rem 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.trace__hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+/* Les relevés. */
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 0.8rem;
+  margin: 1.6rem 0 0;
+}
+
+.readout {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--organic-small);
+  background: rgb(34 0 46 / 0.55);
+}
+
+.readout dt,
+.dec__row-label,
+.dec__num {
+  margin: 0;
+  color: var(--citrus);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.readout dd {
+  margin: 0;
+}
+
+.readout b {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.5vw, 2.5rem);
+  font-style: italic;
+  font-synthesis: style;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.readout__note {
+  margin-top: 0.45rem !important;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.readout__meter {
+  height: 0.5rem;
+  margin-top: 0.55rem !important;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(191 3 254 / 0.28);
+}
+
+.readout__meter i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--citrus);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.readout--count {
+  border-color: var(--citrus);
+}
+
+.readout--count b {
+  color: var(--citrus);
+}
+
+/* ---------- Le décodeur ---------- */
+
+.dec {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 2px solid var(--contour);
+  border-radius: var(--organic);
+  background: var(--screen);
+}
+
+.dec__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dec__steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.dec__steps button span {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sea);
+  color: var(--paper);
+}
+
+.dec__steps button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dec__steps button[aria-current="step"] {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--abyss);
+}
+
+.dec__steps button[aria-current="step"] span {
+  background: var(--abyss);
+  color: var(--citrus);
+}
+
+.dec__screen {
+  padding: 1rem clamp(0.7rem, 2vw, 1.4rem) 1.2rem;
+  border: 2px solid var(--line);
+  border-radius: var(--organic-small);
+  background: rgb(34 0 46 / 0.7);
+}
+
+.dec__row-label + .dec__before,
+.dec__row-label + .dec__bars {
+  margin-top: 0.6rem;
+}
+
+.dec__before {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-block, 0px);
+  height: 1.6rem;
+  margin-bottom: 1rem;
+  transition: gap 0.5s ease, opacity 0.5s ease;
+}
+
+.dec__before i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--sea) 50%, transparent);
+  opacity: 0.85;
+}
+
+/* Trente barres : trois motifs de dix. « --raw » : la hauteur reçue (bruitée) ;
+   « --clean » : la hauteur une fois triée. Les classes d'étape choisissent. */
+.dec__bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-block, 0px);
+  height: clamp(7rem, 20vw, 10.5rem);
+  transition: gap 0.5s ease;
+}
+
+.dec__block {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  align-items: end;
+  gap: clamp(1px, 0.5vw, 5px);
+  min-width: 0;
+  padding-bottom: 1.5rem;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.dec__block::after {
+  content: "47 s";
+  position: absolute;
+  right: 0;
+  bottom: 0.9rem;
+  left: 0;
+  height: 0.5rem;
+  border: 2px solid var(--coast);
+  border-top: 0;
+  border-radius: 0 0 0.5rem 0.5rem;
+  color: var(--coast);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 2.6;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.dec__bar {
+  position: relative;
+  height: calc(var(--raw) * 100%);
+  min-height: 4px;
+  border-radius: 0.4rem 0.4rem 0.15rem 0.15rem;
+  background: var(--sea);
+  transition: height 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.4s ease, opacity 0.4s ease;
+}
+
+/* L'impulsion en cours, au rythme réel : seulement tant que le signal est « brut ». */
+.dec[data-step="0"] .dec__bar.is-live,
+.dec[data-step="1"] .dec__bar.is-live {
+  background: var(--coast);
+}
+
+.dec__bar::after {
+  content: attr(data-rank);
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: -0.4rem;
+  left: -0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 2.4vw, 1.05rem);
+  font-style: italic;
+  font-synthesis: style;
+  line-height: 1;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* Étape 2 : les trois motifs se séparent. */
+.dec:not([data-step="0"]) {
+  --gap-block: clamp(0.5rem, 2.5vw, 1.6rem);
+}
+
+.dec:not([data-step="0"]) .dec__block::after {
+  opacity: 1;
+}
+
+/* Étape 3 : deux niveaux, les fortes en jaune. */
+.dec[data-step="2"] .dec__bar,
+.dec[data-step="3"] .dec__bar,
+.dec[data-step="4"] .dec__bar {
+  height: calc(var(--clean) * 100%);
+}
+
+.dec[data-step="2"] .dec__bar.is-strong,
+.dec[data-step="3"] .dec__bar.is-strong,
+.dec[data-step="4"] .dec__bar.is-strong {
+  background: var(--citrus);
+}
+
+/* Étape 4 : un seul motif, numéroté. */
+.dec[data-step="3"] .dec__block:not(:first-child),
+.dec[data-step="4"] .dec__block:not(:first-child) {
+  opacity: 0.22;
+}
+
+.dec[data-step="3"] .dec__block:first-child .dec__bar::after,
+.dec[data-step="4"] .dec__block:first-child .dec__bar::after {
+  opacity: 0.75;
+}
+
+.dec[data-step="3"] .dec__block:first-child .dec__bar.is-strong::after,
+.dec[data-step="4"] .dec__block:first-child .dec__bar.is-strong::after {
+  color: var(--citrus);
+  opacity: 1;
+}
+
+.dec[data-step="3"] .dec__block::after,
+.dec[data-step="4"] .dec__block::after {
+  opacity: 0;
+}
+
+.dec[data-step="3"] .dec__before,
+.dec[data-step="4"] .dec__before {
+  opacity: 0.3;
+}
+
+/* Étape 5 : la lecture. */
+.dec__read {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: clamp(0.5rem, 3vw, 1.6rem);
+  max-height: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 13vw, 7rem);
+  font-style: italic;
+  font-synthesis: style;
+  line-height: 1;
+  opacity: 0;
+  transition: max-height 0.6s ease, opacity 0.6s ease 0.2s, margin 0.6s ease;
+}
+
+.dec__read i {
+  color: var(--sea);
+  font-style: normal;
+}
+
+.dec[data-step="4"] .dec__read {
+  max-height: 9rem;
+  margin-top: 1.2rem;
+  opacity: 1;
+}
+
+.dec__panels {
+  margin-top: 1.4rem;
+}
+
+.dec__panel {
+  max-width: 50rem;
+}
+
+.dec__panel + .dec__panel {
+  margin-top: 1.6rem;
+}
+
+.dec__panel h3 {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+.dec__num {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-style: normal;
+}
+
+.dec__panel p {
+  margin: 0 0 0.8rem;
+}
+
+/* Le « message » en texte : utile sans JavaScript, doublon de l'écran avec. */
+.dec__message {
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  font-style: italic;
+  font-synthesis: style;
+  line-height: 1;
+}
+
+.js .dec__message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dec__hypos {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dec__hypos li {
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--organic-small);
+  font-size: 0.94rem;
+}
+
+.dec__hypos b {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--citrus);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dec__caveat {
+  padding: 0.9rem 1.1rem;
+  border: 2px solid var(--citrus);
+  border-radius: var(--organic-small);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+.dec__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.dec__nav .cta {
+  border-style: solid;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dec__nav .cta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Ce qu'on peut dire ---------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.facts__col {
+  padding: 1.3rem 1.4rem;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic);
+  background: var(--screen);
+}
+
+.facts__col--open {
+  border-style: dashed;
+}
+
+.facts__col h3 {
+  margin: 0 0 0.8rem;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.facts__col ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.sig__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.8rem 0 0;
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 700px) {
+  .viz__stage {
+    grid-template-columns: 1fr;
+  }
+
+  .orb {
+    width: min(11rem, 55%);
+    margin-inline: auto;
+  }
+
+  .viz__bar {
+    gap: 0.7rem;
+  }
+
+  .chip {
+    font-size: 0.72rem;
+  }
+
+  .dec__steps button {
+    padding-right: 0.7rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .dec__bar::after {
+    right: -0.2rem;
+    left: -0.2rem;
+  }
+
+  .dec__block {
+    gap: 1px;
+  }
+}
+
+/* ---------- Mouvement réduit : pas de transitions, lecture à la demande ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .dec__bar,
+  .dec__bars,
+  .dec__before,
+  .dec__block,
+  .dec__block::after,
+  .dec__bar::after,
+  .dec__read {
+    transition: none;
+  }
+}
+
+/* L attribut hidden gagne toujours, meme sur un bouton en flex. */
+.sig [hidden] {
+  display: none !important;
+}
+
+.js .dec__panel + .dec__panel {
+  margin-top: 0;
+}
+
+/* Les boutons du décodeur : sur fond de nuit, sans le gris par défaut du navigateur. */
+.dec__nav .cta:not(.cta--main) {
+  background: transparent;
+  color: inherit;
+}
+
+/* Sur téléphone, seuls les rangs des impulsions fortes sont écrits. */
+@media (max-width: 480px) {
+  .dec .dec__block:first-child .dec__bar:not(.is-strong)::after {
+    opacity: 0;
+  }
+}
