@@ -1,0 +1,93 @@
+{
+  "_lisezmoi": "Fichier de données du module « Statut de l'équipage » (equipage.html). Le CCA le met à jour à chaque transmission : changer les champs d'un membre, puis la date « maj ». Niveaux possibles : ok (nouvelle directe), veille (suivi de la structure), info (bilan collectif). Ne rien écrire qui ne figure pas dans une transmission ; à défaut : « Non communiqué ».",
+  "maj": "2026-12-04T16:30:00+01:00",
+  "collectif": {
+    "texte": "L'équipage de l'Odyssey IV s'exprime au complet et remercie le Centre de Contrôle Aurora.",
+    "date": "2026-12-04T14:01:00+01:00",
+    "heure": "04/12 · 14:01"
+  },
+  "sante": {
+    "texte": "« L'équipage va bien. »",
+    "date": "2026-12-03T16:31:00+01:00",
+    "heure": "03/12 · 16:31"
+  },
+  "niveaux": {
+    "ok": "Nouvelle directe",
+    "veille": "Suivi de la structure",
+    "info": "Bilan collectif"
+  },
+  "membres": [
+    {
+      "id": "ripley",
+      "nom": "Cdt. E. Ripley",
+      "role": "Commandante de mission",
+      "etat": "En poste",
+      "niveau": "ok",
+      "lieu": "Odyssey IV, en orbite",
+      "sante": "Pas de bilan individuel communiqué",
+      "nouvelle": "S'adresse à toutes les cellules du CCA après le changement de rythme de la structure du secteur 7.",
+      "date": "2026-12-04T10:31:00+01:00",
+      "heure": "04/12 · 10:31"
+    },
+    {
+      "id": "patel",
+      "nom": "Dr. S. Patel",
+      "role": "Chef scientifique",
+      "etat": "Mobilisé",
+      "niveau": "veille",
+      "lieu": "Module scientifique",
+      "sante": "Pas de bilan individuel communiqué",
+      "nouvelle": "Présent au module scientifique au moment où le nouveau rythme de la structure est relevé.",
+      "date": "2026-12-04T10:31:00+01:00",
+      "heure": "04/12 · 10:31"
+    },
+    {
+      "id": "laurent",
+      "nom": "Lt. A. Laurent",
+      "role": "Pilote EVA",
+      "etat": "Mobilisé",
+      "niveau": "veille",
+      "lieu": "Module scientifique",
+      "sante": "Pas de bilan individuel communiqué",
+      "nouvelle": "Aux côtés du Dr. S. Patel au module scientifique. Il a mené la sortie à pied du secteur 7 dans la nuit du 3 au 4 décembre.",
+      "date": "2026-12-04T10:31:00+01:00",
+      "heure": "04/12 · 10:31"
+    },
+    {
+      "id": "wong",
+      "nom": "Spc. T. Wong",
+      "role": "Ingénieure de bord",
+      "etat": "Avec l'équipage",
+      "niveau": "info",
+      "lieu": "Non communiqué",
+      "sante": "Pas de bilan individuel communiqué",
+      "nouvelle": "Atteint le secteur 7 à pied avec le Lt. A. Laurent. Pas de nouvelle individuelle depuis ; elle est comprise dans le message collectif du 04/12 à 14:01.",
+      "date": "2026-12-03T22:01:00+01:00",
+      "heure": "03/12 · 22:01"
+    },
+    {
+      "id": "silva",
+      "nom": "Dr. E. Silva",
+      "role": "Médecin de bord",
+      "etat": "Avec l'équipage",
+      "niveau": "info",
+      "lieu": "Non communiqué",
+      "sante": "Pas de bilan individuel communiqué",
+      "nouvelle": "Écrit à ses parents, deux ans jour pour jour après son départ. Pas de nouvelle individuelle depuis ; elle est comprise dans le message collectif du 04/12 à 14:01.",
+      "date": "2026-12-03T13:01:00+01:00",
+      "heure": "03/12 · 13:01"
+    },
+    {
+      "id": "davis",
+      "nom": "Spc. N. Davis",
+      "role": "Officier communications",
+      "etat": "Avec l'équipage",
+      "niveau": "info",
+      "lieu": "Non communiqué",
+      "sante": "Pas de bilan individuel communiqué",
+      "nouvelle": "Aucune nouvelle individuelle transmise. Compris dans le message collectif de l'équipage, « au complet ».",
+      "date": "2026-12-04T14:01:00+01:00",
+      "heure": "04/12 · 14:01"
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+/* ==========================================================================
+   MARCORP · Vrai ou faux (verification.html)
+   La page de vérification : sept cartes, une réponse du visiteur, puis le
+   verdict du CCA. Le fond de nuit, le héro et les écrans viennent de bord.css ;
+   les composants communs (sections, repères, en-tête) de styles.css.
+   Toutes les classes de cette page commencent par « fact- ».
+   ========================================================================== */
+
+.fact {
+  --fact-radius: 1.5rem 1.1rem 1.6rem 1.2rem / 1.2rem 1.6rem 1.1rem 1.5rem;
+}
+
+.fact a:hover {
+  color: var(--citrus);
+}
+
+.fact-section {
+  border-bottom: 2px solid var(--contour);
+}
+
+/* ---------- Barre d'outils : compteur, filtres, actions ---------- */
+
+.fact-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.5rem;
+  margin: 0 0 1.6rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--line);
+  border-radius: var(--fact-radius);
+  background: rgb(75 0 100 / 0.5);
+}
+
+.fact-score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fact-num {
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fact-filter,
+.fact-actions,
+.fact-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fact-actions {
+  margin-left: auto;
+}
+
+.fact-filter__note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* ---------- Boutons ---------- */
+
+.fact-btn,
+.fact-chip {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid var(--citrus);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.fact-chip,
+.fact-btn--ghost {
+  border-color: var(--line);
+}
+
+.fact-btn:hover,
+.fact-chip:hover {
+  border-color: var(--citrus);
+  color: var(--citrus);
+}
+
+.fact-btn:focus-visible,
+.fact-chip:focus-visible,
+.fact-door:focus-visible {
+  outline: 3px solid var(--citrus);
+  outline-offset: 3px;
+}
+
+.fact-chip[aria-pressed="true"],
+.fact-btn[aria-pressed="true"] {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--abyss);
+}
+
+.fact-btn[disabled] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.fact-btn[disabled]:hover {
+  border-color: var(--citrus);
+  color: var(--paper);
+}
+
+.fact-btn[aria-pressed="true"][disabled] {
+  opacity: 1;
+  color: var(--abyss);
+}
+
+/* ---------- Les cartes ---------- */
+
+.fact-list,
+.fact-steps,
+.fact-doors {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 1.2rem;
+  padding: 1.3rem 1.3rem 1.4rem;
+  border: 2px solid var(--line);
+  border-radius: var(--fact-radius);
+  background: rgb(75 0 100 / 0.5);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.fact-card[hidden] {
+  display: none;
+}
+
+.fact-card.is-open {
+  border-color: var(--sea);
+}
+
+.fact-card__num {
+  margin: 0;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fact-card__body {
+  min-width: 0;
+}
+
+.fact-card__claim {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 1.12rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+/* Avec JavaScript, le verdict attend la réponse du visiteur. */
+.js .fact-card:not(.is-open) .fact-result {
+  display: none;
+}
+
+.js .fact-card.is-open .fact-ask {
+  margin-bottom: 1.1rem;
+}
+
+.fact-result > :last-child {
+  margin-bottom: 0;
+}
+
+.fact-result__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin: 0 0 0.8rem;
+}
+
+.fact-verdict {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.fact-verdict--faux {
+  background: var(--citrus);
+  color: var(--abyss);
+}
+
+.fact-verdict--vrai {
+  background: var(--paper);
+  color: var(--abyss);
+}
+
+.fact-verdict--ouvert {
+  border-color: var(--coast);
+  border-style: dashed;
+  color: var(--coast);
+}
+
+.fact-you {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.fact-you:empty {
+  display: none;
+}
+
+.fact-result__text {
+  max-width: 44rem;
+  margin: 0 0 0.9rem;
+}
+
+.fact-stamp,
+.fact-more,
+.fact-date {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.fact-stamp__label {
+  color: var(--citrus);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fact-more a {
+  font-weight: 700;
+}
+
+.fact-end {
+  margin: 1.4rem 0 0;
+  padding: 1rem 1.2rem;
+  border: 2px dashed var(--coast);
+  border-radius: var(--fact-radius);
+  font-weight: 500;
+}
+
+/* ---------- La méthode ---------- */
+
+.fact-steps {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.fact-step {
+  padding: 1.3rem;
+  border: 2px solid var(--line);
+  border-radius: var(--fact-radius);
+  background: rgb(75 0 100 / 0.5);
+}
+
+.fact-step > :last-child {
+  margin-bottom: 0;
+}
+
+.fact-step__num {
+  margin: 0 0 0.4rem;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fact-step__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.5rem;
+}
+
+/* ---------- Les portes de sortie ---------- */
+
+.fact-doors {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin-bottom: 1.4rem;
+}
+
+.fact-door {
+  display: block;
+  height: 100%;
+  padding: 1.3rem;
+  border: 2px solid var(--line);
+  border-radius: var(--fact-radius);
+  background: rgb(75 0 100 / 0.5);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.fact-door:hover {
+  border-color: var(--citrus);
+}
+
+.fact-door__name {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.fact-door__text {
+  display: block;
+  color: var(--paper);
+  font-size: 0.95rem;
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 40rem) {
+  .fact-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.1rem 1rem 1.2rem;
+  }
+
+  .fact-card__num {
+    font-size: 1.7rem;
+  }
+
+  .fact-card__claim {
+    font-size: 1.02rem;
+  }
+
+  .fact-actions {
+    margin-left: 0;
+  }
+
+  .fact-ask .fact-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fact-btn,
+  .fact-chip,
+  .fact-door {
+    transition: none;
+  }
+}

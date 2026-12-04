@@ -1,0 +1,373 @@
+<!doctype html>
+<!--
+  Statut de l'équipage de l'Odyssey IV (EVT-11) : une carte par membre, avec son
+  état, le lieu connu et sa dernière nouvelle. Les données viennent du fichier
+  assets/data/equipage.json, lu par assets/js/equipage.js à l'ouverture puis
+  toutes les minutes. Les cartes sont aussi écrites ici, en dur : sans
+  JavaScript, ou si le fichier ne répond pas, la page reste complète.
+
+  POUR METTRE À JOUR : modifier assets/data/equipage.json (un bloc par membre,
+  puis la date « maj »), et reporter le même texte dans les cartes ci-dessous.
+  Ne rien écrire qui ne figure pas dans une transmission : à défaut,
+  « Non communiqué ». Le vocabulaire du protocole NOVA s'applique ici aussi.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statut de l'équipage · MARCORP · Mission AURORA</title>
+  <meta name="description" content="L'état de chaque membre de l'équipage de l'Odyssey IV, mis à jour à chaque transmission&nbsp;: poste, lieu connu et dernière nouvelle.">
+  <meta name="theme-color" content="#22002E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MARCORP · Le statut de l'équipage de l'Odyssey IV">
+  <meta property="og:description" content="Six membres, une carte chacun&nbsp;: ce que les transmissions établissent, et rien d'autre.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » si la tempête dure (STORM) ou si le visiteur le demande.
+    (function (root) {
+      var STORM = false;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/bord.css?v=1">
+  <link rel="stylesheet" href="assets/css/equipage.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise =====
+       La même sur toutes les pages, juste sous l'en-tête. À retirer quand la crise est close. -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
+
+  <main id="contenu" class="bord crew">
+
+    <!-- ===== Héro ===== -->
+    <section class="bord__hero" id="top" aria-labelledby="crew-titre">
+      <div class="wrap bord__lead">
+        <p class="bord__kicker"><span class="pulse" aria-hidden="true"></span><span>Statut de l'équipage · Temps réel</span></p>
+        <h1 class="section__title bord__title" id="crew-titre">Six à b<span class="accent">o</span>rd</h1>
+        <p class="bord__intro">
+          Où se trouve chaque membre de l'équipage de l'Odyssey IV, à quel poste, et de quand date
+          sa dernière nouvelle. Cette page ne dit que ce que les transmissions établissent&nbsp;:
+          le reste est noté «&nbsp;Non communiqué&nbsp;».
+        </p>
+        <nav class="bord__toc" aria-label="Dans cette page">
+          <ul>
+            <li><a href="#statut">Statut par membre</a></li>
+            <li><a href="#source">D'où viennent les données</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===== Le module : alimenté par assets/data/equipage.json ===== -->
+    <section class="crew-wrap" id="statut" aria-labelledby="crew-statut-titre" data-crew>
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">01</span>Statut en temps réel</p>
+          <h2 class="section__title" id="crew-statut-titre">Un p<span class="accent">o</span>int par membre</h2>
+          <p class="section__intro">
+            Le module lit un fichier de données, à l'ouverture de la page puis toutes les minutes.
+            Le CCA met ce fichier à jour à chaque transmission reçue de l'Odyssey IV.
+          </p>
+        </header>
+
+        <!-- Le bilan. Les chiffres sont recomptés par equipage.js à chaque lecture du fichier. -->
+        <ul class="crew-summary" aria-label="Bilan de l'équipage">
+          <li><b data-crew-out="total">6</b><span>membres d'équipage</span></li>
+          <li><b data-crew-out="n-ok">1</b><span>Nouvelle directe</span></li>
+          <li><b data-crew-out="n-veille">2</b><span>Suivi de la structure</span></li>
+          <li><b data-crew-out="n-info">3</b><span>Bilan collectif</span></li>
+        </ul>
+
+        <div class="crew-quotes">
+          <figure class="crew-quote">
+            <figcaption class="crew-quote__label">Dernier message collectif</figcaption>
+            <p class="crew-quote__text" data-crew-out="collectif">L'équipage de l'Odyssey IV s'exprime au complet et remercie le Centre de Contrôle Aurora.</p>
+            <p class="crew-quote__src">Transmission du <span data-crew-out="collectif-heure">04/12 · 14:01</span></p>
+          </figure>
+          <figure class="crew-quote">
+            <figcaption class="crew-quote__label">Dernier bilan de santé connu</figcaption>
+            <p class="crew-quote__text" data-crew-out="sante">«&nbsp;L'équipage va bien.&nbsp;»</p>
+            <p class="crew-quote__src">Rapport de fin de journée du <span data-crew-out="sante-heure">03/12 · 16:31</span>. Aucun bilan individuel n'a été communiqué depuis.</p>
+          </figure>
+        </div>
+
+        <div class="crew-toolbar">
+          <ul class="crew-filters js-only" aria-label="Filtrer par état">
+            <li><button class="crew-btn" type="button" data-crew-filter="tous" aria-pressed="true">Tous <i>6</i></button></li>
+            <li><button class="crew-btn" type="button" data-crew-filter="ok" aria-pressed="false">Nouvelle directe <i>1</i></button></li>
+            <li><button class="crew-btn" type="button" data-crew-filter="veille" aria-pressed="false">Suivi de la structure <i>2</i></button></li>
+            <li><button class="crew-btn" type="button" data-crew-filter="info" aria-pressed="false">Bilan collectif <i>3</i></button></li>
+          </ul>
+          <div class="crew-toolbar__side">
+            <p class="crew-toolbar__maj"><span>Fichier mis à jour le</span><b data-crew-out="maj">04/12 · 16:30</b></p>
+            <button class="crew-btn crew-btn--main js-only" type="button" data-crew-refresh>Actualiser</button>
+          </div>
+        </div>
+        <p class="crew-note" data-crew-note>Cette page affiche l'état enregistré lors de la dernière mise à jour du fichier.</p>
+        <p class="visually-hidden" role="status" data-crew-out="shown"></p>
+
+        <!-- Les cartes : le même contenu que assets/data/equipage.json. equipage.js les redessine à partir du fichier. -->
+        <ul class="crew-list" data-crew-list>
+          <li class="crew-card" data-crew-level="ok">
+            <div class="crew-card__top">
+              <span class="crew-card__mono" aria-hidden="true">R</span>
+              <div>
+                <h3 class="crew-card__name">Cdt. E. Ripley</h3>
+                <p class="crew-card__role">Commandante de mission</p>
+              </div>
+            </div>
+            <p class="crew-card__state"><span class="crew-lamp crew-lamp--ok" aria-hidden="true"></span><b>En poste</b><span class="crew-card__level">Nouvelle directe</span></p>
+            <dl class="crew-card__facts">
+              <div><dt>Lieu connu</dt><dd>Odyssey IV, en orbite</dd></div>
+              <div><dt>Santé</dt><dd>Pas de bilan individuel communiqué</dd></div>
+            </dl>
+            <p class="crew-card__news">S'adresse à toutes les cellules du CCA après le changement de rythme de la structure du secteur 7.</p>
+            <p class="crew-card__src"><span class="crew-card__src-label">Source&nbsp;: transmission du </span><time datetime="2026-12-04T10:31:00+01:00">04/12 · 10:31</time><span class="crew-card__ago" data-crew-ago="2026-12-04T10:31:00+01:00"></span></p>
+          </li>
+          <li class="crew-card" data-crew-level="veille">
+            <div class="crew-card__top">
+              <span class="crew-card__mono" aria-hidden="true">P</span>
+              <div>
+                <h3 class="crew-card__name">Dr. S. Patel</h3>
+                <p class="crew-card__role">Chef scientifique</p>
+              </div>
+            </div>
+            <p class="crew-card__state"><span class="crew-lamp crew-lamp--veille" aria-hidden="true"></span><b>Mobilisé</b><span class="crew-card__level">Suivi de la structure</span></p>
+            <dl class="crew-card__facts">
+              <div><dt>Lieu connu</dt><dd>Module scientifique</dd></div>
+              <div><dt>Santé</dt><dd>Pas de bilan individuel communiqué</dd></div>
+            </dl>
+            <p class="crew-card__news">Présent au module scientifique au moment où le nouveau rythme de la structure est relevé.</p>
+            <p class="crew-card__src"><span class="crew-card__src-label">Source&nbsp;: transmission du </span><time datetime="2026-12-04T10:31:00+01:00">04/12 · 10:31</time><span class="crew-card__ago" data-crew-ago="2026-12-04T10:31:00+01:00"></span></p>
+          </li>
+          <li class="crew-card" data-crew-level="veille">
+            <div class="crew-card__top">
+              <span class="crew-card__mono" aria-hidden="true">L</span>
+              <div>
+                <h3 class="crew-card__name">Lt. A. Laurent</h3>
+                <p class="crew-card__role">Pilote EVA</p>
+              </div>
+            </div>
+            <p class="crew-card__state"><span class="crew-lamp crew-lamp--veille" aria-hidden="true"></span><b>Mobilisé</b><span class="crew-card__level">Suivi de la structure</span></p>
+            <dl class="crew-card__facts">
+              <div><dt>Lieu connu</dt><dd>Module scientifique</dd></div>
+              <div><dt>Santé</dt><dd>Pas de bilan individuel communiqué</dd></div>
+            </dl>
+            <p class="crew-card__news">Aux côtés du Dr. S. Patel au module scientifique. Il a mené la sortie à pied du secteur 7 dans la nuit du 3 au 4 décembre.</p>
+            <p class="crew-card__src"><span class="crew-card__src-label">Source&nbsp;: transmission du </span><time datetime="2026-12-04T10:31:00+01:00">04/12 · 10:31</time><span class="crew-card__ago" data-crew-ago="2026-12-04T10:31:00+01:00"></span></p>
+          </li>
+          <li class="crew-card" data-crew-level="info">
+            <div class="crew-card__top">
+              <span class="crew-card__mono" aria-hidden="true">W</span>
+              <div>
+                <h3 class="crew-card__name">Spc. T. Wong</h3>
+                <p class="crew-card__role">Ingénieure de bord</p>
+              </div>
+            </div>
+            <p class="crew-card__state"><span class="crew-lamp crew-lamp--info" aria-hidden="true"></span><b>Avec l'équipage</b><span class="crew-card__level">Bilan collectif</span></p>
+            <dl class="crew-card__facts">
+              <div><dt>Lieu connu</dt><dd>Non communiqué</dd></div>
+              <div><dt>Santé</dt><dd>Pas de bilan individuel communiqué</dd></div>
+            </dl>
+            <p class="crew-card__news">Atteint le secteur 7 à pied avec le Lt. A. Laurent. Pas de nouvelle individuelle depuis ; elle est comprise dans le message collectif du 04/12 à 14:01.</p>
+            <p class="crew-card__src"><span class="crew-card__src-label">Source&nbsp;: transmission du </span><time datetime="2026-12-03T22:01:00+01:00">03/12 · 22:01</time><span class="crew-card__ago" data-crew-ago="2026-12-03T22:01:00+01:00"></span></p>
+          </li>
+          <li class="crew-card" data-crew-level="info">
+            <div class="crew-card__top">
+              <span class="crew-card__mono" aria-hidden="true">S</span>
+              <div>
+                <h3 class="crew-card__name">Dr. E. Silva</h3>
+                <p class="crew-card__role">Médecin de bord</p>
+              </div>
+            </div>
+            <p class="crew-card__state"><span class="crew-lamp crew-lamp--info" aria-hidden="true"></span><b>Avec l'équipage</b><span class="crew-card__level">Bilan collectif</span></p>
+            <dl class="crew-card__facts">
+              <div><dt>Lieu connu</dt><dd>Non communiqué</dd></div>
+              <div><dt>Santé</dt><dd>Pas de bilan individuel communiqué</dd></div>
+            </dl>
+            <p class="crew-card__news">Écrit à ses parents, deux ans jour pour jour après son départ. Pas de nouvelle individuelle depuis ; elle est comprise dans le message collectif du 04/12 à 14:01.</p>
+            <p class="crew-card__src"><span class="crew-card__src-label">Source&nbsp;: transmission du </span><time datetime="2026-12-03T13:01:00+01:00">03/12 · 13:01</time><span class="crew-card__ago" data-crew-ago="2026-12-03T13:01:00+01:00"></span></p>
+          </li>
+          <li class="crew-card" data-crew-level="info">
+            <div class="crew-card__top">
+              <span class="crew-card__mono" aria-hidden="true">D</span>
+              <div>
+                <h3 class="crew-card__name">Spc. N. Davis</h3>
+                <p class="crew-card__role">Officier communications</p>
+              </div>
+            </div>
+            <p class="crew-card__state"><span class="crew-lamp crew-lamp--info" aria-hidden="true"></span><b>Avec l'équipage</b><span class="crew-card__level">Bilan collectif</span></p>
+            <dl class="crew-card__facts">
+              <div><dt>Lieu connu</dt><dd>Non communiqué</dd></div>
+              <div><dt>Santé</dt><dd>Pas de bilan individuel communiqué</dd></div>
+            </dl>
+            <p class="crew-card__news">Aucune nouvelle individuelle transmise. Compris dans le message collectif de l'équipage, «&nbsp;au complet&nbsp;».</p>
+            <p class="crew-card__src"><span class="crew-card__src-label">Source&nbsp;: transmission du </span><time datetime="2026-12-04T14:01:00+01:00">04/12 · 14:01</time><span class="crew-card__ago" data-crew-ago="2026-12-04T14:01:00+01:00"></span></p>
+          </li>
+        </ul>
+
+        <div class="crew-source" id="source">
+          <h2 class="section__title">D'où viennent ces d<span class="accent">o</span>nnées</h2>
+          <p>
+            Tout ce module est alimenté par un seul fichier, <code>assets/data/equipage.json</code>.
+            Chaque membre y a son bloc&nbsp;: poste, état, lieu connu, dernière nouvelle et heure de la
+            transmission qui l'établit. Quand une transmission arrive, le CCA modifie le fichier&nbsp;:
+            la page se met à jour d'elle-même, sans rechargement, en une minute au plus.
+          </p>
+          <p>
+            Nous n'affichons aucune mesure médicale&nbsp;: l'équipage n'en a pas transmis.
+            Quand une information manque, la carte l'écrit.
+          </p>
+          <ul class="crew-legend" aria-label="Lecture des voyants">
+            <li><span class="crew-lamp crew-lamp--ok" aria-hidden="true"></span><span><strong>Nouvelle directe</strong>&nbsp;: une transmission du 4&nbsp;décembre nomme cette personne à son poste.</span></li>
+            <li><span class="crew-lamp crew-lamp--veille" aria-hidden="true"></span><span><strong>Suivi de la structure</strong>&nbsp;: la personne se trouvait au module scientifique lors du relevé de 10:31.</span></li>
+            <li><span class="crew-lamp crew-lamp--info" aria-hidden="true"></span><span><strong>Bilan collectif</strong>&nbsp;: pas de nouvelle individuelle récente, la personne est comprise dans les messages de l'équipage.</span></li>
+          </ul>
+          <ul class="crew-links">
+            <li><a href="tableau-de-bord.html#chronologie">Toutes les transmissions</a></li>
+            <li><a href="index.html#equipage">Présentation de l'équipage</a></li>
+            <li><a href="assets/data/equipage.json">Ouvrir le fichier de données</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="signal.html">Le signal du secteur 7</a></li>
+          <li><a href="equipage.html" aria-current="page">Statut de l'équipage</a></li>
+          <li><a href="verification.html">Vrai ou faux</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Carte et schémas&nbsp;: créations de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=14" defer></script>
+  <script src="assets/js/equipage.js?v=1" defer></script>
+</body>
+</html>

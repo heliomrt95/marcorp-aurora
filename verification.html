@@ -1,0 +1,421 @@
+<!doctype html>
+<!--
+  Vrai ou faux (EVT-10) : la page de vérification des affirmations qui circulent
+  autour de la rumeur #AuroraAlien. Les sept affirmations, leurs verdicts et
+  leurs sources sont ceux du centre de crise (crise.html, section « Vrai ou
+  faux ») : si l'un change là-bas, le changer ici aussi.
+  assets/js/verification.js gère les réponses du visiteur, le score, les
+  filtres. Sans JavaScript, chaque carte affiche directement son verdict.
+
+  VOCABULAIRE (protocole NOVA) : certains mots sont proscrits. Relire la
+  consigne de la direction du CCA avant d'ajouter un texte.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vrai ou faux · MARCORP · Mission AURORA</title>
+  <meta name="description" content="Rumeur #AuroraAlien&nbsp;: sept affirmations qui circulent, à vérifier vous-même. Pour chacune, le verdict du CCA, l'explication et la source, avec sa date et son heure.">
+  <meta name="theme-color" content="#22002E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MARCORP · Vrai ou faux&nbsp;: la rumeur #AuroraAlien à l'épreuve des faits">
+  <meta property="og:description" content="Sept affirmations, trois verdicts possibles&nbsp;: vrai, faux, pas établi. Testez-vous, puis lisez les sources.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » si la tempête dure (STORM) ou si le visiteur le demande.
+    (function (root) {
+      var STORM = false;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/bord.css?v=1">
+  <link rel="stylesheet" href="assets/css/verification.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Bannière d'urgence (EVT-11) : accès prioritaire au centre de crise =====
+       La même sur toutes les pages, juste sous l'en-tête. À retirer quand la crise est close. -->
+  <aside class="urgent" aria-label="Information urgente">
+    <div class="wrap urgent__inner">
+      <p class="urgent__tag">Information officielle<span class="urgent__time"> · <time data-pub datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time></span></p>
+      <p class="urgent__text"><strong>Rumeur #AuroraAlien&nbsp;: le CCA dément.</strong> <span class="urgent__more">Faits vérifiés, preuves et réponses à vos questions.</span></p>
+      <a class="urgent__link" href="crise.html">Centre de crise<span aria-hidden="true"> →</span></a>
+    </div>
+  </aside>
+
+  <main id="contenu" class="bord fact" data-fact>
+
+    <!-- ===== Héro ===== -->
+    <section class="bord__hero fact-hero" id="top" aria-labelledby="fact-titre">
+      <div class="wrap bord__lead">
+        <p class="bord__kicker"><span class="pulse" aria-hidden="true"></span><span>Vérification · Rumeur #AuroraAlien</span></p>
+        <h1 class="section__title bord__title" id="fact-titre">Vrai <span class="accent">o</span>u faux&nbsp;?</h1>
+        <p class="bord__intro">
+          Sept affirmations circulent depuis le 4&nbsp;décembre. Donnez votre réponse,
+          puis lisez la nôtre&nbsp;: le verdict du Centre de Contrôle Aurora, son explication
+          et sa source, avec la date et l'heure de la transmission.
+        </p>
+        <nav class="bord__toc" aria-label="Dans cette page">
+          <ul>
+            <li><a href="#verifier">Les sept affirmations</a></li>
+            <li><a href="#methode">Notre méthode</a></li>
+            <li><a href="#suite">Aller plus loin</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===== 01 · Les affirmations ===== -->
+    <section class="section fact-section" id="verifier" aria-labelledby="verifier-titre">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">01</span> À vous de juger</p>
+          <h2 class="section__title" id="verifier-titre">Sept affirmati<span class="accent">o</span>ns</h2>
+          <p class="section__intro">
+            Trois verdicts sont possibles&nbsp;: <strong>vrai</strong>, <strong>faux</strong>, ou
+            <strong>pas établi</strong> quand personne ne peut encore trancher.
+            <span class="static-only">Chaque carte donne le verdict du CCA, l'explication et la source.</span>
+          </p>
+        </header>
+
+        <!-- La barre d'outils : compteur, score, filtres. Avec JavaScript seulement. -->
+        <div class="fact-tools js-only">
+          <p class="fact-score">
+            <span class="fact-score__item"><b class="fact-num" data-fact-done>0</b> sur <b class="fact-num">7</b> vérifiées</span>
+            <span class="fact-score__item"><b class="fact-num" data-fact-right>0</b> bonne<span data-fact-plural></span> réponse<span data-fact-plural></span></span>
+          </p>
+          <div class="fact-filter" role="group" aria-label="Filtrer les affirmations par verdict">
+            <button class="fact-chip" type="button" data-fact-filter="tout" aria-pressed="true">Toutes</button>
+            <button class="fact-chip" type="button" data-fact-filter="faux" aria-pressed="false">Faux</button>
+            <button class="fact-chip" type="button" data-fact-filter="vrai" aria-pressed="false">Vrai</button>
+            <button class="fact-chip" type="button" data-fact-filter="ouvert" aria-pressed="false">Pas établi</button>
+          </div>
+          <p class="fact-filter__note" data-fact-note hidden>Filtrer par verdict affiche les réponses des affirmations concernées.</p>
+          <div class="fact-actions">
+            <button class="fact-btn fact-btn--ghost" type="button" data-fact-all>Tout révéler</button>
+            <button class="fact-btn fact-btn--ghost" type="button" data-fact-reset>Recommencer</button>
+          </div>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-fact-live></p>
+
+        <ol class="fact-list">
+          <li class="fact-card" id="affirmation-1" data-fact-card data-verdict="faux">
+            <p class="fact-card__num" aria-hidden="true">01</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;Le CCA cache ce que l'équipage a trouvé.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 1">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--faux"><span aria-hidden="true">✕ </span>Verdict du CCA&nbsp;: Faux</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">La découverte a été confirmée le 04/12 à 00:01. Tout ce qui est établi est publié, et tout ce qui ne l'est pas encore l'est aussi, présenté comme tel. Le changement de rythme du 04/12 à 10:31 est publié de la même façon.</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> transmissions du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time> et du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+                <p class="fact-more"><a href="decouverte.html#essentiel">Ce que nous savons</a> <span class="fact-sep" aria-hidden="true">·</span> <a href="crise.html#preuves">Les pièces du dossier</a></p>
+              </div>
+            </div>
+          </li>
+          <li class="fact-card" id="affirmation-2" data-fact-card data-verdict="faux">
+            <p class="fact-card__num" aria-hidden="true">02</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;Une vidéo montre une présence inconnue à bord de l'Odyssey&nbsp;IV.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 2">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--faux"><span aria-hidden="true">✕ </span>Verdict du CCA&nbsp;: Faux</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">Cette vidéo est un montage. Elle n'a été ni tournée ni transmise par l'équipage, et ne provient d'aucun canal du CCA. À bord, il y a six personnes&nbsp;: l'équipage, qui parle lui-même d'un «&nbsp;deepfake&nbsp;».</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> CCA, <time datetime="2026-12-04T03:31+01:00">04/12 · 03:31</time>, et transmission du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time></p>
+                <p class="fact-more"><a href="crise.html#preuves">Les pièces du dossier</a></p>
+              </div>
+            </div>
+          </li>
+          <li class="fact-card" id="affirmation-3" data-fact-card data-verdict="faux">
+            <p class="fact-card__num" aria-hidden="true">03</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;L'équipage ne donne plus de nouvelles.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 3">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--faux"><span aria-hidden="true">✕ </span>Verdict du CCA&nbsp;: Faux</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">La commandante Ripley s'est exprimée le 04/12 à 02:01, au nom de tout l'équipage, qui a de nouveau transmis à 05:31, puis à 14:01, cette fois au complet. Les six membres sont à bord et en bonne santé.</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> transmissions du <time datetime="2026-12-04T02:01+01:00">04/12 · 02:01</time>, du <time datetime="2026-12-04T05:31+01:00">04/12 · 05:31</time> et du <time datetime="2026-12-04T14:01+01:00">04/12 · 14:01</time></p>
+                <p class="fact-more"><a href="crise.html#equipage">La parole de l'équipage</a></p>
+              </div>
+            </div>
+          </li>
+          <li class="fact-card" id="affirmation-4" data-fact-card data-verdict="faux">
+            <p class="fact-card__num" aria-hidden="true">04</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;Si des chaînes de télévision en parlent, c'est que c'est confirmé.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 4">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--faux"><span aria-hidden="true">✕ </span>Verdict du CCA&nbsp;: Faux</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">Quatre chaînes nationales ont repris le mot-clé #AuroraAlien. Une rumeur répétée reste une rumeur. La seule source directe est l'équipage, et ses transmissions sont citées sur ce site avec leur date et leur heure.</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> CCA, <time datetime="2026-12-04T03:31+01:00">04/12 · 03:31</time></p>
+                <p class="fact-more"><a href="crise.html#dementi">Le démenti officiel</a></p>
+              </div>
+            </div>
+          </li>
+          <li class="fact-card" id="affirmation-5" data-fact-card data-verdict="vrai">
+            <p class="fact-card__num" aria-hidden="true">05</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;L'équipage a trouvé une structure cristalline qui émet de la lumière.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 5">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--vrai"><span aria-hidden="true">✓ </span>Verdict du CCA&nbsp;: Vrai</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">Elle mesure 3,2&nbsp;mètres. Depuis le 04/12 à 10:31, elle atteint un maximum de lumière toutes les 4,7&nbsp;secondes, contre 47 auparavant, et son champ électromagnétique est dix fois plus fort.</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> transmissions du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time> et du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+                <p class="fact-more"><a href="decouverte.html#donnees">Les relevés</a> <span class="fact-sep" aria-hidden="true">·</span> <a href="crise.html#preuves">Les pièces du dossier</a></p>
+              </div>
+            </div>
+          </li>
+          <li class="fact-card" id="affirmation-6" data-fact-card data-verdict="ouvert">
+            <p class="fact-card__num" aria-hidden="true">06</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;On sait d'où vient cette structure.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 6">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--ouvert"><span aria-hidden="true">? </span>Verdict du CCA&nbsp;: Pas établi</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">Personne ne le sait aujourd'hui&nbsp;: ni le CCA, ni ceux qui affirment le contraire. Son origine et sa composition restent à établir. Nous publierons les résultats quand ils existeront.</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T08:39+01:00">04/12 · 08:39</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> transmission du <time datetime="2026-12-04T00:01+01:00">04/12 · 00:01</time></p>
+                <p class="fact-more"><a href="decouverte.html#essentiel">Ce qui reste à établir</a></p>
+              </div>
+            </div>
+          </li>
+          <li class="fact-card" id="affirmation-7" data-fact-card data-verdict="ouvert">
+            <p class="fact-card__num" aria-hidden="true">07</p>
+            <div class="fact-card__body">
+              <h3 class="fact-card__claim">«&nbsp;On sait ce que signifie la séquence détectée dans le signal.&nbsp;»</h3>
+              <div class="fact-ask js-only" role="group" aria-label="Votre réponse pour l'affirmation 7">
+                <button class="fact-btn" type="button" data-fact-answer="vrai">Vrai</button>
+                <button class="fact-btn" type="button" data-fact-answer="faux">Faux</button>
+                <button class="fact-btn" type="button" data-fact-answer="ouvert">Pas établi</button>
+              </div>
+              <div class="fact-result" data-fact-result>
+                <p class="fact-result__top">
+                  <span class="fact-verdict fact-verdict--ouvert"><span aria-hidden="true">? </span>Verdict du CCA&nbsp;: Pas établi</span>
+                  <span class="fact-you" data-fact-you></span>
+                </p>
+                <p class="fact-result__text">Depuis le 04/12 à 10:31, le signal de la structure contient une séquence structurée, qui se répète&nbsp;: c'est mesuré. Ce qu'elle signifie ne l'est pas. L'analyse est en cours, et ses résultats seront publiés sur ce site.</p>
+                <p class="fact-stamp"><span class="fact-stamp__label">Vérifié le</span> <time datetime="2026-12-04T15:08+01:00">04/12 · 15:08</time> <span class="fact-sep" aria-hidden="true">·</span> <span class="fact-stamp__label">Source</span> transmission du <time datetime="2026-12-04T10:31+01:00">04/12 · 10:31</time></p>
+                <p class="fact-more"><a href="crise.html#preuves">Les relevés du 4 décembre à 10:31</a></p>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <p class="fact-end js-only" data-fact-end hidden></p>
+      </div>
+    </section>
+
+    <!-- ===== 02 · La méthode ===== -->
+    <section class="section fact-section" id="methode" aria-labelledby="methode-titre">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">02</span> Méthode</p>
+          <h2 class="section__title" id="methode-titre">C<span class="accent">o</span>mment nous vérifions</h2>
+          <p class="section__intro">Trois étapes, toujours les mêmes, avant d'écrire «&nbsp;vrai&nbsp;» ou «&nbsp;faux&nbsp;».</p>
+        </header>
+        <ol class="fact-steps">
+          <li class="fact-step">
+            <p class="fact-step__num" aria-hidden="true">1</p>
+            <h3 class="fact-step__title">La source</h3>
+            <p>Nous remontons à la source directe&nbsp;: une transmission de l'équipage de l'Odyssey&nbsp;IV ou un message du CCA. Chaque verdict cite la sienne, avec sa date et son heure.</p>
+          </li>
+          <li class="fact-step">
+            <p class="fact-step__num" aria-hidden="true">2</p>
+            <h3 class="fact-step__title">Le recoupement</h3>
+            <p>Une affirmation reprise partout n'est pas une affirmation confirmée. Nous la comparons à ce que disent les transmissions et les relevés publiés sur ce site.</p>
+          </li>
+          <li class="fact-step">
+            <p class="fact-step__num" aria-hidden="true">3</p>
+            <h3 class="fact-step__title">Ce qui reste à établir</h3>
+            <p>Quand personne ne peut trancher, nous l'écrivons&nbsp;: «&nbsp;pas établi&nbsp;». L'origine de la structure et le sens de la séquence détectée le 04/12 à 10:31 en font partie.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 03 · Aller plus loin ===== -->
+    <section class="section fact-section" id="suite" aria-labelledby="suite-titre">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow"><span class="eyebrow__num">03</span> Aller plus loin</p>
+          <h2 class="section__title" id="suite-titre">Les d<span class="accent">o</span>ssiers complets</h2>
+        </header>
+        <ul class="fact-doors">
+          <li><a class="fact-door" href="crise.html"><span class="fact-door__name">Centre de crise</span><span class="fact-door__text">Le démenti officiel, les pièces et les réponses à vos questions.</span></a></li>
+          <li><a class="fact-door" href="decouverte.html"><span class="fact-door__name">La découverte</span><span class="fact-door__text">Ce qui est établi, ce qui ne l'est pas, et les relevés du secteur 7.</span></a></li>
+        </ul>
+        <p class="fact-date">Verdicts à jour au <time datetime="2026-12-04T15:08+01:00">04/12 à 15:08</time>, heure du Centre de Contrôle Aurora.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="crise.html">Centre de crise</a></li>
+          <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li><a href="verification.html" aria-current="page">Vrai ou faux</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
+          <li><a href="signal.html">Le signal du secteur 7</a></li>
+          <li><a href="equipage.html">Statut de l'équipage</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Carte et schémas&nbsp;: créations de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=14" defer></script>
+  <script src="assets/js/verification.js?v=1" defer></script>
+</body>
+</html>

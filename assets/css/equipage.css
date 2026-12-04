@@ -1,0 +1,455 @@
+/* ==========================================================================
+   MARCORP · Statut de l'équipage (equipage.html)
+   Six écrans sombres aux bords organiques, un par membre. Libellés en Roboto
+   Mono, valeurs en Anton, voyants en Citrus. Le fond de nuit, le héro et les
+   variables --screen / --organic viennent de bord.css ; le reste de styles.css.
+   ========================================================================== */
+
+.crew-wrap {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+/* ---------- Le bilan : quatre chiffres, deux citations ---------- */
+
+.crew-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.crew-summary li,
+.crew-quote,
+.crew-card,
+.crew-source {
+  border: 2px solid var(--line);
+  background: var(--screen);
+}
+
+.crew-summary li {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border-radius: var(--organic-small);
+}
+
+.crew-summary b,
+.crew-quote__text,
+.crew-card__name,
+.crew-card__state b,
+.crew-card__mono,
+.crew-card__facts dd,
+.crew-toolbar__maj b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-synthesis: style;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+.crew-summary b {
+  display: block;
+  color: var(--citrus);
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.crew-summary span,
+.crew-quote__label,
+.crew-card__role,
+.crew-card__level,
+.crew-card__facts dt,
+.crew-toolbar__maj span {
+  margin: 0;
+  color: var(--citrus);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.crew-summary span {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.crew-quotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+
+.crew-quote {
+  min-width: 0;
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--organic);
+}
+
+.crew-quote__text {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  line-height: 1.2;
+}
+
+.crew-quote__src {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* ---------- La barre d'outils : filtres, actualisation, date du fichier ---------- */
+
+.crew-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.crew-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crew-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.crew-btn:hover,
+.crew-btn:focus-visible {
+  border-color: var(--citrus);
+  color: var(--citrus);
+}
+
+.crew-btn[aria-pressed="true"],
+.crew-btn--main {
+  border-color: var(--citrus);
+  background: var(--citrus);
+  color: var(--abyss);
+}
+
+.crew-btn[aria-pressed="true"]:hover,
+.crew-btn--main:hover,
+.crew-btn--main:focus-visible {
+  background: var(--coast);
+  color: var(--abyss);
+}
+
+.crew-btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.crew-btn i {
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.crew-toolbar__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-left: auto;
+}
+
+.crew-toolbar__maj {
+  margin: 0;
+}
+
+.crew-toolbar__maj b {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.crew-note {
+  min-height: 1.4em;
+  margin: 0 0 1.4rem;
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.crew-note[data-state="off"] {
+  color: var(--coast);
+}
+
+/* ---------- Les cartes ---------- */
+
+.crew-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crew-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1.3rem 1.3rem 1.2rem;
+  border-radius: var(--organic);
+}
+
+.crew-card:nth-child(even) {
+  border-radius: 1.6rem 2.3rem 1.5rem 2.4rem / 2.2rem 1.5rem 2.4rem 1.6rem;
+}
+
+.crew-card[hidden] {
+  display: none;
+}
+
+.crew-card[data-crew-level="ok"] {
+  border-color: var(--citrus);
+}
+
+.crew-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.crew-card__top > div {
+  min-width: 0;
+}
+
+.crew-card__mono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 2px solid var(--line);
+  border-radius: 46% 54% 52% 48% / 55% 45% 55% 45%;
+  color: var(--citrus);
+  font-size: 1.7rem;
+}
+
+.crew-card__name {
+  margin: 0;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.crew-card__role {
+  margin-top: 0.3rem;
+}
+
+.crew-card__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+  padding-block: 0.8rem;
+  border-block: 2px solid var(--line);
+}
+
+.crew-card__state b {
+  font-size: 1.5rem;
+}
+
+.crew-card__level {
+  flex-basis: 100%;
+}
+
+.crew-lamp {
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--citrus);
+  border-radius: 50%;
+}
+
+.crew-lamp--ok {
+  background: var(--citrus);
+  box-shadow: 0 0 0 4px rgb(253 246 6 / 0.2);
+}
+
+.crew-lamp--veille {
+  background: var(--citrus);
+  animation: crew-blink 2.4s ease-in-out infinite;
+}
+
+.crew-lamp--info {
+  border-color: var(--paper);
+  background: transparent;
+}
+
+@keyframes crew-blink {
+  50% { opacity: 0.25; }
+}
+
+.crew-card__facts {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.crew-card__facts dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.crew-card__news {
+  flex: 1;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.crew-card__src {
+  margin: 0;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.crew-card__src time {
+  color: var(--citrus);
+  font-weight: 700;
+}
+
+/* ---------- D'où viennent les données ---------- */
+
+.crew-source {
+  margin-top: 2rem;
+  padding: 1.3rem 1.4rem;
+  border-radius: var(--organic);
+}
+
+.crew-source h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.5rem;
+}
+
+.crew-source p {
+  max-width: 46rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+}
+
+.crew-source code {
+  color: var(--citrus);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.crew-legend {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+}
+
+.crew-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.crew-legend .crew-lamp {
+  position: relative;
+  top: 0.1rem;
+}
+
+.crew-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crew-links a {
+  display: block;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.crew-links a:hover {
+  border-color: var(--citrus);
+  color: var(--citrus);
+}
+
+/* ---------- Écrans moyens et étroits ---------- */
+
+@media (max-width: 1000px) {
+  .crew-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .crew-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .crew-quotes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crew-toolbar__side {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .crew-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crew-card {
+    padding: 1.1rem;
+  }
+
+  .crew-btn {
+    padding-inline: 0.75rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crew-lamp--veille {
+    animation: none;
+  }
+}
