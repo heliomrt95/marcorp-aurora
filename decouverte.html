@@ -1,0 +1,811 @@
+<!doctype html>
+<!--
+  La découverte du secteur 7 : l'essentiel, la chronologie, les visuels et
+  les données, les questions fréquentes, les mises à jour et un bloc pour les
+  médias. Tout le contenu est dans cette page ; assets/js/decouverte.js fait
+  respirer sa lumière au rythme mesuré (47 secondes) et onduler les courbes
+  de niveau du héro.
+
+  VOCABULAIRE (protocole NOVA) : cette page parle d'une « structure d'origine
+  inconnue », d'un « phénomène naturel inexpliqué », d'une « découverte
+  scientifique majeure », d'une « anomalie géologique active ». Avant d'ajouter
+  un texte, relire la consigne de la direction du CCA : certains mots sont
+  proscrits.
+
+  POUR AJOUTER UNE MISE À JOUR : voir le modèle dans la section #mises-a-jour,
+  puis changer la date des éléments data-find="updated" (héro et rubrique).
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La découverte du secteur 7 · MARCORP · Mission AURORA</title>
+  <meta name="description" content="Une structure cristalline d'origine inconnue, haute de 3,2&nbsp;mètres, émet de la lumière toutes les 47&nbsp;secondes à la surface de Kepler-452c. Chronologie, données, questions fréquentes et mises à jour.">
+  <meta name="theme-color" content="#22002E">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MARCORP · Une structure d'origine inconnue sur Kepler-452c">
+  <meta property="og:description" content="3,2 mètres de haut, un cycle lumineux de 47 secondes, un champ électromagnétique mesurable. Ce qui est établi, ce qui reste à établir.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
+  <script>
+    // Même réglage que sur index.html : « js » quand le script tourne,
+    // « is-degraded » si la tempête dure (STORM) ou si le visiteur le demande.
+    (function (root) {
+      var STORM = false;
+      var mode = null;
+      try {
+        mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
+      } catch (error) {}
+      var degraded = mode === 'degrade' || (STORM && mode !== 'normal');
+      root.className = 'js' + (degraded ? ' is-degraded' : '');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
+  <link rel="stylesheet" href="assets/css/styles.css?v=14">
+  <link rel="stylesheet" href="assets/css/decouverte.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- ===== Parasites du mode dégradé : décor, affiché seulement avec « is-degraded » ===== -->
+  <div class="storm" aria-hidden="true">
+    <i class="storm__lines"></i>
+    <i class="storm__noise"></i>
+    <i class="storm__bar"></i>
+    <i class="storm__tear"></i>
+  </div>
+
+  <!-- ===== En-tête (le même que sur index.html) ===== -->
+  <header class="site-header">
+    <div class="alert" role="region" aria-label="État des communications">
+      <div class="wrap alert__inner">
+        <p class="alert__title">
+          <span class="alert__dot" aria-hidden="true"></span>
+          <span class="only-degraded">Alerte CCA</span>
+          <span class="only-normal">CCA</span>
+        </p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
+        <p class="alert__signal only-degraded">
+          <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
+          <span aria-hidden="true">Liaison</span>
+          <span class="alert__bars" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="alert__value" aria-hidden="true">38&nbsp;%</span>
+        </p>
+        <button class="alert__toggle" type="button">
+          <span class="only-degraded">Affichage normal</span>
+          <span class="only-normal">Mode dégradé</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="MARCORP, retour à l'accueil">
+        <img class="brand__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <span class="brand__text">
+          <span class="brand__name">MARCORP</span>
+          <span class="brand__tag">Cellule de communication · CCA</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a class="nav-alert nav-here" href="decouverte.html" aria-current="page"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
+          <li><a href="eva.html">EVA</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="find">
+
+    <!-- ===== Héro : le monument ===== -->
+    <section class="find__hero" id="top" aria-labelledby="decouverte-titre">
+      <div class="wrap find__hero-inner">
+        <div class="find__lead">
+          <p class="find__kicker"><span class="pulse" aria-hidden="true"></span><span>Découverte scientifique majeure · Kepler-452c</span></p>
+          <h1 class="section__title find__title" id="decouverte-titre">Une structure d'<span class="accent">o</span>rigine inconnue</h1>
+          <p class="find__intro">
+            Dans la nuit du 3 au 4 décembre, deux membres de l'équipage de l'Odyssey IV ont atteint à pied
+            la source du signal capté quelques heures plus tôt. Ils y ont trouvé une
+            <strong>structure cristalline de 3,2&nbsp;mètres</strong>, qui émet de la lumière selon un
+            <strong>cycle de 47&nbsp;secondes</strong>. Nous n'avions jamais rien observé de tel.
+          </p>
+
+          <dl class="find__stamp">
+            <div>
+              <dt>Confirmée</dt>
+              <dd>04/12 · 00:01</dd>
+            </div>
+            <div>
+              <dt>Dernière mise à jour</dt>
+              <dd data-find="updated">04/12 · 00:01</dd>
+            </div>
+            <div>
+              <dt>Diffusion</dt>
+              <dd>Information publique</dd>
+            </div>
+          </dl>
+
+          <nav class="find__toc" aria-label="Dans cette page">
+            <ul>
+              <li><a href="#essentiel">L'essentiel</a></li>
+              <li><a href="#chronologie">Chronologie</a></li>
+              <li><a href="#donnees">Visuels et données</a></li>
+              <li><a href="#questions">Questions</a></li>
+              <li><a href="#mises-a-jour">Mises à jour</a></li>
+              <li><a href="#medias">Médias</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <!--
+          L'illustration : la structure, sa lueur, les courbes de niveau du sol
+          et une silhouette pour l'échelle (3,2 m pour la structure, 1,8 m pour
+          la silhouette). decouverte.js remplace les ellipses du groupe
+          « rings » par des courbes qui ondulent.
+        -->
+        <figure class="find__monolith">
+          <svg class="find__art" viewBox="0 0 700 800" role="img" aria-labelledby="monolithe-desc" focusable="false">
+            <title id="monolithe-desc">Dessin de la structure : un faisceau de cristaux translucides dressés sur le sol, hauts de 3,2 mètres, presque deux fois la taille de la silhouette humaine placée à côté. Une lueur les entoure.</title>
+            <defs>
+              <radialGradient id="find-halo">
+                <stop offset="0" stop-color="#FFFDAC" stop-opacity=".85"/>
+                <stop offset=".38" stop-color="#BF03FE" stop-opacity=".5"/>
+                <stop offset="1" stop-color="#BF03FE" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <circle class="find__halo glow glow--swell" cx="380" cy="400" r="330" fill="url(#find-halo)"/>
+
+            <g class="find__rings" data-find="rings" data-cx="380" data-cy="612" fill="none" stroke="#FFFB73" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="380" cy="612" rx="150" ry="42" stroke-opacity=".72"/>
+              <ellipse cx="380" cy="612" rx="235" ry="66" stroke-opacity=".6"/>
+              <ellipse cx="380" cy="612" rx="330" ry="92" stroke-opacity=".48"/>
+              <ellipse cx="380" cy="612" rx="435" ry="122" stroke-opacity=".37"/>
+              <ellipse cx="380" cy="612" rx="550" ry="154" stroke-opacity=".27"/>
+              <ellipse cx="380" cy="612" rx="675" ry="189" stroke-opacity=".18"/>
+            </g>
+
+            <g stroke="#FFFB73" stroke-width="4" stroke-linejoin="round">
+              <polygon points="236,610 220,530 252,492 276,536 274,610" fill="#BF03FE" fill-opacity=".55"/>
+              <polygon points="518,610 534,526 564,496 580,544 568,610" fill="#BF03FE" fill-opacity=".55"/>
+              <polygon points="286,610 244,440 284,362 326,422 334,610" fill="#BF03FE" fill-opacity=".62"/>
+              <polygon points="424,610 452,410 494,322 528,422 506,610" fill="#BF03FE" fill-opacity=".62"/>
+              <polygon points="342,610 322,300 378,150 430,290 420,610" fill="#D75CFF" fill-opacity=".74"/>
+            </g>
+            <g class="find__core glow" fill="#FFFDAC">
+              <polygon points="378,150 430,290 420,610 382,610"/>
+              <polygon points="284,362 326,422 334,610 308,610"/>
+              <polygon points="494,322 528,422 506,610 482,610"/>
+            </g>
+            <path d="M378 150 382 610M284 362 308 610M494 322 482 610M252 492 256 610M564 496 554 610" fill="none" stroke="#FFFB73" stroke-width="2.5" stroke-opacity=".85" stroke-linecap="round"/>
+            <path d="M-60 612Q120 604 240 613T480 610T700 614T780 609" fill="none" stroke="#FFFB73" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- La silhouette : 1,8 m, à la même échelle que la structure. -->
+            <g transform="translate(-127 -110) scale(1.44)">
+              <g fill="#fff">
+                <rect x="131" y="374" width="18" height="58" rx="7" fill-opacity=".7"/>
+                <circle cx="172" cy="343" r="23"/>
+                <rect x="146" y="366" width="52" height="80" rx="17"/>
+                <rect x="197" y="372" width="15" height="60" rx="7.5"/>
+                <rect x="149" y="438" width="19" height="62" rx="8"/>
+                <rect x="176" y="438" width="19" height="62" rx="8"/>
+              </g>
+              <rect x="157" y="333" width="30" height="15" rx="7.5" fill="#22002E"/>
+            </g>
+
+            <!-- La cote : 3,2 m, du sol au sommet. -->
+            <g aria-hidden="true">
+              <path d="M396 150H618" fill="none" stroke="#FFFB73" stroke-width="2" stroke-opacity=".6" stroke-dasharray="3 9" stroke-linecap="round"/>
+              <path d="M626 150H654M626 610H654M640 150V610" fill="none" stroke="#FDF606" stroke-width="3" stroke-linecap="round"/>
+              <text class="find__dim" x="640" y="126" text-anchor="middle">3,2 m</text>
+            </g>
+          </svg>
+          <figcaption>
+            Illustration de notre cellule, d'après les descriptions et les relevés de l'équipage.
+            La silhouette donne l'échelle. La lueur suit le rythme mesuré, sans être synchronisée avec la structure.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== Le cycle lumineux, au rythme mesuré =====
+      Un repère traverse la jauge en 47 secondes ; decouverte.js écrit le
+      temps restant avant le prochain maximum. Sans JavaScript, la phrase
+      ci-dessous reste telle quelle.
+    -->
+    <aside class="cycle" aria-label="Cycle lumineux de la structure">
+      <div class="wrap cycle__inner">
+        <p class="cycle__label"><span class="cycle__lamp glow" aria-hidden="true"></span>Cycle lumineux · 47&nbsp;s</p>
+        <div class="cycle__track" aria-hidden="true">
+          <i class="cycle__dot"></i>
+        </div>
+        <p class="cycle__next" data-find="next">Un maximum de lumière toutes les 47&nbsp;secondes</p>
+      </div>
+    </aside>
+
+    <!-- ===== 01 · L'essentiel ===== -->
+    <section class="section find__sec" id="essentiel" aria-labelledby="essentiel-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">01</span>L'essentiel</p>
+          <h2 class="section__title" id="essentiel-titre">Ce que n<span class="accent">o</span>us savons</h2>
+          <p class="section__intro">Quatre chiffres vérifiés, six faits établis, et tout ce qui reste à établir. Nous ne publions que ce qui est observé et mesuré.</p>
+        </header>
+
+        <ul class="keys">
+          <li class="key reveal">
+            <p class="key__value">3,2<small>&nbsp;m</small></p>
+            <p class="key__label">de haut</p>
+            <p class="key__source">Mesuré · 04/12, 00:01</p>
+          </li>
+          <li class="key reveal">
+            <p class="key__value">47<small>&nbsp;s</small></p>
+            <p class="key__label">entre deux maximums de lumière</p>
+            <p class="key__source">Mesuré · 04/12, 00:01</p>
+          </li>
+          <li class="key reveal">
+            <p class="key__value">3<small>&nbsp;min&nbsp;</small>42<small>&nbsp;s</small></p>
+            <p class="key__label">de signal capté depuis l'orbite</p>
+            <p class="key__source">Mesuré · 03/12, 18:31</p>
+          </li>
+          <li class="key reveal">
+            <p class="key__value">0</p>
+            <p class="key__label">fréquence comparable dans les bases de données connues</p>
+            <p class="key__source">Vérifié · 03/12, 18:31</p>
+          </li>
+        </ul>
+
+        <div class="ledger">
+          <article class="ledger__col ledger__col--known reveal" aria-labelledby="etabli-titre">
+            <h3 id="etabli-titre">Ce qui est établi</h3>
+            <ul>
+              <li>Une structure cristalline, translucide, se dresse dans le secteur 7 de la vallée d'Aurelia.</li>
+              <li>Elle mesure 3,2&nbsp;mètres de haut.</li>
+              <li>Elle émet de la lumière selon un cycle régulier de 47&nbsp;secondes.</li>
+              <li>Elle génère un champ électromagnétique faible, mais mesurable.</li>
+              <li>Le signal capté le 03/12 à 18:31 venait d'elle.</li>
+              <li>Ce n'est ni un artefact de mesure, ni une erreur d'instrument.</li>
+            </ul>
+          </article>
+
+          <article class="ledger__col ledger__col--open reveal" aria-labelledby="ouvert-titre">
+            <h3 id="ouvert-titre">Ce qui reste à établir</h3>
+            <ul>
+              <li>Son origine.</li>
+              <li>Sa composition.</li>
+              <li>Ce qui produit sa lumière et son champ électromagnétique.</li>
+              <li>Pourquoi 47&nbsp;secondes, et si ce rythme varie.</li>
+              <li>Si elle est unique.</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="find__terms reveal">
+          À ce stade, nous parlons d'une <strong>structure d'origine inconnue</strong>&nbsp;: une anomalie géologique active,
+          un phénomène naturel inexpliqué. Ces mots disent exactement ce que disent les mesures, et rien de plus.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== 02 · Chronologie ===== -->
+    <section class="section find__sec find__sec--deep" id="chronologie" aria-labelledby="chronologie-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">02</span>Chronologie</p>
+          <h2 class="section__title" id="chronologie-titre">Cinq heures et demie<br>p<span class="accent">o</span>ur comprendre</h2>
+          <p class="section__intro">Du premier signal à la confirmation&nbsp;: quatre moments, dans l'ordre, à l'heure du Centre de Contrôle Aurora.</p>
+        </header>
+
+        <ol class="chrono">
+          <li class="moment reveal">
+            <p class="moment__time"><span class="moment__day">03/12</span>18:31</p>
+            <div class="moment__body">
+              <p class="moment__tag">Détection</p>
+              <h3>Un signal que rien n'explique</h3>
+              <p>Les systèmes de l'Odyssey IV captent un signal électromagnétique anormal. Il dure <strong>3&nbsp;min&nbsp;42&nbsp;s</strong> et vient de la vallée d'Aurelia, secteur 7. Sa fréquence ne figure dans aucune base de données connue. L'équipage est informé, l'analyse commence.</p>
+            </div>
+          </li>
+
+          <li class="moment reveal">
+            <p class="moment__time"><span class="moment__day">03/12</span>19:46</p>
+            <div class="moment__body">
+              <p class="moment__tag">Décision</p>
+              <h3>Aller voir sur place</h3>
+              <p>Le signal est trop régulier pour être un simple bruit. Le Dr. S. Patel, chef scientifique, demande une sortie d'investigation. La Cdt. E. Ripley, commandante de mission, en évalue les risques. La sortie aura lieu le soir même, à pied.</p>
+            </div>
+          </li>
+
+          <li class="moment reveal">
+            <p class="moment__time"><span class="moment__day">03/12</span>22:01</p>
+            <div class="moment__body">
+              <p class="moment__tag">Contact visuel</p>
+              <h3>«&nbsp;Ce n'est pas rocheux&nbsp;»</h3>
+              <p>Le Lt. A. Laurent et la Spc. T. Wong approchent du secteur 7. À 200&nbsp;mètres, quelque chose reflète la lumière. Ils avancent.</p>
+              <blockquote class="moment__quote">
+                <p>«&nbsp;C'est... c'est une formation cristalline. Jamais vu ça. Elle est translucide, haute d'environ 3&nbsp;mètres, et elle... elle pulse. Faiblement, mais de manière régulière.&nbsp;»</p>
+                <footer>L'équipe au sol · transmission du 03/12, 22:01</footer>
+              </blockquote>
+              <p class="moment__more"><a href="eva.html">Revoir la sortie pas à pas&nbsp;: le suivi de l'EVA <span aria-hidden="true">→</span></a></p>
+            </div>
+          </li>
+
+          <li class="moment moment--key reveal">
+            <p class="moment__time"><span class="moment__day">04/12</span>00:01</p>
+            <div class="moment__body">
+              <p class="moment__tag">Confirmation</p>
+              <h3>Une découverte scientifique majeure</h3>
+              <p>Les mesures sont faites. La structure s'élève à <strong>3,2&nbsp;mètres</strong>. Elle émet de la lumière selon un cycle de <strong>47&nbsp;secondes</strong> et génère un champ électromagnétique faible, mais mesurable. Le signal de 18:31 venait de là. Le CCA active le protocole NOVA, sa procédure pour les observations vérifiées qui sortent de l'ordinaire.</p>
+              <blockquote class="moment__quote">
+                <p>«&nbsp;Ce n'est pas un artefact. Ce n'est pas un bug. C'est quelque chose de fondamentalement nouveau.&nbsp;»</p>
+                <footer>Transmission de l'Odyssey IV · 04/12, 00:01</footer>
+              </blockquote>
+            </div>
+          </li>
+
+          <!-- La suite : copier un <li class="moment reveal"> ci-dessus, au-dessus de cet emplacement. -->
+          <li class="moment moment--next reveal">
+            <p class="moment__time"><span class="moment__day">À suivre</span><span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
+            <div class="moment__body">
+              <p>Les prochaines étapes s'ajouteront ici, dès qu'elles seront vérifiées par le CCA.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 03 · Visuels et données ===== -->
+    <section class="section find__sec" id="donnees" aria-labelledby="donnees-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">03</span>Visuels et données</p>
+          <h2 class="section__title" id="donnees-titre">Les relevés,<br>sans interprétati<span class="accent">o</span>n</h2>
+          <p class="section__intro">Ce que l'équipage a vu et mesuré, mis en images par notre cellule. Chaque visuel précise ce qu'il montre, et ce qu'il ne montre pas.</p>
+        </header>
+
+        <div class="plates">
+          <!-- Le cycle : une courbe schématique, un repère qui la parcourt en 47 secondes. -->
+          <figure class="plate plate--wide reveal">
+            <header class="plate__head">
+              <p class="plate__num">Planche 1</p>
+              <h3>Le cycle lumineux</h3>
+            </header>
+            <div class="plate__split">
+            <svg class="chart" viewBox="0 0 720 290" role="img" aria-labelledby="courbe-desc" focusable="false">
+              <title id="courbe-desc">Courbe de la lumière émise pendant un cycle de 47 secondes : elle part du minimum, monte jusqu'au maximum au milieu du cycle, puis redescend.</title>
+              <g class="chart__grid" aria-hidden="true">
+                <path d="M60 30H690M60 130H690M60 230H690"/>
+                <path d="M60 30V236M194 224V236M328.1 224V236M462.1 224V236M596.2 224V236M690 30V236"/>
+              </g>
+              <path class="chart__max" d="M375 30V230" aria-hidden="true"/>
+              <path class="chart__curve" d="M60.0 230.0 73.4 229.1 86.8 226.4 100.2 222.1 113.6 216.0 127.0 208.5 140.4 199.5 153.8 189.3 167.2 178.1 180.6 165.9 194.0 153.2 207.4 140.0 220.9 126.7 234.3 113.4 247.7 100.4 261.1 87.9 274.5 76.2 287.9 65.4 301.3 55.8 314.7 47.6 328.1 40.7 341.5 35.5 354.9 32.0 368.3 30.2 381.7 30.2 395.1 32.0 408.5 35.5 421.9 40.7 435.3 47.6 448.7 55.8 462.1 65.4 475.5 76.2 488.9 87.9 502.3 100.4 515.7 113.4 529.1 126.7 542.6 140.0 556.0 153.2 569.4 165.9 582.8 178.1 596.2 189.3 609.6 199.5 623.0 208.5 636.4 216.0 649.8 222.1 663.2 226.4 676.6 229.1 690.0 230.0"/>
+              <g class="chart__cursor" aria-hidden="true">
+                <path d="M60 30V230"/>
+                <circle class="chart__dot" cx="60" cy="230" r="9"/>
+              </g>
+              <g class="chart__labels" aria-hidden="true">
+                <text x="60" y="262" text-anchor="middle">0</text>
+                <text x="194" y="262" text-anchor="middle">10</text>
+                <text x="328.1" y="262" text-anchor="middle">20</text>
+                <text x="462.1" y="262" text-anchor="middle">30</text>
+                <text x="596.2" y="262" text-anchor="middle">40</text>
+                <text x="690" y="262" text-anchor="middle">47 s</text>
+                <text x="50" y="36" text-anchor="end">max</text>
+                <text x="50" y="236" text-anchor="end">min</text>
+                <text x="375" y="20" text-anchor="middle">maximum · 23,5 s</text>
+              </g>
+            </svg>
+            <dl class="readout">
+              <div>
+                <dt>Période mesurée</dt>
+                <dd>47&nbsp;s</dd>
+              </div>
+              <div class="js-only">
+                <dt>Phase</dt>
+                <dd data-find="phase">…</dd>
+              </div>
+              <div class="js-only">
+                <dt>Prochain maximum</dt>
+                <dd data-find="countdown">…</dd>
+              </div>
+              <div class="js-only">
+                <dt>Cycles depuis votre arrivée</dt>
+                <dd data-find="count">0</dd>
+              </div>
+            </dl>
+            </div>
+            <figcaption>
+              Courbe schématique&nbsp;: elle montre le rythme mesuré, 47&nbsp;secondes entre deux maximums, pas l'intensité réelle.
+              Le repère suit ce rythme sur votre horloge&nbsp;; il n'est pas synchronisé avec la structure.
+            </figcaption>
+          </figure>
+
+          <!-- La structure : l'illustration réalisée pour le suivi de l'EVA. -->
+          <figure class="plate reveal">
+            <header class="plate__head">
+              <p class="plate__num">Planche 2</p>
+              <h3>La structure</h3>
+            </header>
+            <img class="plate__view" src="assets/img/eva/formation.svg" width="800" height="600" loading="lazy" decoding="async"
+                 alt="Dessin de la structure : un faisceau de cristaux translucides dressés sur le sol, à côté d'une silhouette humaine. Une lueur les entoure.">
+            <figcaption>
+              Illustration de notre cellule, d'après la description transmise à 22:01&nbsp;: translucide, cristalline, une lueur faible et régulière.
+              Ici, la lueur est accélérée dix fois.
+            </figcaption>
+          </figure>
+
+          <!-- Le lieu : la carte du suivi de l'EVA, avec deux repères. -->
+          <figure class="plate reveal">
+            <header class="plate__head">
+              <p class="plate__num">Planche 3</p>
+              <h3>Le secteur 7</h3>
+            </header>
+            <div class="spot">
+              <img class="plate__view" src="assets/img/eva/secteur-7.svg" width="1000" height="720" loading="lazy" decoding="async"
+                   alt="Carte du relief de la vallée d'Aurelia. La structure se trouve au nord-est, dans le secteur 7 ; le point de pose de l'équipe, au sud-ouest ; un lac, au sud.">
+              <svg class="spot__lines" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <polygon points="735,262 735,64 986,64 986,400 862,400" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <p class="spot__name" style="--x:86%;--y:8.9%" aria-hidden="true">Secteur 7</p>
+              <p class="spot__name spot__name--water" style="--x:74.5%;--y:87%" aria-hidden="true">Le lac</p>
+              <p class="spot__mark spot__mark--find" style="--x:88.4%;--y:32.8%" aria-hidden="true"><i class="spot__ring"></i><span>La structure</span></p>
+              <p class="spot__mark" style="--x:10.4%;--y:81.9%" aria-hidden="true"><i></i><span>Point de pose</span></p>
+            </div>
+            <figcaption>
+              Vallée d'Aurelia, à la surface de Kepler-452c. Carte de notre cellule&nbsp;: le relief y est reconstitué.
+              <a href="eva.html#carte">Ouvrir la carte interactive <span aria-hidden="true">→</span></a>
+            </figcaption>
+          </figure>
+
+          <!-- Le signal : sa durée, minute par minute. Son tracé n'est pas publié. -->
+          <figure class="plate plate--wide reveal">
+            <header class="plate__head">
+              <p class="plate__num">Planche 4</p>
+              <h3>Le signal du 03/12</h3>
+            </header>
+            <!-- Une bande par minute entamée (--w : sa durée en secondes), repérée par son début. -->
+            <ol class="span" aria-hidden="true">
+              <li style="--w:60"><span>0</span></li>
+              <li style="--w:60"><span>1 min</span></li>
+              <li style="--w:60"><span>2 min</span></li>
+              <li style="--w:42"><span>3 min</span></li>
+            </ol>
+            <p class="span__end" aria-hidden="true">Fin&nbsp;: 3 min 42 s</p>
+            <figcaption>
+              Le signal électromagnétique capté à 18:31 a duré 3&nbsp;min&nbsp;42&nbsp;s. Cette frise représente sa durée&nbsp;;
+              sa fréquence, non répertoriée, et son tracé ne sont pas publiés à ce stade.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Le tableau des relevés : une ligne par grandeur, avec son statut et sa source. -->
+        <div class="readings reveal">
+          <h3 id="releves-titre">Tableau des relevés</h3>
+          <table aria-labelledby="releves-titre">
+            <thead>
+              <tr>
+                <th scope="col">Grandeur</th>
+                <th scope="col">Valeur</th>
+                <th scope="col">Statut</th>
+                <th scope="col">Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Hauteur</th>
+                <td data-label="Valeur">3,2&nbsp;m</td>
+                <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
+                <td data-label="Source">Transmission du 04/12, 00:01</td>
+              </tr>
+              <tr>
+                <th scope="row">Aspect</th>
+                <td data-label="Valeur">Cristallin, translucide</td>
+                <td data-label="Statut"><span class="state state--seen">Observé</span></td>
+                <td data-label="Source">Transmission du 03/12, 22:01</td>
+              </tr>
+              <tr>
+                <th scope="row">Cycle lumineux</th>
+                <td data-label="Valeur">47&nbsp;s, régulier</td>
+                <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
+                <td data-label="Source">Transmission du 04/12, 00:01</td>
+              </tr>
+              <tr>
+                <th scope="row">Champ électro&shy;magnétique</th>
+                <td data-label="Valeur">Faible, mais mesurable</td>
+                <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
+                <td data-label="Source">Transmission du 04/12, 00:01</td>
+              </tr>
+              <tr>
+                <th scope="row">Signal du 03/12</th>
+                <td data-label="Valeur">3&nbsp;min&nbsp;42&nbsp;s, fréquence non répertoriée</td>
+                <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
+                <td data-label="Source">Systèmes de l'Odyssey IV, 03/12, 18:31</td>
+              </tr>
+              <tr>
+                <th scope="row">Localisation</th>
+                <td data-label="Valeur">Vallée d'Aurelia, secteur 7</td>
+                <td data-label="Statut"><span class="state state--seen">Observé</span></td>
+                <td data-label="Source">Équipe au sol, 03/12, 22:01</td>
+              </tr>
+              <tr>
+                <th scope="row">Composition</th>
+                <td data-label="Valeur">Non déterminée</td>
+                <td data-label="Statut"><span class="state state--open">Inconnu</span></td>
+                <td data-label="Source">Analyse en cours</td>
+              </tr>
+              <tr>
+                <th scope="row">Origine</th>
+                <td data-label="Valeur">Non déterminée</td>
+                <td data-label="Statut"><span class="state state--open">Inconnu</span></td>
+                <td data-label="Source">Analyse en cours</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 04 · Questions fréquentes ===== -->
+    <section class="section find__sec find__sec--deep" id="questions" aria-labelledby="questions-titre">
+      <div class="wrap faq">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">04</span>Questions fréquentes</p>
+          <h2 class="section__title" id="questions-titre">V<span class="accent">o</span>s questions,<br>nos réponses</h2>
+          <p class="section__intro">Dix questions que tout le monde se pose. Quand nous ne savons pas, nous l'écrivons.</p>
+        </header>
+
+        <div class="faq__list">
+          <details class="faq__item reveal" open>
+            <summary>Qu'a-t-on découvert, exactement&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Une structure cristalline, translucide, haute de 3,2&nbsp;mètres, dans la vallée d'Aurelia, à la surface de Kepler-452c. Elle émet de la lumière selon un cycle de 47&nbsp;secondes et génère un champ électromagnétique faible, mais mesurable. Son origine est inconnue.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Où et quand a-t-elle été trouvée&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Dans le secteur 7 de la vallée d'Aurelia. Le Lt. A. Laurent et la Spc. T. Wong l'ont aperçue le 03/12 à 22:01, pendant une sortie à pied. Les mesures ont été confirmées le 04/12 à 00:01.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Sait-on ce que c'est&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Non. Nous savons ce qu'elle mesure, ce qu'elle émet et où elle se trouve. Nous ne savons ni de quoi elle est faite, ni comment elle s'est formée. C'est pourquoi nous parlons d'une structure d'origine inconnue et d'un phénomène naturel inexpliqué&nbsp;: c'est l'état exact de nos connaissances.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Pourquoi émet-elle de la lumière&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Nous ne le savons pas. Ce qui est mesuré, c'est le rythme&nbsp;: un maximum toutes les 47&nbsp;secondes, régulièrement. Ce qui produit cette lumière reste à établir.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Quel est le lien avec le signal du 3 décembre&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Le signal électromagnétique capté à 18:31 venait de la structure. Il avait duré 3&nbsp;min&nbsp;42&nbsp;s, sur une fréquence qui ne figure dans aucune base de données connue. Sur place, l'équipe a mesuré le champ électromagnétique que la structure génère.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>L'équipage court-il un risque&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Le champ électromagnétique mesuré est faible. Avant la sortie, la commandante E. Ripley en a évalué les risques. Toute information nouvelle sur la sécurité de l'équipage sera publiée ici.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Que penser des hypothèses qui circulent&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Elles vont plus vite que les mesures. À ce jour, aucune donnée ne permet d'attribuer une origine à la structure. Nous ne commentons pas les hypothèses&nbsp;: nous publions les faits vérifiés, et nous dirons clairement ce qui change.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Les images de cette page sont-elles réelles&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Ce sont des illustrations de notre cellule, réalisées d'après les descriptions et les relevés transmis par l'équipage. Chacune est signalée comme telle. Tout document d'origine publié ici le sera aussi.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Que va-t-il se passer maintenant&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>L'analyse des relevés se poursuit. La suite des opérations sera annoncée par le Centre de Contrôle Aurora. Chaque information vérifiée sera ajoutée à cette page, dans la rubrique <a href="#mises-a-jour">Mises à jour</a>.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Pourquoi des mots aussi prudents&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Parce qu'une découverte de cette portée se raconte avec exactitude. Le CCA a activé le protocole NOVA, pour Notification d'Observation Vérifiée Anomale&nbsp;: nous ne publions que ce qui est observé et mesuré, avec des mots qui ne disent rien de plus que les données.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 05 · Mises à jour, et bloc pour les médias ===== -->
+    <section class="section find__sec" id="mises-a-jour" aria-labelledby="maj-titre">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">05</span>Mises à jour</p>
+          <h2 class="section__title" id="maj-titre">La suite<br>s'écrira ici</h2>
+          <p class="section__intro">Cette page reste ouverte. Chaque information nouvelle y sera ajoutée, datée, dès sa vérification par la direction du CCA.</p>
+        </header>
+
+        <div class="follow">
+          <div class="find__panel reveal" role="group" aria-labelledby="fil-titre">
+            <header class="find__panel-head">
+              <h3 id="fil-titre">Fil des mises à jour</h3>
+              <p class="find__last">Dernière&nbsp;: <span data-find="updated">04/12 · 00:01</span></p>
+            </header>
+
+            <!--
+              Les plus récentes en haut, juste sous l'emplacement « À venir ».
+              Modèle d'une mise à jour, à copier :
+              <li class="update">
+                <p class="update__time">JJ/MM · HH:MM</p>
+                <p>Ce qui est vérifié, en une ou deux phrases.</p>
+              </li>
+              Penser à la date des éléments data-find="updated" (ici et dans le héro).
+            -->
+            <ol class="updates">
+              <li class="update update--next">
+                <p class="update__time">À venir<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
+                <p>La prochaine information vérifiée s'affichera ici.</p>
+              </li>
+              <li class="update">
+                <p class="update__time">04/12 · 00:01</p>
+                <p>Découverte confirmée. Premières mesures publiées&nbsp;: 3,2&nbsp;m de haut, cycle lumineux de 47&nbsp;s, champ électromagnétique faible, mais mesurable. Le signal du 03/12 venait de la structure.</p>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Trois emplacements réservés : ils se rempliront au fil des transmissions. -->
+          <ul class="slots" aria-label="Informations attendues">
+            <li class="slot reveal">
+              <p class="slot__state">En attente<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
+              <h3>Analyse des relevés</h3>
+              <p>Composition, origine du cycle, nature du champ&nbsp;: les résultats seront publiés ici.</p>
+            </li>
+            <li class="slot reveal">
+              <p class="slot__state">En attente<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
+              <h3>Documents d'origine</h3>
+              <p>Images et relevés transmis par l'équipage, dès leur validation.</p>
+            </li>
+            <li class="slot reveal">
+              <p class="slot__state">En attente<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
+              <h3>Suite des opérations</h3>
+              <p>Les prochaines étapes de la mission autour du secteur 7.</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Pour les médias : de quoi citer la découverte sans la déformer. -->
+        <aside class="press reveal" id="medias" aria-labelledby="medias-titre">
+          <header class="press__head">
+            <p class="press__tag">Pour les médias</p>
+            <h3 id="medias-titre">Citer la découverte, sans la déformer</h3>
+          </header>
+
+          <div class="press__grid">
+            <div class="press__block press__block--wide">
+              <h4>L'essentiel en une phrase</h4>
+              <p class="press__line" data-find="summary">Dans la nuit du 3 au 4 décembre, l'équipage de l'Odyssey IV a identifié à la surface de Kepler-452c une structure cristalline d'origine inconnue, haute de 3,2 mètres, qui émet de la lumière selon un cycle de 47 secondes et génère un champ électromagnétique faible, mais mesurable.</p>
+              <p class="press__copy js-only">
+                <button class="press__button" type="button" data-find="copy">Copier la phrase</button>
+                <span class="press__done" data-find="copied" role="status"></span>
+              </p>
+            </div>
+
+            <div class="press__block">
+              <h4>Les termes exacts</h4>
+              <ul>
+                <li>Structure d'origine inconnue</li>
+                <li>Phénomène naturel inexpliqué</li>
+                <li>Découverte scientifique majeure</li>
+                <li>Anomalie géologique active</li>
+              </ul>
+            </div>
+
+            <div class="press__block">
+              <h4>Les chiffres vérifiés</h4>
+              <ul>
+                <li>Hauteur&nbsp;: 3,2&nbsp;m</li>
+                <li>Cycle lumineux&nbsp;: 47&nbsp;s</li>
+                <li>Signal du 03/12&nbsp;: 3&nbsp;min&nbsp;42&nbsp;s</li>
+                <li>Contact visuel&nbsp;: 03/12, 22:01</li>
+                <li>Confirmation&nbsp;: 04/12, 00:01</li>
+              </ul>
+            </div>
+
+            <div class="press__block">
+              <h4>Ce que nous n'affirmons pas</h4>
+              <p>Nous n'attribuons aucune origine à la structure et nous ne commentons aucune hypothèse. Ce qui n'est pas sur cette page n'est pas vérifié.</p>
+            </div>
+
+            <div class="press__block">
+              <h4>Sources et crédits</h4>
+              <p>Transmissions de l'Odyssey IV des 03/12 (18:31, 22:01) et 04/12 (00:01), vérifiées par le CCA. Visuels&nbsp;: illustrations MARCORP · CCA.</p>
+            </div>
+          </div>
+        </aside>
+
+        <p class="find__back">
+          <a href="eva.html">Le suivi de l'EVA du secteur 7 <span aria-hidden="true">→</span></a>
+          <a href="index.html#alerte">La veille du signal, sur l'accueil <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Pied de page ===== -->
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img class="site-footer__logo" src="assets/img/logo.svg" width="306" height="195" alt="">
+        <p class="site-footer__name">MARCORP</p>
+        <p>Cellule de communication du Centre de Contrôle Aurora.</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Navigation de pied de page">
+        <h2 class="site-footer__heading">Navigation</h2>
+        <ul>
+          <li><a href="decouverte.html" aria-current="page">La découverte</a></li>
+          <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="index.html#mission">Mission</a></li>
+          <li><a href="index.html#equipage">Équipage</a></li>
+          <li><a href="index.html#transmission">Transmission</a></li>
+          <li><a href="index.html#galerie">Galerie</a></li>
+          <li><a href="index.html#journal">Journal</a></li>
+          <li><a href="index.html#a-propos">À propos</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__credits">
+        <h2 class="site-footer__heading">Crédits</h2>
+        <p>
+          Site conçu et réalisé par la cellule MARCORP&nbsp;:
+          Emma Araujo, Enzo Dudezert, Tom Mangeret, Helio Martone,
+          Julien Rougerie, Milan Trapy et Samuel Younes,
+          étudiants du BUT MMI à l'IUT Bordeaux Montaigne.
+        </p>
+        <p>
+          Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
+          un projet du réseau des départements MMI de France.
+          Univers, mission et personnages fictifs. Illustrations, carte et schémas de la découverte&nbsp;: créations de la cellule.
+        </p>
+        <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <p>© 2026 MARCORP · Mission AURORA</p>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=14" defer></script>
+  <script src="assets/js/decouverte.js?v=1" defer></script>
+</body>
+</html>

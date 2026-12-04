@@ -11,12 +11,6 @@
   display: none !important;
 }
 
-/* Dans le menu, la page où l'on se trouve est soulignée. */
-.site-nav .nav-here {
-  border-bottom-color: var(--citrus);
-  color: var(--citrus);
-}
-
 /* Les pastilles de type : observation, prélèvement, image, mesure… */
 .badge {
   margin: 0;
@@ -1171,7 +1165,11 @@
   }
 }
 
+/* Deux liens de sortie : vers la découverte, vers l'accueil. */
 .data__back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
   margin-top: 2.5rem;
 }
 

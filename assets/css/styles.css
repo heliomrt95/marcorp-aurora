@@ -249,11 +249,17 @@ h3,
   border-bottom-color: var(--citrus);
 }
 
-/* L'entrée « Alerte » : en jaune, précédée du voyant qui pulse. */
+/* L'entrée « Découverte » : en jaune, précédée du voyant qui pulse. */
 .site-nav .nav-alert {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  color: var(--citrus);
+}
+
+/* Sur eva.html et decouverte.html, la page où l'on se trouve est soulignée. */
+.site-nav .nav-here {
+  border-bottom-color: var(--citrus);
   color: var(--citrus);
 }
 
@@ -281,8 +287,8 @@ h3,
   box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
 }
 
-/* Huit entrées de menu : en dessous de 1140 px, elles passent dans le menu déroulant. */
-@media (max-width: 1139px) {
+/* Huit entrées de menu : en dessous de 1180 px, elles passent dans le menu déroulant. */
+@media (max-width: 1179px) {
   .js .nav-toggle {
     display: inline-flex;
   }
@@ -2563,43 +2569,137 @@ html:has(.lightbox[open]) {
   }
 }
 
-/* ---------- Appel vers le suivi de l'EVA (eva.html) ---------- */
+/* ---------- À la une : la découverte du secteur 7 (decouverte.html) ---------- */
 
-.direct {
-  background-color: var(--deep);
+/* Le fond de nuit de la page de la découverte, pour l'annoncer dès l'accueil. */
+.feature {
+  position: relative;
+  overflow: hidden;
+  background-color: #22002E;
   border-bottom: 2px solid var(--line);
 }
 
-.direct__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.8rem 1.75rem;
-  padding-block: 1.15rem;
+/* La lueur de la structure, sur le côté. */
+.feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(55% 120% at 88% 50%, rgb(191 3 254 / 0.32), transparent 70%);
+  pointer-events: none;
 }
 
-.direct__tag {
+.feature__inner {
+  position: relative;
+  display: grid;
+  gap: 1.75rem 3rem;
+  padding-block: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.feature__tag {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0;
+  gap: 0.7rem;
+  margin: 0 0 1rem;
   color: var(--citrus);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.direct__text {
-  flex: 1 1 20rem;
+.feature__title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: clamp(2.7rem, 7vw, 4.6rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.feature__lead {
+  max-width: 40rem;
+  margin: 1.1rem 0 0;
   font-weight: 500;
 }
 
-.direct__link {
+.feature__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 1.5rem 0 0;
+}
+
+/* Trois repères : en ligne sous le texte, puis en colonne à côté. */
+.feature__keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--contour);
+  list-style: none;
+}
+
+.feature__keys li {
+  padding-top: 1rem;
+}
+
+.feature__keys li + li {
+  padding-left: 1rem;
+  border-left: 2px solid var(--contour);
+}
+
+.feature__keys b {
+  display: block;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  font-style: italic;
+  font-weight: 900;
+  font-synthesis: style;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.feature__keys small {
+  color: var(--paper);
+  font-size: 0.45em;
+}
+
+.feature__keys span {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+@media (min-width: 60rem) {
+  .feature__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .feature__keys {
+    grid-template-columns: 1fr;
+    border-top: 0;
+    border-left: 2px solid var(--line);
+  }
+
+  .feature__keys li,
+  .feature__keys li + li {
+    padding: 0.9rem 0 0.9rem 2rem;
+    border-left: 0;
+  }
+
+  .feature__keys li + li {
+    border-top: 2px solid var(--contour);
+  }
+}
+
+/* Un lien en forme de bouton : contour seul, ou plein pour l'action principale. */
+.cta {
+  display: inline-block;
   padding: 0.6rem 1.25rem;
   border: 2px solid var(--coast);
   border-radius: 999px;
@@ -2612,10 +2712,17 @@ html:has(.lightbox[open]) {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.direct__link:hover {
+.cta:hover,
+.cta--main {
   background: var(--citrus);
   border-color: var(--citrus);
   color: var(--land);
+}
+
+.cta--main:hover {
+  background: transparent;
+  border-color: var(--coast);
+  color: var(--paper);
 }
 
 /* ---------- Dernière alerte : veille du signal ---------- */
@@ -2778,6 +2885,10 @@ html:has(.lightbox[open]) {
   font-size: 0.88rem;
 }
 
+.watch__more {
+  margin: 1.4rem 0 0;
+}
+
 .updates {
   display: grid;
   gap: 0.9rem;
@@ -2794,6 +2905,15 @@ html:has(.lightbox[open]) {
 .update p {
   margin: 0;
   font-size: 0.97rem;
+}
+
+.update a {
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.update a:hover {
+  color: var(--citrus);
 }
 
 .update .update__time {

@@ -1,9 +1,12 @@
 <!doctype html>
 <!--
-  Mode dégradé (tempête solaire, protocole COM-DEGRAD) : c'est la classe
-  « is-degraded » ci-dessous qui l'active. La retirer rétablit le site normal.
+  Mode dégradé (tempête solaire, protocole COM-DEGRAD) : la tempête du 03/12
+  est en décroissance, le site s'ouvre donc en affichage normal. Le bouton du
+  bandeau (ou ?com=degrade dans l'adresse) remet le mode dégradé.
+  Nouvelle tempête : mettre STORM à true ci-dessous (et sur les autres pages)
+  et écrire class="is-degraded" sur <html> pour les visiteurs sans JavaScript.
 -->
-<html lang="fr" class="is-degraded">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,13 +19,13 @@
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 
   <script>
-    // « js » : le script tourne. « is-degraded » : mode dégradé, actif tant que
-    // la tempête dure, sauf si le visiteur a rétabli l'affichage normal avec le
-    // bouton du bandeau (choix retenu le temps de la visite) ou si l'adresse
-    // finit par ?com=normal. À l'inverse, ?com=degrade force le mode dégradé.
-    // Fin de la tempête : mettre STORM à false et retirer la classe de <html>.
+    // « js » : le script tourne. « is-degraded » : mode dégradé, actif tant
+    // qu'une tempête dure (STORM), sauf si le visiteur a rétabli l'affichage
+    // normal avec le bouton du bandeau (choix retenu le temps de la visite) ou
+    // si l'adresse finit par ?com=normal. À l'inverse, ?com=degrade force le
+    // mode dégradé. Tempête du 03/12 en décroissance : STORM est à false.
     (function (root) {
-      var STORM = true;
+      var STORM = false;
       var mode = null;
       try {
         mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
@@ -38,7 +41,7 @@
   <link rel="preload" as="image" type="image/webp" href="assets/img/map.webp" media="(min-width: 760px)">
   <link rel="preload" as="image" type="image/webp" href="assets/img/map-portrait.webp" media="(max-width: 759.98px)">
   <!-- « ?v= » : à incrémenter (ici et sur main.js) à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=13">
+  <link rel="stylesheet" href="assets/css/styles.css?v=14">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -66,8 +69,8 @@
           <span class="only-degraded">Alerte CCA</span>
           <span class="only-normal">CCA</span>
         </p>
-        <p class="alert__text only-degraded"><span class="alert__more">Seconde tempête solaire · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD actif</span></p>
-        <p class="alert__text only-normal">Affichage normal rétabli<span class="alert__more"> · La tempête solaire est toujours en cours</span></p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
         <p class="alert__signal only-degraded">
           <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
           <span aria-hidden="true">Liaison</span>
@@ -97,7 +100,7 @@
 
       <nav class="site-nav" id="nav" aria-label="Navigation principale">
         <ul>
-          <li><a class="nav-alert" href="#alerte"><span class="pulse" aria-hidden="true"></span>Alerte</a></li>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
           <li><a href="eva.html">EVA</a></li>
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
@@ -141,37 +144,49 @@
         <span>Alerte CCA<i class="ticker__sep"></i>Tempête solaire<i class="ticker__sep"></i>Communications dégradées<i class="ticker__sep"></i>Protocole COM-DEGRAD actif<i class="ticker__sep"></i>Li4is_n inst/ble<i class="ticker__sep"></i>R#cepti0n parti%lle<i class="ticker__sep"></i></span>
       </div>
       <div class="ticker__track only-normal">
-        <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
-        <span>Odyssey IV en orbite<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>1&nbsp;400 années-lumière<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i>Premier contact visuel<i class="ticker__sep"></i></span>
+        <span>Découverte scientifique majeure<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>Structure d'origine inconnue<i class="ticker__sep"></i>3,2 mètres<i class="ticker__sep"></i>Un cycle de 47 secondes<i class="ticker__sep"></i>Odyssey IV en orbite<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i></span>
+        <span>Découverte scientifique majeure<i class="ticker__sep"></i>Kepler-452c<i class="ticker__sep"></i>Structure d'origine inconnue<i class="ticker__sep"></i>3,2 mètres<i class="ticker__sep"></i>Un cycle de 47 secondes<i class="ticker__sep"></i>Odyssey IV en orbite<i class="ticker__sep"></i>6 astronautes<i class="ticker__sep"></i>8 milliards de témoins<i class="ticker__sep"></i></span>
       </div>
     </div>
 
-    <!-- ===== Appel vers le suivi de l'EVA (eva.html) ===== -->
-    <aside class="direct" aria-label="Sortie extravéhiculaire">
-      <div class="wrap direct__inner">
-        <p class="direct__tag"><span class="pulse" aria-hidden="true"></span>EVA · secteur 7</p>
-        <p class="direct__text">Laurent et Wong sont sortis explorer la vallée d'Aurelia. Le fil de la sortie, la carte du parcours, les images et les mesures sont réunis sur une page.</p>
-        <a class="direct__link" href="eva.html">Suivre l'EVA <span aria-hidden="true">→</span></a>
+    <!-- ===== À la une : la découverte du secteur 7 (decouverte.html) ===== -->
+    <section class="feature" aria-labelledby="une-titre">
+      <div class="wrap feature__inner">
+        <div class="feature__text">
+          <p class="feature__tag"><span class="pulse" aria-hidden="true"></span><span>À la une · Découverte scientifique majeure</span></p>
+          <h2 class="feature__title" id="une-titre">Une structure d'<span class="accent">o</span>rigine inconnue</h2>
+          <p class="feature__lead">Dans le secteur 7 de la vallée d'Aurelia, l'équipage de l'Odyssey IV a trouvé une structure cristalline qui émet de la lumière à intervalles réguliers. La chronologie, les données, les questions fréquentes&nbsp;: tout ce qui est vérifié est réuni sur une page.</p>
+          <p class="feature__links">
+            <a class="cta cta--main" href="decouverte.html">Voir la découverte <span aria-hidden="true">→</span></a>
+            <a class="cta" href="eva.html">Revoir l'EVA <span aria-hidden="true">→</span></a>
+          </p>
+        </div>
+        <ul class="feature__keys" aria-label="La découverte en trois repères">
+          <li><b>3,2<small>&nbsp;m</small></b><span>de haut</span></li>
+          <li><b>47<small>&nbsp;s</small></b><span>de cycle lumineux</span></li>
+          <li><b>00:01</b><span>confirmée le 04/12</span></li>
+        </ul>
       </div>
-    </aside>
+    </section>
 
     <!-- ===== Dernière alerte : veille du signal =====
       Niveau de diffusion : l'attribut « data-clearance » de la section.
         - "confidentiel" : le public sait qu'un signal anormal est suivi, mais
           la source, la durée et la fréquence sont masquées ;
         - "public" : ces informations s'affichent.
-      POUR PUBLIER : remplacer data-clearance="confidentiel" par "public".
-      Rien d'autre à toucher : les éléments « watch__private » disparaissent,
-      les éléments « watch__public » apparaissent.
-      Aperçu sans modifier le fichier : ajouter ?alerte=public à l'adresse.
+      Niveau actuel : "public", depuis la confirmation de la découverte
+      (04/12, 00:01). Les éléments « watch__private » sont masqués, les
+      éléments « watch__public » affichés.
+      Aperçu de l'autre version sans modifier le fichier : ajouter
+      ?alerte=confidentiel à l'adresse.
     -->
-    <section class="section watch" id="alerte" data-clearance="confidentiel" aria-labelledby="alerte-titre">
+    <section class="section watch" id="alerte" data-clearance="public" aria-labelledby="alerte-titre">
       <div class="wrap">
         <header class="section__head reveal">
           <p class="eyebrow"><span class="pulse" aria-hidden="true"></span><span>Dernière alerte</span></p>
-          <h2 class="section__title" id="alerte-titre">Signal an<span class="accent">o</span>rmal<br>détecté</h2>
+          <h2 class="section__title" id="alerte-titre">Signal an<span class="accent">o</span>rmal<span class="watch__private"><br>détecté</span><span class="watch__public">&nbsp;:<br>source identifiée</span></h2>
           <p class="section__intro watch__private">Les systèmes de l'Odyssey IV ont relevé un signal inhabituel. Nos équipes l'analysent. Nous ne publions que ce qui est vérifié&nbsp;: les détails suivront ici.</p>
-          <p class="section__intro watch__public">Les systèmes de l'Odyssey IV ont capté un signal électromagnétique qui ne figure dans aucune de nos bases de données. Voici ce qui est établi à ce stade.</p>
+          <p class="section__intro watch__public">Le 03/12, les systèmes de l'Odyssey IV ont capté un signal électromagnétique qui ne figure dans aucune de nos bases de données. Sa source est désormais identifiée&nbsp;: une structure cristalline, dans le secteur 7 de la vallée d'Aurelia.</p>
         </header>
 
         <div class="watch__grid">
@@ -202,7 +217,7 @@
             <dl class="facts">
               <div>
                 <dt>Statut</dt>
-                <dd><strong>Signal anormal détecté.</strong> Analyse en cours.</dd>
+                <dd><span class="watch__private"><strong>Signal anormal détecté.</strong> Analyse en cours.</span><span class="watch__public"><strong>Source identifiée.</strong> L'analyse se poursuit.</span></dd>
               </div>
               <div>
                 <dt>Détection</dt>
@@ -210,7 +225,7 @@
               </div>
               <div>
                 <dt>Source</dt>
-                <dd><span class="redact watch__private">Confidentiel</span><span class="watch__public">Vallée d'Aurelia, secteur 7.</span></dd>
+                <dd><span class="redact watch__private">Confidentiel</span><span class="watch__public">Vallée d'Aurelia, secteur 7&nbsp;: une structure cristalline de 3,2&nbsp;m.</span></dd>
               </div>
               <div>
                 <dt>Durée</dt>
@@ -222,17 +237,18 @@
               </div>
               <div>
                 <dt>Équipage</dt>
-                <dd>Informé.</dd>
+                <dd><span class="watch__private">Informé.</span><span class="watch__public">Sur place le 03/12 à 22:01&nbsp;: Lt. A. Laurent et Spc. T. Wong.</span></dd>
               </div>
             </dl>
 
             <p class="watch__note watch__private">Trois informations restent réservées tant que leur vérification n'est pas terminée.</p>
+            <p class="watch__more watch__public"><a class="cta cta--main" href="decouverte.html">La découverte, en détail <span aria-hidden="true">→</span></a></p>
           </article>
 
           <div class="watch__panel reveal" role="group" aria-labelledby="alerte-suivi">
             <header class="watch__head">
               <h3 id="alerte-suivi">Mises à jour</h3>
-              <p class="watch__last">Dernière&nbsp;: 03/12 · 18:31</p>
+              <p class="watch__last">Dernière&nbsp;: <span class="watch__private">03/12 · 18:31</span><span class="watch__public">04/12 · 00:01</span></p>
             </header>
 
             <!--
@@ -243,12 +259,20 @@
                 <p>Ce qui est vérifié, en une ou deux phrases.</p>
               </li>
               Une mise à jour réservée à la version publique : class="update watch__public".
-              Penser à la date de « Dernière » ci-dessus.
+              Penser à la date de « Dernière » ci-dessus (version publique).
             -->
             <ol class="updates">
               <li class="update update--next">
                 <p class="update__time">À venir<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
                 <p>Cet espace accueillera chaque information vérifiée, dès sa validation par la direction du CCA.</p>
+              </li>
+              <li class="update watch__public">
+                <p class="update__time">04/12 · 00:01</p>
+                <p>Source confirmée&nbsp;: le signal venait d'une structure cristalline de 3,2&nbsp;m, qui émet de la lumière selon un cycle de 47&nbsp;s. <a href="decouverte.html">Voir la découverte</a>.</p>
+              </li>
+              <li class="update watch__public">
+                <p class="update__time">03/12 · 22:01</p>
+                <p>L'équipe envoyée dans le secteur 7 aperçoit une formation cristalline, translucide, haute d'environ 3&nbsp;mètres. <a href="eva.html">Revoir l'EVA</a>.</p>
               </li>
               <li class="update">
                 <p class="update__time">03/12 · 18:31</p>
@@ -696,8 +720,9 @@
       <nav class="site-footer__nav" aria-label="Navigation de pied de page">
         <h2 class="site-footer__heading">Navigation</h2>
         <ul>
-          <li><a href="#alerte">Dernière alerte</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
           <li><a href="eva.html">EVA du secteur 7</a></li>
+          <li><a href="#alerte">Dernière alerte</a></li>
           <li><a href="#mission">Mission</a></li>
           <li><a href="#equipage">Équipage</a></li>
           <li><a href="#transmission">Transmission</a></li>
@@ -718,7 +743,7 @@
         <p>
           Projet réalisé dans le cadre du hackathon AURORA (3 et 4 décembre 2026),
           un projet du réseau des départements MMI de France.
-          Univers, mission et personnages fictifs.
+          Univers, mission et personnages fictifs. Illustrations de la découverte&nbsp;: créations de la cellule.
         </p>
         <p>Typographies&nbsp;: Anton et Roboto Mono.</p>
       </div>
@@ -743,6 +768,6 @@
     <div class="lightbox__caption"></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=13" defer></script>
+  <script src="assets/js/main.js?v=14" defer></script>
 </body>
 </html>

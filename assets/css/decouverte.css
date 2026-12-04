@@ -1,0 +1,1519 @@
+/* ==========================================================================
+   MARCORP · La découverte du secteur 7 (decouverte.html)
+   Une page à part : la nuit du secteur 7 (fond plus sombre que le reste du
+   site), le jaune Citrus comme seule lumière, et cette lumière qui respire
+   au rythme mesuré sur place, 47 secondes.
+   Les composants communs (sections, repères, mises à jour, pied de page)
+   viennent de styles.css.
+   ========================================================================== */
+
+.find {
+  --night: #22002E; /* plus sombre que --abyss : la nuit du secteur 7 */
+  --organic: 2.2rem 1.5rem 2.4rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.4rem;
+  --organic-small: 1.5rem 1.1rem 1.6rem 1.2rem / 1.2rem 1.6rem 1.1rem 1.5rem;
+  /* La trame de points du site, en clair sur fond de nuit. */
+  --spark: radial-gradient(circle, rgb(191 3 254 / 0.17) 0 2.2px, transparent 2.7px);
+
+  background-color: var(--night);
+  background-image: var(--spark), var(--spark);
+  background-size: var(--dot-step) var(--dot-step);
+  background-position: 0 0, var(--dot-half) var(--dot-half);
+}
+
+.find a:hover {
+  color: var(--citrus);
+}
+
+/* Un élément qui n'a de sens qu'avec JavaScript (compte à rebours, copie). */
+html:not(.js) .js-only {
+  display: none;
+}
+
+/* ---------- La lumière : elle respire en 47 secondes ---------- */
+
+/* Un élément « glow » passe de --glow-min à --glow-max, puis revient.
+   decouverte.js cale le départ sur l'horloge (--find-delay) et pose
+   « is-cycling » ; sans JavaScript, le cycle part de zéro. Si l'on a demandé
+   moins d'animations, la lumière reste fixe. */
+.glow,
+.key::before,
+.moment--key .moment__body::after {
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.js) .glow,
+  html:not(.js) .key::before,
+  html:not(.js) .moment--key .moment__body::after,
+  .is-cycling .glow,
+  .is-cycling .key::before,
+  .is-cycling .moment--key .moment__body::after {
+    animation: find-breathe 47s cubic-bezier(0.37, 0, 0.63, 1) var(--find-delay, 0s) infinite;
+  }
+
+  html:not(.js) .glow--swell,
+  .is-cycling .glow--swell {
+    animation-name: find-swell;
+  }
+
+  @keyframes find-breathe {
+    0%, 100% {
+      opacity: var(--glow-min, 0.28);
+    }
+
+    50% {
+      opacity: var(--glow-max, 1);
+    }
+  }
+
+  /* Le halo de la structure grandit en même temps qu'il s'éclaire. */
+  @keyframes find-swell {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(0.86);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+}
+
+/* ---------- Héro : le monument ---------- */
+
+.find__hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 2px solid var(--line);
+}
+
+/* Une lueur de fond, fixe, là où se dresse la structure. */
+.find__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 70% at 72% 58%, rgb(191 3 254 / 0.24), transparent 70%);
+  pointer-events: none;
+}
+
+.find__hero-inner {
+  display: grid;
+  gap: clamp(1rem, 4vw, 3rem);
+  padding-block: clamp(2.75rem, 7vw, 4.5rem) clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.find__lead {
+  position: relative;
+  z-index: 1;
+}
+
+.find__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.4rem;
+  color: var(--citrus);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.find__title {
+  font-size: clamp(2.9rem, 14vw, 6.5rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.find__intro {
+  max-width: 36rem;
+  margin: 1.6rem 0 0;
+  font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+  font-weight: 500;
+}
+
+/* Le tampon : quand la découverte a été confirmée, quand la page a changé. */
+.find__stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 2rem 0 0;
+}
+
+.find__stamp > div {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--citrus);
+}
+
+.find__stamp dt {
+  color: var(--soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+.find__stamp dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.find__toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.find__toc a {
+  display: block;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--contour);
+  border-radius: 999px;
+  background: rgb(34 0 46 / 0.7);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.find__toc a:hover {
+  background: var(--citrus);
+  border-color: var(--citrus);
+  color: var(--land);
+}
+
+.find__monolith {
+  position: relative;
+  margin: 0;
+}
+
+/* Les courbes de niveau débordent du dessin : c'est le héro qui les coupe. */
+.find__art {
+  width: 100%;
+  max-width: 33rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.find__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.find__dim {
+  fill: var(--citrus);
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.find__monolith figcaption {
+  position: relative;
+  z-index: 1;
+  max-width: 33rem;
+  margin: -2.5rem auto 0;
+  padding: 0.75rem 1.1rem;
+  background: rgb(34 0 46 / 0.9);
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* Écran étroit : la structure passe juste sous le titre, avant le texte. */
+@media (max-width: 61.99rem) {
+  .find__lead {
+    display: contents;
+  }
+
+  .find__hero-inner {
+    gap: 0;
+  }
+
+  .find__kicker,
+  .find__title {
+    position: relative;
+    z-index: 1;
+  }
+
+  .find__monolith {
+    order: 1;
+    margin-top: 0.25rem;
+  }
+
+  .find__intro,
+  .find__stamp,
+  .find__toc {
+    order: 2;
+  }
+
+  .find__intro {
+    margin-top: 1.75rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .find__hero-inner {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    min-height: min(100svh - var(--header-h) - var(--alert-h) - 4rem, 52rem);
+  }
+
+  .find__hero-inner {
+    padding-top: 3rem;
+  }
+
+  .find__title {
+    font-size: clamp(4.25rem, 6.6vw, 5.6rem);
+  }
+}
+
+/* ---------- Le cycle lumineux : une jauge parcourue en 47 secondes ---------- */
+
+.cycle {
+  background-color: var(--abyss);
+  border-bottom: 2px solid var(--line);
+}
+
+.cycle__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  padding-block: 1.1rem;
+}
+
+.cycle__label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  color: var(--citrus);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cycle__lamp {
+  flex: none;
+  width: 0.8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--citrus);
+  box-shadow: 0 0 0.9rem 0.2rem var(--citrus);
+}
+
+/* La jauge : sombre aux extrémités (minimum), pleine au milieu (maximum). */
+.cycle__track {
+  position: relative;
+  flex: 1 1 14rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(253 246 6 / 0.08), var(--citrus) 50%, rgb(253 246 6 / 0.08));
+  box-shadow: inset 0 0 0 2px var(--contour);
+}
+
+.cycle__dot {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  display: none;
+  width: 1.2rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid var(--land);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.cycle__next {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.js) .cycle__dot,
+  .is-cycling .cycle__dot {
+    display: block;
+    animation: find-sweep 47s linear var(--find-delay, 0s) infinite;
+  }
+
+  @keyframes find-sweep {
+    to {
+      left: 100%;
+    }
+  }
+}
+
+/* ---------- Sections de la page ---------- */
+
+.find__sec {
+  border-bottom: 2px solid var(--contour);
+}
+
+.find__sec--deep {
+  background-color: var(--abyss);
+}
+
+.find h3 {
+  line-height: 1.05;
+}
+
+/* ---------- 01 · L'essentiel ---------- */
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1.4rem 1.1rem 1.2rem;
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+}
+
+.key:nth-child(even) {
+  border-radius: 1.5rem 2.4rem 1.6rem 2.2rem / 2.3rem 1.5rem 2.4rem 1.6rem;
+}
+
+/* Une lueur derrière chaque chiffre : elle suit le cycle. */
+.key::before {
+  content: "";
+  position: absolute;
+  top: -3rem;
+  right: -3rem;
+  width: 11rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(253 246 6 / 0.38), transparent 68%);
+  pointer-events: none;
+}
+
+.key > * {
+  position: relative;
+}
+
+.key__value {
+  margin: 0;
+  color: var(--citrus);
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 7vw, 4.4rem);
+  font-style: italic;
+  font-weight: 900;
+  font-synthesis: style;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.key__value small {
+  color: var(--paper);
+  font-size: 0.42em;
+}
+
+.key__label {
+  margin: 0.7rem 0 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* La source reste en bas de la fiche, quelle que soit la longueur du libellé. */
+.key__source {
+  margin: auto 0 0;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--contour);
+  color: var(--soft);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+/* Deux listes face à face : ce qui est établi, ce qui reste ouvert. */
+.ledger {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.ledger__col {
+  padding: clamp(1.4rem, 3.5vw, 2.1rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+}
+
+.ledger__col--open {
+  background-color: transparent;
+  border: 2px dashed var(--line);
+}
+
+.ledger h3 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+}
+
+.ledger ul {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger li {
+  position: relative;
+  padding-left: 1.9rem;
+  font-size: 0.97rem;
+}
+
+/* Pastille pleine : établi. Pastille vide : à établir. */
+.ledger li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.33em;
+  width: 1rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--citrus);
+}
+
+.ledger__col--open li::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--coast);
+}
+
+.find__terms {
+  max-width: 47rem;
+  margin: clamp(1.75rem, 4vw, 2.75rem) 0 0;
+  padding-left: 1.2rem;
+  border-left: 4px solid var(--citrus);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+@media (min-width: 52rem) {
+  .ledger {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+  }
+}
+
+@media (min-width: 60rem) {
+  .keys {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 02 · Chronologie ---------- */
+
+.chrono {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moment {
+  display: grid;
+  gap: 0.6rem 1.75rem;
+}
+
+.moment__time {
+  align-self: start;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  font-style: italic;
+  font-weight: 900;
+  font-synthesis: style;
+  line-height: 1;
+}
+
+.moment__day {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--citrus);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.moment__body {
+  position: relative;
+  padding: clamp(1.3rem, 3.2vw, 1.9rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+}
+
+.moment:nth-child(even) .moment__body {
+  border-radius: 1.5rem 2.4rem 1.6rem 2.2rem / 2.3rem 1.5rem 2.4rem 1.6rem;
+}
+
+.moment__body .moment__tag {
+  margin-bottom: 0.5rem;
+  color: var(--citrus);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.moment h3 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+}
+
+.moment__body p {
+  margin: 0;
+  font-size: 0.97rem;
+}
+
+.moment__body p + p {
+  margin-top: 0.8rem;
+}
+
+.moment__quote {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--night);
+  border-left: 4px solid var(--citrus);
+  border-radius: 0 1.1rem 1.2rem 0;
+}
+
+.moment__quote p {
+  font-size: 1.02rem;
+  font-weight: 500;
+}
+
+.moment__quote footer {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.moment__body .moment__more {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* La confirmation : le moment qui compte. Bord Citrus, et une lueur qui respire. */
+.moment--key .moment__time {
+  color: var(--citrus);
+}
+
+.moment--key .moment__body {
+  border: 3px solid var(--citrus);
+}
+
+.moment--key .moment__body::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 3.2rem 0.3rem rgb(253 246 6 / 0.38);
+  pointer-events: none;
+}
+
+/* La suite : un emplacement en pointillés, qui attend. */
+.moment--next .moment__time {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--citrus);
+  font-size: 1rem;
+}
+
+.moment--next .moment__day {
+  margin: 0;
+}
+
+.moment--next .moment__body {
+  background-color: transparent;
+  border: 2px dashed var(--contour);
+  color: var(--soft);
+}
+
+@media (min-width: 48rem) {
+  .moment {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+
+  .moment__time {
+    padding-top: 1.2rem;
+    text-align: right;
+  }
+
+  .moment--next .moment__time {
+    justify-content: flex-end;
+    padding-top: 1.5rem;
+  }
+
+  /* Le fil du temps, entre les heures et les fiches, avec un repère par moment. */
+  .chrono::before {
+    content: "";
+    position: absolute;
+    left: calc(9.5rem + 0.875rem - 1px);
+    top: 1.75rem;
+    bottom: 1.75rem;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .moment__body::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.325rem - 2px);
+    top: 1.7rem;
+    width: 0.9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--citrus);
+    box-shadow: 0 0 0 5px var(--abyss);
+  }
+
+  .moment--key .moment__body::before {
+    left: calc(-1.575rem - 3px);
+    width: 1.4rem;
+    top: 1.5rem;
+  }
+
+  .moment--next .moment__body::before {
+    background: var(--abyss);
+    box-shadow: inset 0 0 0 2px var(--coast), 0 0 0 5px var(--abyss);
+  }
+}
+
+/* ---------- 03 · Visuels et données ---------- */
+
+.plates {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.plate {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1.2rem, 3vw, 1.75rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+}
+
+.plate__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.plate__num {
+  margin: 0;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--citrus);
+  color: var(--land);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.plate h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.plate__view {
+  width: 100%;
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+}
+
+.plate figcaption {
+  margin-top: 1rem;
+  color: var(--soft);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.plate figcaption a {
+  color: var(--paper);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* La courbe du cycle. */
+.chart {
+  width: 100%;
+  padding: 0.6rem 0.4rem 0.2rem;
+  background: var(--night);
+  border: 2px solid var(--contour);
+  border-radius: var(--organic-small);
+}
+
+.chart path {
+  fill: none;
+}
+
+.chart__grid path {
+  stroke: var(--contour);
+  stroke-width: 1.5;
+}
+
+.chart__max {
+  stroke: var(--coast);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 7;
+}
+
+.chart__curve {
+  stroke: var(--citrus);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart__labels text {
+  fill: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Le repère : masqué tant que rien ne l'anime. */
+.chart__cursor {
+  display: none;
+}
+
+.chart__cursor path {
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.chart__dot {
+  fill: var(--paper);
+  stroke: var(--land);
+  stroke-width: 3;
+}
+
+@media (max-width: 40rem) {
+  .chart__labels text {
+    font-size: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.js) .chart__cursor,
+  .is-cycling .chart__cursor {
+    display: inline;
+    animation: chart-sweep 47s linear var(--find-delay, 0s) infinite;
+  }
+
+  html:not(.js) .chart__dot,
+  .is-cycling .chart__dot {
+    animation: chart-rise 47s cubic-bezier(0.37, 0, 0.63, 1) var(--find-delay, 0s) infinite;
+  }
+
+  /* 630 et 200 : largeur et hauteur du tracé, en unités du dessin. */
+  @keyframes chart-sweep {
+    to {
+      transform: translateX(630px);
+    }
+  }
+
+  @keyframes chart-rise {
+    50% {
+      transform: translateY(-200px);
+    }
+  }
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.7rem 1.5rem;
+  margin: 1.1rem 0 0;
+}
+
+/* Écran large : la courbe à gauche, ses relevés en colonne à droite. */
+@media (min-width: 52rem) {
+  .plate__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .plate__split .readout {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    margin: 0;
+  }
+
+  .plate__split .readout dd {
+    font-size: 1.25rem;
+  }
+}
+
+.readout > div {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--citrus);
+}
+
+.readout dt {
+  color: var(--soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+.readout dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+/* La carte du secteur 7 et ses deux repères. */
+.spot {
+  position: relative;
+}
+
+.spot__mark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  translate: -0.45rem -50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.spot__mark i {
+  flex: none;
+  width: 0.9rem;
+  aspect-ratio: 1;
+  border: 3px solid var(--land);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.spot__mark span {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--abyss);
+}
+
+/* Le cadre du secteur 7 (mêmes points que sur la carte de l'EVA) et deux noms. */
+.spot__lines {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+}
+
+.spot__lines polygon {
+  fill: rgb(52 0 70 / 0.3);
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-dasharray: 9 7;
+}
+
+.spot__name {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  padding: 0.05rem 0.55rem;
+  translate: -50% -50%;
+  border-radius: 0.5rem;
+  background: var(--abyss);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.spot__name--water {
+  translate: 0 -50%;
+  background: none;
+  color: var(--isobath);
+  font-style: italic;
+  text-shadow: 0 0 0.3rem var(--abyss), 0 0 0.15rem var(--abyss);
+}
+
+/* La structure est au bord droit de la carte : son nom passe à gauche du repère. */
+.spot__mark--find {
+  flex-direction: row-reverse;
+  translate: calc(-100% + 0.45rem) -50%;
+}
+
+.spot__mark--find i {
+  background: var(--citrus);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.spot__mark--find span {
+  background: var(--citrus);
+  color: var(--land);
+}
+
+@media (max-width: 30rem) {
+  .spot__mark,
+  .spot__name {
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* La durée du signal : une bande par minute entamée. */
+.span {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.span li {
+  flex: var(--w) 1 0;
+  min-width: 0;
+}
+
+.span li::before {
+  content: "";
+  display: block;
+  height: 2.8rem;
+  border-radius: 0.5rem;
+  background: repeating-linear-gradient(90deg, var(--citrus) 0 2px, rgb(253 246 6 / 0.22) 2px 6px);
+}
+
+.span span,
+.span__end {
+  display: block;
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.span__end {
+  color: var(--citrus);
+  text-align: right;
+}
+
+/* Le tableau des relevés. */
+.readings {
+  margin-top: 1.25rem;
+  padding: clamp(1.2rem, 3vw, 1.75rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+}
+
+.readings h3 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.readings table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.readings th,
+.readings td {
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-bottom: 2px solid var(--contour);
+  text-align: left;
+  vertical-align: top;
+}
+
+.readings thead th {
+  border-bottom-color: var(--line);
+  color: var(--citrus);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.readings tbody th {
+  font-weight: 700;
+}
+
+.readings tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.state {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.state--measured {
+  background: var(--citrus);
+  color: var(--land);
+}
+
+.state--seen {
+  box-shadow: inset 0 0 0 2px var(--coast);
+}
+
+.state--open {
+  outline: 2px dashed var(--line);
+  outline-offset: -2px;
+  color: var(--soft);
+}
+
+/* Écran étroit : chaque ligne du tableau devient une fiche. */
+@media (max-width: 43.99rem) {
+  .readings thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .readings table,
+  .readings tbody,
+  .readings tr,
+  .readings tbody th,
+  .readings td {
+    display: block;
+  }
+
+  .readings tr {
+    padding: 0.85rem 0;
+    border-bottom: 2px solid var(--contour);
+  }
+
+  .readings tbody tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .readings tbody th,
+  .readings td {
+    padding: 0.15rem 0;
+    border: 0;
+  }
+
+  .readings tbody th {
+    color: var(--citrus);
+    font-size: 1rem;
+  }
+
+  .readings td::before {
+    content: attr(data-label) "\00a0: ";
+    color: var(--soft);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+@media (min-width: 52rem) {
+  .plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plate--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- 04 · Questions fréquentes ---------- */
+
+.faq__list {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 54rem;
+}
+
+.faq__item {
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic-small);
+}
+
+.faq__item:nth-child(even) {
+  border-radius: 1.1rem 1.6rem 1.2rem 1.5rem / 1.6rem 1.1rem 1.5rem 1.2rem;
+}
+
+.faq__item summary {
+  position: relative;
+  display: block;
+  padding: 1.05rem 3.7rem 1.05rem 1.3rem;
+  border-radius: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Le signe : plus pour ouvrir, moins pour refermer. */
+.faq__item summary::after {
+  content: "+";
+  position: absolute;
+  right: 1.1rem;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--citrus);
+  color: var(--land);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.faq__item[open] summary::after {
+  content: "\2212";
+}
+
+.faq__item summary:hover {
+  color: var(--citrus);
+}
+
+.faq__item[open] {
+  border-color: var(--citrus);
+}
+
+.faq__answer {
+  padding: 0 1.3rem 1.25rem;
+}
+
+.faq__answer p {
+  max-width: 46rem;
+  margin: 0;
+  font-size: 0.97rem;
+}
+
+@media (min-width: 64rem) {
+  /* Le titre reste en vue pendant qu'on parcourt les réponses. */
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .faq .section__head {
+    position: sticky;
+    top: calc(var(--header-h) + var(--alert-h) + 2rem);
+    margin-bottom: 0;
+  }
+
+  .faq .section__title {
+    font-size: clamp(3rem, 5.2vw, 4.3rem);
+  }
+}
+
+/* ---------- 05 · Mises à jour ---------- */
+
+.follow {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.find__panel {
+  padding: clamp(1.4rem, 3.5vw, 2.1rem);
+  background-color: var(--deep);
+  border: 2px solid var(--line);
+  border-radius: var(--organic);
+}
+
+.find__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 1.2rem;
+}
+
+.find__panel-head h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+}
+
+.find__last {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Les emplacements réservés : en pointillés, ils attendent leur contenu. */
+.slots {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  padding: 1.1rem 1.25rem 1.2rem;
+  border: 2px dashed var(--contour);
+  border-radius: 1.4rem;
+  color: var(--soft);
+}
+
+.slot__state {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.5rem;
+  color: var(--citrus);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.slot h3 {
+  margin: 0 0 0.45rem;
+  color: var(--paper);
+  font-size: 1.45rem;
+}
+
+.slot p:last-child {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 56rem) {
+  .follow {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+}
+
+/* ---------- Pour les médias : une plaque Citrus, à part ---------- */
+
+.press {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.5rem, 4vw, 2.6rem);
+  --press-dot: radial-gradient(circle, rgb(108 0 144 / 0.1) 0 2.6px, transparent 3.1px);
+  background-color: var(--citrus);
+  background-image: var(--press-dot), var(--press-dot);
+  background-size: var(--dot-step) var(--dot-step);
+  background-position: 0 0, var(--dot-half) var(--dot-half);
+  border-radius: var(--organic);
+  color: var(--land);
+}
+
+/* Sur le jaune, le contour de focus et la sélection passent en violet. */
+.press :focus-visible {
+  outline-color: var(--land);
+}
+
+.press ::selection {
+  background: var(--land);
+  color: var(--citrus);
+}
+
+.press .press__tag {
+  display: inline-block;
+  margin: 0 0 0.9rem;
+  padding: 0.15rem 0.8rem;
+  border-radius: 999px;
+  background: var(--land);
+  color: var(--citrus);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.press h3 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  line-height: 1.02;
+}
+
+.press__grid {
+  display: grid;
+  gap: 1.25rem 2rem;
+  margin-top: 1.6rem;
+}
+
+.press__block {
+  padding-top: 1rem;
+  border-top: 2px solid rgb(108 0 144 / 0.4);
+}
+
+.press h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.press p,
+.press li {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.press p {
+  margin: 0;
+}
+
+.press ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.press .press__line {
+  max-width: 58rem;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.press .press__copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1rem;
+}
+
+.press__button {
+  padding: 0.55rem 1.2rem;
+  border: 2px solid var(--land);
+  border-radius: 999px;
+  background: var(--land);
+  color: var(--citrus);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.press__button:hover {
+  background: transparent;
+  color: var(--land);
+}
+
+.press__done {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (min-width: 52rem) {
+  .press__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .press__block--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Les liens de sortie, en bas de page. */
+.find__back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  margin: clamp(2rem, 5vw, 3rem) 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.find__back a {
+  color: var(--citrus);
+  text-underline-offset: 0.25em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot__mark--find i {
+    animation: none;
+  }
+}

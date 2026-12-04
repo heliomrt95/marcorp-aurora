@@ -2,10 +2,10 @@
 <!--
   Suivi de l'EVA du secteur 7 : statut, fil horodaté, carte interactive,
   images et mesures. Tout le contenu est dans cette page ; assets/js/eva.js
-  le fait vivre (voir le minutage « eva-plan » plus bas).
+  l'anime (voir le minutage « eva-plan » plus bas).
   Mode dégradé (tempête solaire) : même fonctionnement que sur index.html.
 -->
-<html lang="fr" class="is-degraded">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,9 +19,9 @@
 
   <script>
     // Même réglage que sur index.html : « js » quand le script tourne,
-    // « is-degraded » tant que la tempête dure (STORM), sauf choix du visiteur.
+    // « is-degraded » si une tempête dure (STORM) ou si le visiteur le demande.
     (function (root) {
-      var STORM = true;
+      var STORM = false;
       var mode = null;
       try {
         mode = new URLSearchParams(location.search).get('com') || sessionStorage.getItem('marcorp-com');
@@ -36,8 +36,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" type="image/svg+xml" href="assets/img/eva/secteur-7.svg">
   <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=13">
-  <link rel="stylesheet" href="assets/css/eva.css?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=14">
+  <link rel="stylesheet" href="assets/css/eva.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -59,8 +59,8 @@
           <span class="only-degraded">Alerte CCA</span>
           <span class="only-normal">CCA</span>
         </p>
-        <p class="alert__text only-degraded"><span class="alert__more">Seconde tempête solaire · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD actif</span></p>
-        <p class="alert__text only-normal">Affichage normal rétabli<span class="alert__more"> · La tempête solaire est toujours en cours</span></p>
+        <p class="alert__text only-degraded"><span class="alert__more">Tempête solaire du 03/12 · </span><strong>Communications dégradées</strong><span class="alert__more"> · Protocole COM-DEGRAD</span></p>
+        <p class="alert__text only-normal">Liaison stabilisée<span class="alert__more"> · Tempête solaire en décroissance</span></p>
         <p class="alert__signal only-degraded">
           <span class="visually-hidden">Liaison avec l'Odyssey IV instable.</span>
           <span aria-hidden="true">Liaison</span>
@@ -90,7 +90,7 @@
 
       <nav class="site-nav" id="nav" aria-label="Navigation principale">
         <ul>
-          <li><a class="nav-alert" href="index.html#alerte"><span class="pulse" aria-hidden="true"></span>Alerte</a></li>
+          <li><a class="nav-alert" href="decouverte.html"><span class="pulse" aria-hidden="true"></span>Découverte</a></li>
           <li><a class="nav-here" href="eva.html" aria-current="page">EVA</a></li>
           <li><a href="index.html#mission">Mission</a></li>
           <li><a href="index.html#equipage">Équipage</a></li>
@@ -585,7 +585,10 @@
           </li>
         </ul>
 
-        <p class="data__back"><a href="index.html#alerte">Retour à l'accueil et à la dernière alerte <span aria-hidden="true">→</span></a></p>
+        <p class="data__back">
+          <a href="decouverte.html">La découverte, en détail&nbsp;: données, questions, mises à jour <span aria-hidden="true">→</span></a>
+          <a href="index.html#alerte">Retour à l'accueil et à la dernière alerte <span aria-hidden="true">→</span></a>
+        </p>
       </div>
     </section>
   </main>
@@ -602,8 +605,9 @@
       <nav class="site-footer__nav" aria-label="Navigation de pied de page">
         <h2 class="site-footer__heading">Navigation</h2>
         <ul>
-          <li><a href="index.html#alerte">Dernière alerte</a></li>
+          <li><a href="decouverte.html">La découverte</a></li>
           <li><a href="eva.html" aria-current="page">EVA du secteur 7</a></li>
+          <li><a href="index.html#alerte">Dernière alerte</a></li>
           <li><a href="index.html#mission">Mission</a></li>
           <li><a href="index.html#equipage">Équipage</a></li>
           <li><a href="index.html#transmission">Transmission</a></li>
@@ -635,7 +639,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=13" defer></script>
+  <script src="assets/js/main.js?v=14" defer></script>
   <script src="assets/js/eva.js?v=2" defer></script>
 </body>
 </html>
