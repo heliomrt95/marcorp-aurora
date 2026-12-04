@@ -3,8 +3,8 @@
   La découverte du secteur 7 : l'essentiel, la chronologie, les visuels et
   les données, les questions fréquentes, les mises à jour et un bloc pour les
   médias. Tout le contenu est dans cette page ; assets/js/decouverte.js fait
-  respirer sa lumière au rythme mesuré (47 secondes) et onduler les courbes
-  de niveau du héro.
+  respirer sa lumière au rythme mesuré (4,7 secondes depuis le 04/12 à 10:31,
+  47 secondes auparavant) et onduler les courbes de niveau du héro.
 
   VOCABULAIRE (protocole NOVA) : cette page parle d'une « structure d'origine
   inconnue », d'un « phénomène naturel inexpliqué », d'une « découverte
@@ -20,11 +20,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La découverte du secteur 7 · MARCORP · Mission AURORA</title>
-  <meta name="description" content="Une structure cristalline d'origine inconnue, haute de 3,2&nbsp;mètres, émet de la lumière toutes les 47&nbsp;secondes à la surface de Kepler-452c. Chronologie, données, questions fréquentes et mises à jour.">
+  <meta name="description" content="Une structure cristalline d'origine inconnue, haute de 3,2&nbsp;mètres, émet de la lumière toutes les 4,7&nbsp;secondes à la surface de Kepler-452c. Chronologie, données, questions fréquentes et mises à jour.">
   <meta name="theme-color" content="#22002E">
   <meta property="og:type" content="article">
   <meta property="og:title" content="MARCORP · Une structure d'origine inconnue sur Kepler-452c">
-  <meta property="og:description" content="3,2 mètres de haut, un cycle lumineux de 47 secondes, un champ électromagnétique mesurable. Ce qui est établi, ce qui reste à établir.">
+  <meta property="og:description" content="3,2 mètres de haut, un cycle lumineux passé de 47 à 4,7 secondes, un champ électromagnétique dix fois plus fort. Ce qui est établi, ce qui reste à établir.">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 
   <script>
@@ -46,7 +46,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- « ?v= » : à incrémenter à chaque modification, sinon le cache sert l'ancienne version. -->
   <link rel="stylesheet" href="assets/css/styles.css?v=16">
-  <link rel="stylesheet" href="assets/css/decouverte.css?v=1">
+  <link rel="stylesheet" href="assets/css/decouverte.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -135,8 +135,16 @@
           <p class="find__intro">
             Dans la nuit du 3 au 4 décembre, deux membres de l'équipage de l'Odyssey IV ont atteint à pied
             la source du signal capté quelques heures plus tôt. Ils y ont trouvé une
-            <strong>structure cristalline de 3,2&nbsp;mètres</strong>, qui émet de la lumière selon un
-            <strong>cycle de 47&nbsp;secondes</strong>. Nous n'avions jamais rien observé de tel.
+            <strong>structure cristalline de 3,2&nbsp;mètres</strong>, qui émet de la lumière à
+            intervalles réguliers. Nous n'avions jamais rien observé de tel.
+          </p>
+
+          <!-- Le fait nouveau le plus récent. À remplacer à chaque transmission qui change les mesures. -->
+          <p class="find__news">
+            <span class="find__news-tag">Fait nouveau · 04/12, 10:31</span>
+            Son cycle lumineux est passé de 47 à <strong>4,7&nbsp;secondes</strong>, son champ
+            électromagnétique est dix fois plus fort, et son signal contient une séquence qui se répète.
+            <a href="#mises-a-jour">Les mises à jour&nbsp;<span aria-hidden="true">→</span></a>
           </p>
 
           <dl class="find__stamp">
@@ -146,7 +154,7 @@
             </div>
             <div>
               <dt>Dernière mise à jour</dt>
-              <dd data-find="updated">04/12 · 00:01</dd>
+              <dd data-find="updated">04/12 · 10:31</dd>
             </div>
             <div>
               <dt>Diffusion</dt>
@@ -238,17 +246,17 @@
     </section>
 
     <!-- ===== Le cycle lumineux, au rythme mesuré =====
-      Un repère traverse la jauge en 47 secondes ; decouverte.js écrit le
+      Un repère traverse la jauge en 4,7 secondes ; decouverte.js écrit le
       temps restant avant le prochain maximum. Sans JavaScript, la phrase
       ci-dessous reste telle quelle.
     -->
     <aside class="cycle" aria-label="Cycle lumineux de la structure">
       <div class="wrap cycle__inner">
-        <p class="cycle__label"><span class="cycle__lamp glow" aria-hidden="true"></span>Cycle lumineux · 47&nbsp;s</p>
+        <p class="cycle__label"><span class="cycle__lamp glow" aria-hidden="true"></span>Cycle lumineux · 4,7&nbsp;s</p>
         <div class="cycle__track" aria-hidden="true">
           <i class="cycle__dot"></i>
         </div>
-        <p class="cycle__next" data-find="next">Un maximum de lumière toutes les 47&nbsp;secondes</p>
+        <p class="cycle__next" data-find="next">Un maximum de lumière toutes les 4,7&nbsp;secondes</p>
       </div>
     </aside>
 
@@ -258,7 +266,7 @@
         <header class="section__head reveal">
           <p class="eyebrow"><span class="eyebrow__num">01</span>L'essentiel</p>
           <h2 class="section__title" id="essentiel-titre">Ce que n<span class="accent">o</span>us savons</h2>
-          <p class="section__intro">Quatre chiffres vérifiés, six faits établis, et tout ce qui reste à établir. Nous ne publions que ce qui est observé et mesuré.</p>
+          <p class="section__intro">Quatre chiffres vérifiés, sept faits établis, et tout ce qui reste à établir. Nous ne publions que ce qui est observé et mesuré.</p>
         </header>
 
         <ul class="keys">
@@ -268,9 +276,9 @@
             <p class="key__source">Mesuré · 04/12, 00:01</p>
           </li>
           <li class="key reveal">
-            <p class="key__value">47<small>&nbsp;s</small></p>
-            <p class="key__label">entre deux maximums de lumière</p>
-            <p class="key__source">Mesuré · 04/12, 00:01</p>
+            <p class="key__value">4,7<small>&nbsp;s</small></p>
+            <p class="key__label">entre deux maximums de lumière, contre 47&nbsp;s auparavant</p>
+            <p class="key__source">Mesuré · 04/12, 10:31</p>
           </li>
           <li class="key reveal">
             <p class="key__value">3<small>&nbsp;min&nbsp;</small>42<small>&nbsp;s</small></p>
@@ -290,9 +298,10 @@
             <ul>
               <li>Une structure cristalline, translucide, se dresse dans le secteur 7 de la vallée d'Aurelia.</li>
               <li>Elle mesure 3,2&nbsp;mètres de haut.</li>
-              <li>Elle émet de la lumière selon un cycle régulier de 47&nbsp;secondes.</li>
-              <li>Elle génère un champ électromagnétique faible, mais mesurable.</li>
+              <li>Elle émet de la lumière selon un cycle régulier&nbsp;: 47&nbsp;secondes jusqu'au 04/12 à 10:31, 4,7&nbsp;secondes depuis.</li>
+              <li>Son champ électromagnétique, faible lors des premières mesures, est dix fois plus fort depuis le 04/12 à 10:31.</li>
               <li>Le signal capté le 03/12 à 18:31 venait d'elle.</li>
+              <li>Son signal contient désormais une séquence structurée, qui se répète.</li>
               <li>Ce n'est ni un artefact de mesure, ni une erreur d'instrument.</li>
             </ul>
           </article>
@@ -303,7 +312,8 @@
               <li>Son origine.</li>
               <li>Sa composition.</li>
               <li>Ce qui produit sa lumière et son champ électromagnétique.</li>
-              <li>Pourquoi 47&nbsp;secondes, et si ce rythme varie.</li>
+              <li>Pourquoi son rythme a changé, et s'il changera encore.</li>
+              <li>Ce que signifie la séquence qui se répète dans son signal.</li>
               <li>Si elle est unique.</li>
             </ul>
           </article>
@@ -322,7 +332,7 @@
         <header class="section__head reveal">
           <p class="eyebrow"><span class="eyebrow__num">02</span>Chronologie</p>
           <h2 class="section__title" id="chronologie-titre">Cinq heures et demie<br>p<span class="accent">o</span>ur comprendre</h2>
-          <p class="section__intro">Du premier signal à la confirmation&nbsp;: quatre moments, dans l'ordre, à l'heure du Centre de Contrôle Aurora.</p>
+          <p class="section__intro">Du premier signal à la confirmation, puis le fait nouveau du 4&nbsp;décembre&nbsp;: cinq moments, dans l'ordre, à l'heure du Centre de Contrôle Aurora.</p>
         </header>
 
         <ol class="chrono">
@@ -371,6 +381,15 @@
             </div>
           </li>
 
+          <li class="moment moment--key reveal">
+            <p class="moment__time"><span class="moment__day">04/12</span>10:31</p>
+            <div class="moment__body">
+              <p class="moment__tag">Fait nouveau</p>
+              <h3>Le rythme s'accélère</h3>
+              <p>La structure change de rythme. Son cycle lumineux passe de 47 à <strong>4,7&nbsp;secondes</strong>, et son champ électromagnétique devient dix fois plus fort. Son signal contient désormais une séquence structurée, qui se répète. Personne ne sait encore ce qu'elle signifie&nbsp;: l'analyse est en cours.</p>
+            </div>
+          </li>
+
           <!-- La suite : copier un <li class="moment reveal"> ci-dessus, au-dessus de cet emplacement. -->
           <li class="moment moment--next reveal">
             <p class="moment__time"><span class="moment__day">À suivre</span><span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
@@ -392,7 +411,7 @@
         </header>
 
         <div class="plates">
-          <!-- Le cycle : une courbe schématique, un repère qui la parcourt en 47 secondes. -->
+          <!-- Le cycle : une courbe schématique, un repère qui la parcourt en 4,7 secondes. -->
           <figure class="plate plate--wide reveal">
             <header class="plate__head">
               <p class="plate__num">Planche 1</p>
@@ -400,7 +419,7 @@
             </header>
             <div class="plate__split">
             <svg class="chart" viewBox="0 0 720 290" role="img" aria-labelledby="courbe-desc" focusable="false">
-              <title id="courbe-desc">Courbe de la lumière émise pendant un cycle de 47 secondes : elle part du minimum, monte jusqu'au maximum au milieu du cycle, puis redescend.</title>
+              <title id="courbe-desc">Courbe de la lumière émise pendant un cycle de 4,7 secondes : elle part du minimum, monte jusqu'au maximum au milieu du cycle, puis redescend.</title>
               <g class="chart__grid" aria-hidden="true">
                 <path d="M60 30H690M60 130H690M60 230H690"/>
                 <path d="M60 30V236M194 224V236M328.1 224V236M462.1 224V236M596.2 224V236M690 30V236"/>
@@ -413,20 +432,20 @@
               </g>
               <g class="chart__labels" aria-hidden="true">
                 <text x="60" y="262" text-anchor="middle">0</text>
-                <text x="194" y="262" text-anchor="middle">10</text>
-                <text x="328.1" y="262" text-anchor="middle">20</text>
-                <text x="462.1" y="262" text-anchor="middle">30</text>
-                <text x="596.2" y="262" text-anchor="middle">40</text>
-                <text x="690" y="262" text-anchor="middle">47 s</text>
+                <text x="194" y="262" text-anchor="middle">1</text>
+                <text x="328.1" y="262" text-anchor="middle">2</text>
+                <text x="462.1" y="262" text-anchor="middle">3</text>
+                <text x="596.2" y="262" text-anchor="middle">4</text>
+                <text x="690" y="262" text-anchor="middle">4,7 s</text>
                 <text x="50" y="36" text-anchor="end">max</text>
                 <text x="50" y="236" text-anchor="end">min</text>
-                <text x="375" y="20" text-anchor="middle">maximum · 23,5 s</text>
+                <text x="375" y="20" text-anchor="middle">maximum · 2,35 s</text>
               </g>
             </svg>
             <dl class="readout">
               <div>
                 <dt>Période mesurée</dt>
-                <dd>47&nbsp;s</dd>
+                <dd>4,7&nbsp;s</dd>
               </div>
               <div class="js-only">
                 <dt>Phase</dt>
@@ -443,7 +462,8 @@
             </dl>
             </div>
             <figcaption>
-              Courbe schématique&nbsp;: elle montre le rythme mesuré, 47&nbsp;secondes entre deux maximums, pas l'intensité réelle.
+              Courbe schématique&nbsp;: elle montre le rythme mesuré depuis le 04/12 à 10:31, 4,7&nbsp;secondes entre deux maximums
+              (47&nbsp;secondes auparavant), pas l'intensité réelle.
               Le repère suit ce rythme sur votre horloge&nbsp;; il n'est pas synchronisé avec la structure.
             </figcaption>
           </figure>
@@ -533,15 +553,27 @@
               </tr>
               <tr>
                 <th scope="row">Cycle lumineux</th>
-                <td data-label="Valeur">47&nbsp;s, régulier</td>
+                <td data-label="Valeur">4,7&nbsp;s, régulier (47&nbsp;s jusqu'au 04/12, 10:31)</td>
                 <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
-                <td data-label="Source">Transmission du 04/12, 00:01</td>
+                <td data-label="Source">Transmission du 04/12, 10:31</td>
               </tr>
               <tr>
                 <th scope="row">Champ électro&shy;magnétique</th>
-                <td data-label="Valeur">Faible, mais mesurable</td>
+                <td data-label="Valeur">Dix fois plus fort qu'aux premières mesures</td>
                 <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
-                <td data-label="Source">Transmission du 04/12, 00:01</td>
+                <td data-label="Source">Transmission du 04/12, 10:31</td>
+              </tr>
+              <tr>
+                <th scope="row">Signal du 04/12</th>
+                <td data-label="Valeur">Contient une séquence structurée, qui se répète</td>
+                <td data-label="Statut"><span class="state state--measured">Mesuré</span></td>
+                <td data-label="Source">Transmission du 04/12, 10:31</td>
+              </tr>
+              <tr>
+                <th scope="row">Sens de la séquence</th>
+                <td data-label="Valeur">Non déterminé</td>
+                <td data-label="Statut"><span class="state state--open">Inconnu</span></td>
+                <td data-label="Source">Analyse en cours</td>
               </tr>
               <tr>
                 <th scope="row">Signal du 03/12</th>
@@ -579,14 +611,14 @@
         <header class="section__head reveal">
           <p class="eyebrow"><span class="eyebrow__num">04</span>Questions fréquentes</p>
           <h2 class="section__title" id="questions-titre">V<span class="accent">o</span>s questions,<br>nos réponses</h2>
-          <p class="section__intro">Dix questions que tout le monde se pose. Quand nous ne savons pas, nous l'écrivons.</p>
+          <p class="section__intro">Onze questions que tout le monde se pose. Quand nous ne savons pas, nous l'écrivons.</p>
         </header>
 
         <div class="faq__list">
           <details class="faq__item reveal" open>
             <summary>Qu'a-t-on découvert, exactement&nbsp;?</summary>
             <div class="faq__answer">
-              <p>Une structure cristalline, translucide, haute de 3,2&nbsp;mètres, dans la vallée d'Aurelia, à la surface de Kepler-452c. Elle émet de la lumière selon un cycle de 47&nbsp;secondes et génère un champ électromagnétique faible, mais mesurable. Son origine est inconnue.</p>
+              <p>Une structure cristalline, translucide, haute de 3,2&nbsp;mètres, dans la vallée d'Aurelia, à la surface de Kepler-452c. Elle émet de la lumière à intervalles réguliers et génère un champ électromagnétique. Son origine est inconnue.</p>
             </div>
           </details>
 
@@ -607,7 +639,14 @@
           <details class="faq__item reveal">
             <summary>Pourquoi émet-elle de la lumière&nbsp;?</summary>
             <div class="faq__answer">
-              <p>Nous ne le savons pas. Ce qui est mesuré, c'est le rythme&nbsp;: un maximum toutes les 47&nbsp;secondes, régulièrement. Ce qui produit cette lumière reste à établir.</p>
+              <p>Nous ne le savons pas. Ce qui est mesuré, c'est le rythme&nbsp;: un maximum toutes les 47&nbsp;secondes jusqu'au 04/12 à 10:31, toutes les 4,7&nbsp;secondes depuis. Ce qui produit cette lumière reste à établir.</p>
+            </div>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>Qu'est-ce qui a changé le 4 décembre à 10:31&nbsp;?</summary>
+            <div class="faq__answer">
+              <p>Trois choses, toutes mesurées. Le cycle lumineux est passé de 47 à 4,7&nbsp;secondes. Le champ électromagnétique est devenu dix fois plus fort. Et le signal de la structure contient désormais une séquence structurée, qui se répète. Nous ne savons pas pourquoi, ni ce que cette séquence signifie.</p>
             </div>
           </details>
 
@@ -621,7 +660,7 @@
           <details class="faq__item reveal">
             <summary>L'équipage court-il un risque&nbsp;?</summary>
             <div class="faq__answer">
-              <p>Le champ électromagnétique mesuré est faible. Avant la sortie, la commandante E. Ripley en a évalué les risques. Toute information nouvelle sur la sécurité de l'équipage sera publiée ici.</p>
+              <p>Avant la sortie du 3&nbsp;décembre, la commandante E. Ripley en avait évalué les risques. Le champ électromagnétique, faible lors des premières mesures, est dix fois plus fort depuis le 04/12 à 10:31&nbsp;: le CCA suit son évolution. Toute information nouvelle sur la sécurité de l'équipage sera publiée ici.</p>
             </div>
           </details>
 
@@ -669,7 +708,7 @@
           <div class="find__panel reveal" role="group" aria-labelledby="fil-titre">
             <header class="find__panel-head">
               <h3 id="fil-titre">Fil des mises à jour</h3>
-              <p class="find__last">Dernière&nbsp;: <span data-find="updated">04/12 · 00:01</span></p>
+              <p class="find__last">Dernière&nbsp;: <span data-find="updated">04/12 · 10:31</span></p>
             </header>
 
             <!--
@@ -687,6 +726,10 @@
                 <p>La prochaine information vérifiée s'affichera ici.</p>
               </li>
               <li class="update">
+                <p class="update__time">04/12 · 10:31</p>
+                <p>Le cycle lumineux passe de 47&nbsp;s à 4,7&nbsp;s. Le champ électromagnétique est dix fois plus fort. Le signal de la structure contient une séquence structurée, qui se répète&nbsp;; son sens reste à établir.</p>
+              </li>
+              <li class="update">
                 <p class="update__time">04/12 · 00:01</p>
                 <p>Découverte confirmée. Premières mesures publiées&nbsp;: 3,2&nbsp;m de haut, cycle lumineux de 47&nbsp;s, champ électromagnétique faible, mais mesurable. Le signal du 03/12 venait de la structure.</p>
               </li>
@@ -698,7 +741,7 @@
             <li class="slot reveal">
               <p class="slot__state">En attente<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
               <h3>Analyse des relevés</h3>
-              <p>Composition, origine du cycle, nature du champ&nbsp;: les résultats seront publiés ici.</p>
+              <p>Composition, origine du cycle, nature du champ, sens de la séquence répétée&nbsp;: les résultats seront publiés ici.</p>
             </li>
             <li class="slot reveal">
               <p class="slot__state">En attente<span class="update__wait" aria-hidden="true"><i></i><i></i><i></i></span></p>
@@ -723,7 +766,7 @@
           <div class="press__grid">
             <div class="press__block press__block--wide">
               <h4>L'essentiel en une phrase</h4>
-              <p class="press__line" data-find="summary">Dans la nuit du 3 au 4 décembre, l'équipage de l'Odyssey IV a identifié à la surface de Kepler-452c une structure cristalline d'origine inconnue, haute de 3,2 mètres, qui émet de la lumière selon un cycle de 47 secondes et génère un champ électromagnétique faible, mais mesurable.</p>
+              <p class="press__line" data-find="summary">Dans la nuit du 3 au 4 décembre, l'équipage de l'Odyssey IV a identifié à la surface de Kepler-452c une structure cristalline d'origine inconnue, haute de 3,2 mètres, dont le cycle lumineux est passé de 47 à 4,7 secondes le 4 décembre à 10:31, en même temps que son champ électromagnétique devenait dix fois plus fort et qu'une séquence répétée apparaissait dans son signal.</p>
               <p class="press__copy js-only">
                 <button class="press__button" type="button" data-find="copy">Copier la phrase</button>
                 <span class="press__done" data-find="copied" role="status"></span>
@@ -744,10 +787,12 @@
               <h4>Les chiffres vérifiés</h4>
               <ul>
                 <li>Hauteur&nbsp;: 3,2&nbsp;m</li>
-                <li>Cycle lumineux&nbsp;: 47&nbsp;s</li>
+                <li>Cycle lumineux&nbsp;: 4,7&nbsp;s (47&nbsp;s jusqu'au 04/12, 10:31)</li>
+                <li>Champ électromagnétique&nbsp;: dix fois plus fort depuis le 04/12, 10:31</li>
                 <li>Signal du 03/12&nbsp;: 3&nbsp;min&nbsp;42&nbsp;s</li>
                 <li>Contact visuel&nbsp;: 03/12, 22:01</li>
                 <li>Confirmation&nbsp;: 04/12, 00:01</li>
+                <li>Changement de rythme&nbsp;: 04/12, 10:31</li>
               </ul>
             </div>
 
@@ -758,7 +803,7 @@
 
             <div class="press__block">
               <h4>Sources et crédits</h4>
-              <p>Transmissions de l'Odyssey IV des 03/12 (18:31, 22:01) et 04/12 (00:01), vérifiées par le CCA. Visuels&nbsp;: illustrations MARCORP · CCA.</p>
+              <p>Transmissions de l'Odyssey IV des 03/12 (18:31, 22:01) et 04/12 (00:01, 10:31), vérifiées par le CCA. Visuels&nbsp;: illustrations MARCORP · CCA.</p>
             </div>
           </div>
         </aside>
@@ -820,6 +865,6 @@
   </footer>
 
   <script src="assets/js/main.js?v=14" defer></script>
-  <script src="assets/js/decouverte.js?v=1" defer></script>
+  <script src="assets/js/decouverte.js?v=2" defer></script>
 </body>
 </html>

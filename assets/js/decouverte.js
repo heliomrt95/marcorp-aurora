@@ -1,5 +1,6 @@
 // MARCORP · La découverte du secteur 7 (decouverte.html)
-// La lumière de la page respire au rythme mesuré sur place (47 secondes) :
+// La lumière de la page respire au rythme mesuré sur place (4,7 secondes
+// depuis le 04/12 à 10:31, 47 secondes auparavant) :
 // ce script cale ce cycle sur l'horloge, écrit le temps restant avant le
 // prochain maximum, fait onduler les courbes de niveau du héro et copie la
 // phrase destinée aux médias.
@@ -13,11 +14,14 @@
   var page = document.querySelector('.find');
   if (!page) return;
 
-  var PERIOD = 47; // secondes entre deux maximums de lumière : la valeur mesurée
-  // Le cycle de la page part de l'heure de la confirmation. C'est un repère
+  // Secondes entre deux maximums de lumière : la dernière valeur mesurée.
+  // Si elle change, changer aussi les durées « 4.7s » de decouverte.css.
+  var PERIOD = 4.7;
+  var PERIOD_TEXT = String(PERIOD).replace('.', ',');
+  // Le cycle de la page part de l'heure de cette mesure. C'est un repère
   // arbitraire : la page suit le rythme mesuré, elle n'est pas synchronisée
   // avec la structure (les légendes le disent).
-  var EPOCH = Date.parse('2026-12-04T00:01:00+01:00');
+  var EPOCH = Date.parse('2026-12-04T10:31:00+01:00');
   var calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   // Nombre de cycles écoulés depuis le repère (la partie décimale est la phase).
@@ -25,7 +29,7 @@
     return (now - EPOCH) / 1000 / PERIOD;
   }
 
-  // Secondes écoulées depuis le dernier minimum, de 0 à 47.
+  // Secondes écoulées depuis le dernier minimum, de 0 à la période.
   function elapsed(now) {
     var turns = cycles(now);
     return (turns - Math.floor(turns)) * PERIOD;
@@ -75,13 +79,13 @@
     var seconds = elapsed(now);
     // Le maximum tombe au milieu du cycle.
     var wait = (PERIOD / 2 - seconds + PERIOD) % PERIOD;
-    var atPeak = wait > PERIOD - 1.5; // il vient de passer : on le dit, un instant
+    var atPeak = wait > PERIOD - Math.min(1.5, PERIOD / 4); // il vient de passer : on le dit, un instant
     var left = Math.ceil(wait);
     var seen = Math.floor(cycles(now) - 0.5) - Math.floor(cycles(arrival) - 0.5);
 
     write('next', atPeak ? 'Maximum de lumière' : 'Prochain maximum dans ' + pad(left) + ' s');
     write('countdown', atPeak ? 'Maintenant' : 'Dans ' + pad(left) + ' s');
-    write('phase', pad(Math.floor(seconds)) + ' s sur 47');
+    write('phase', seconds.toFixed(1).replace('.', ',') + ' s sur ' + PERIOD_TEXT);
     write('count', String(seen));
   }
 

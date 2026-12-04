@@ -2,7 +2,8 @@
    MARCORP · La découverte du secteur 7 (decouverte.html)
    Une page à part : la nuit du secteur 7 (fond plus sombre que le reste du
    site), le jaune Citrus comme seule lumière, et cette lumière qui respire
-   au rythme mesuré sur place, 47 secondes.
+   au rythme mesuré sur place : 4,7 secondes depuis le 04/12 à 10:31
+   (47 secondes auparavant).
    Les composants communs (sections, repères, mises à jour, pied de page)
    viennent de styles.css.
    ========================================================================== */
@@ -29,7 +30,7 @@ html:not(.js) .js-only {
   display: none;
 }
 
-/* ---------- La lumière : elle respire en 47 secondes ---------- */
+/* ---------- La lumière : elle respire en 4,7 secondes ---------- */
 
 /* Un élément « glow » passe de --glow-min à --glow-max, puis revient.
    decouverte.js cale le départ sur l'horloge (--find-delay) et pose
@@ -48,7 +49,7 @@ html:not(.js) .js-only {
   .is-cycling .glow,
   .is-cycling .key::before,
   .is-cycling .moment--key .moment__body::after {
-    animation: find-breathe 47s cubic-bezier(0.37, 0, 0.63, 1) var(--find-delay, 0s) infinite;
+    animation: find-breathe 4.7s cubic-bezier(0.37, 0, 0.63, 1) var(--find-delay, 0s) infinite;
   }
 
   html:not(.js) .glow--swell,
@@ -134,6 +135,38 @@ html:not(.js) .js-only {
   margin: 1.6rem 0 0;
   font-size: clamp(1.02rem, 1.5vw, 1.15rem);
   font-weight: 500;
+}
+
+/* Le fait nouveau : l'encadré jaune du héro, pour la dernière mesure qui change. */
+.find__news {
+  max-width: 36rem;
+  margin: 1.5rem 0 0;
+  padding: 0.95rem 1.15rem 1.05rem;
+  background: rgb(253 246 6 / 0.08);
+  border: 2px solid var(--citrus);
+  border-radius: var(--organic-small);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.find__news-tag {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--citrus);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.find__news a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.find__news a:hover {
+  color: var(--citrus);
 }
 
 /* Le tampon : quand la découverte a été confirmée, quand la page a changé. */
@@ -254,6 +287,7 @@ html:not(.js) .js-only {
   }
 
   .find__intro,
+  .find__news,
   .find__stamp,
   .find__toc {
     order: 2;
@@ -280,7 +314,7 @@ html:not(.js) .js-only {
   }
 }
 
-/* ---------- Le cycle lumineux : une jauge parcourue en 47 secondes ---------- */
+/* ---------- Le cycle lumineux : une jauge parcourue en 4,7 secondes ---------- */
 
 .cycle {
   background-color: var(--abyss);
@@ -353,7 +387,7 @@ html:not(.js) .js-only {
   html:not(.js) .cycle__dot,
   .is-cycling .cycle__dot {
     display: block;
-    animation: find-sweep 47s linear var(--find-delay, 0s) infinite;
+    animation: find-sweep 4.7s linear var(--find-delay, 0s) infinite;
   }
 
   @keyframes find-sweep {
@@ -849,12 +883,12 @@ html:not(.js) .js-only {
   html:not(.js) .chart__cursor,
   .is-cycling .chart__cursor {
     display: inline;
-    animation: chart-sweep 47s linear var(--find-delay, 0s) infinite;
+    animation: chart-sweep 4.7s linear var(--find-delay, 0s) infinite;
   }
 
   html:not(.js) .chart__dot,
   .is-cycling .chart__dot {
-    animation: chart-rise 47s cubic-bezier(0.37, 0, 0.63, 1) var(--find-delay, 0s) infinite;
+    animation: chart-rise 4.7s cubic-bezier(0.37, 0, 0.63, 1) var(--find-delay, 0s) infinite;
   }
 
   /* 630 et 200 : largeur et hauteur du tracé, en unités du dessin. */
